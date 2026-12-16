@@ -40,6 +40,10 @@ button{cursor:pointer}
 @media(max-width:600px){.top small{order:3;flex-basis:100%}.top h1{flex:1}}
 .pick{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:none;font-weight:700}
 .pick:hover{background:var(--ink);color:var(--bg)}
+.snd{display:inline-flex;align-items:center;gap:8px}
+.snd .on{display:none}.snd[aria-pressed=true] .on{display:inline}.snd[aria-pressed=true] .off{display:none}
+.snd[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:600px){.snd span{display:none}.snd{padding:0 12px}}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 var(--pad)}
 .tabs button{border:0;background:none;padding:10px 8px 12px;text-align:start;border-bottom:4px solid transparent;min-height:56px}
 .tabs b{display:block;font-size:clamp(18px,2.2vw,24px);font-weight:800;font-stretch:112%;line-height:1.1}
@@ -60,6 +64,7 @@ button{cursor:pointer}
   <div class="bar1">
     <h1>Global Scope</h1>
     <small id="updated">Top stories, in video, from the biggest newsrooms</small>
+    <button class="pick snd" id="soundBtn" aria-pressed="false" title="Background music and video sound"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg><span>Sound off</span></button>
     <button class="pick" id="pickBtn" aria-haspopup="dialog">Choose outlets</button>
   </div>
   <nav class="tabs" role="tablist" aria-label="News sections">
@@ -416,6 +421,57 @@ $('rows').addEventListener('keydown', e => {
   t.scrollBy({left: (e.key === 'ArrowRight' ? 1 : -1) * (t.clientWidth + 10), behavior: 'smooth'});
 });
 
+// Background music: Global Scope's own jingle, looped without gaps (Web Audio).
+// Browsers only allow sound after a click or tap, so it starts on the first one
+// once the person has switched sound on (the choice is remembered).
+const sound = {
+  on: store.get('globalscope-sound') === true,
+  ctx: null, gain: null, src: null, buf: null, ducked: false,
+  FULL: 0.5, MID: 0.28, LOW: 0.1,   // music: nothing playing / random preview / chosen video
+  VIDEO_RANDOM: 40, VIDEO_CHOSEN: 100,   // preview sound levels (0-100)
+  async start() {
+    try {
+      if (!this.ctx) {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.gain = this.ctx.createGain(); this.gain.gain.value = 0; this.gain.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === 'suspended') await this.ctx.resume();
+      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3')).arrayBuffer());
+      if (!this.src) {
+        this.src = this.ctx.createBufferSource(); this.src.buffer = this.buf; this.src.loop = true;
+        this.src.connect(this.gain); this.src.start();
+      }
+      this.level();
+    } catch (e) { console.warn('Music could not start', e); }
+  },
+  level() { if (this.gain) this.gain.gain.setTargetAtTime(!this.on ? 0 : this.ducked ? this.LOW : current ? this.MID : this.FULL, this.ctx.currentTime, 0.25); },
+  duck(d) { this.ducked = d; this.level(); },
+  pause() { this.ctx?.suspend(); },
+  resume() { if (this.on) this.ctx?.resume(); },
+  set(on) {
+    this.on = on; store.set('globalscope-sound', on);
+    const b = $('soundBtn'); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Sound on' : 'Sound off';
+    if (on) { this.start(); if (current) { const f = current.querySelector('iframe'); if (f) this.unmuteVideo(f); } }
+    else { this.level(); if (current) { const f = current.querySelector('iframe'); if (f) this.cmd(f, 'mute'); } }
+  },
+  cmd(f, func, args = []) { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*'); } catch {} },
+  unmuteVideo(f) {
+    // The player may still be starting up: ask a few times
+    for (const ms of [100, 500, 1200, 2500]) setTimeout(() => {
+      if (!this.on || !f.isConnected) return;
+      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*'); } catch {}
+      this.cmd(f, 'unMute'); this.cmd(f, 'setVolume', [mode === 'row' ? this.VIDEO_CHOSEN : this.VIDEO_RANDOM]);
+    }, ms);
+  }
+};
+$('soundBtn').addEventListener('click', () => sound.set(!sound.on));
+window.globalScope = { sound, get mode() { return mode; } };   // handy for checking from the console
+if (sound.on) {
+  $('soundBtn').setAttribute('aria-pressed', 'true'); $('soundBtn').querySelector('span').textContent = 'Sound on';
+  const first = () => { sound.start(); removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); };
+  addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+}
+
 // Previews, always running:
 //  - Nobody hovering: a random card that's on screen plays for 8 seconds, then another.
 //  - Hover (or tap on a phone): that card plays, then each next card in that row that's
@@ -427,16 +483,18 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 function play(c) {
   if (current === c) return;
-  stop(); current = c; c.classList.add('on');
+  stop(); current = c; c.classList.add('on'); sound.level();
   const id = c.dataset.id;
   if (id && !preview) {
     const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=8&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0`;
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=8&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    // With sound on, random previews play at medium volume and chosen ones at full
+    if (sound.on) f.addEventListener('load', () => sound.unmuteVideo(f));
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
     c.prepend(f);
   }
 }
-function stop() { if (!current) return; current.classList.remove('on'); current.querySelector('iframe')?.remove(); current = null; }
+function stop() { if (!current) return; current.classList.remove('on'); current.querySelector('iframe')?.remove(); current = null; sound.level(); }
 
 // Cards that can actually be seen: inside the window, below the header, inside their row
 function visibleCards(track) {
@@ -457,7 +515,7 @@ function previewNext() {
     if (i >= 0 && i < list.length - 1) next = list[i + 1];
   }
   if (!next) {
-    mode = 'random'; rowTrack = null;
+    mode = 'random'; rowTrack = null; sound.duck(false);
     if (calm.matches) { stop(); return; }   // no automatic video for people who turn motion off
     const list = visibleCards().filter(c => c !== current);
     next = list[Math.floor(Math.random() * list.length)];
@@ -466,7 +524,8 @@ function previewNext() {
   timer = setTimeout(previewNext, PREVIEW_MS);
 }
 function startRow(c) {
-  mode = 'row'; rowTrack = c.closest('.track');
+  mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true);
+  if (current === c && sound.on) { const f = c.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
   clearTimeout(timer); play(c);
   timer = setTimeout(previewNext, PREVIEW_MS);
 }
@@ -480,7 +539,7 @@ $('rows').addEventListener('pointerout', e => {
   const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) clearTimeout(hoverTimer);
 });
 $('rows').addEventListener('focusin', e => { const c = e.target.closest('.card'); if (c && !(c === current && mode === 'row')) startRow(c); });
-document.addEventListener('visibilitychange', () => document.hidden ? (clearTimeout(timer), stop()) : restartPreviews());
+document.addEventListener('visibilitychange', () => document.hidden ? (clearTimeout(timer), stop(), sound.pause()) : (sound.resume(), restartPreviews()));
 
 
 // Outlet picker
