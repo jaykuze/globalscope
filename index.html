@@ -1180,13 +1180,11 @@ $('soundBtn').addEventListener('click', () => sound.set(!sound.on));
 function placeIss() {
   const el = document.querySelector('.bgiss'); if (!el) return;
   if (innerWidth <= 900) { el.removeAttribute('style'); return; }
-  const b = document.querySelector('.bar1').getBoundingClientRect();
-  const t = document.querySelector('.btxt').getBoundingClientRect();
-  // the open space to the right of the title, above the three videos
-  const x0 = t.right + 24, x1 = innerWidth - 16, room = Math.max(x1 - x0, 200);
-  const w = Math.min(room * 0.95, Math.max(b.height * 2.4, 360)), h = w * 1891 / 3001;
-  const tall = w * 0.41 + h * 0.91;   // height once tilted
-  const cx = (x0 + x1) / 2, cy = Math.max((b.top + b.bottom) / 2, tall / 2 + 6) + scrollY;
+  // back on the left, beside the sun (where it was before the three videos), bigger and a little lower
+  const k = Math.max(innerWidth / 3200, innerHeight / 1800), sunX = 416 * k, sunY = 287 * k;   // the sun in the background picture
+  const CM = 37.8;   // one centimetre on screen
+  const w = Math.min(Math.max(innerWidth * 0.42, 540), 820), h = w * 1891 / 3001;
+  const cx = sunX + w * 0.42 - 2 * CM, cy = sunY + h * 0.55;
   Object.assign(el.style, { position: 'fixed', width: w + 'px', left: (cx - w / 2) + 'px', top: (cy - h / 2) + 'px' });
 }
 addEventListener('resize', placeIss); addEventListener('load', placeIss); setTimeout(placeIss, 300);
