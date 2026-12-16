@@ -10,6 +10,12 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#03050c">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://www.google.com">
+<link rel="preconnect" href="https://static.doubleclick.net">
+<link rel="dns-prefetch" href="https://rr1---sn-ab5l6nrs.googlevideo.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -126,6 +132,11 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 .topics button:hover{border-color:var(--ink)}
 .topics button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .note[hidden]{display:none}
+.card iframe.warm{opacity:0;pointer-events:none}
+.adcard .house{justify-content:center;gap:4px;padding:12px 14px;overflow:hidden}
+.adcard .house b{padding-right:30px}
+.adcard .house span{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.adcard .house em{font-style:normal;font-weight:700;color:#ffd84d;font-size:13px}
 /* drop-down menus under National and Local */
 .dd{position:absolute;z-index:30;width:min(320px,92vw);max-height:min(62vh,520px);overflow:auto;background:rgba(6,9,20,.97);border:1px solid rgba(255,255,255,.22);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.7);padding:6px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .dd[hidden]{display:none}
@@ -481,10 +492,31 @@ function stat(o) {
 // Once Google AdSense approves the site, put the publisher ID and ad unit ID here and the
 // slots fill with paying advertisers. Until then they invite companies to advertise.
 const ADSENSE = { client: '', slot: '' };   // e.g. { client: 'ca-pub-1234567890123456', slot: '1234567890' }
+// Until an ad network is connected, the ad spaces carry Global Scope's own promotions,
+// chosen to fit the page they're on (never pointing at the tab you're already on).
+const HOUSE_ADS = [
+  { id: 'widget', k: 'Your news on your home screen', t: 'Top stories on your Android home screen, updated all day. Free for 30 days.', cta: 'Coming soon to Google Play', bg: 'linear-gradient(150deg,#e4002b,#6a0013)' },
+  { id: 'pick', k: 'Pick your newsrooms', t: 'Choose exactly which outlets show up in your rows, or add any outlet you like.', cta: 'Choose outlets ›', act: 'pick', bg: 'linear-gradient(150deg,#1f4fff,#0a1a5c)' },
+  { id: 'translate', k: 'Read the news in your language', t: 'Every headline and page, translated into 100+ languages in one click.', cta: 'Pick a language ›', act: 'translate', bg: 'linear-gradient(150deg,#0f9d7a,#063d30)' },
+  { id: 'local', k: "What's happening near you?", t: 'Local TV newsrooms for all 50 states and their biggest cities.', cta: 'Find your city ›', act: 'local', bg: 'linear-gradient(150deg,#ff8a00,#7a2e00)' },
+  { id: 'podcasts', k: 'The top video podcasts', t: "The most-watched shows on YouTube, all in one place, ranked by watch time.", cta: 'Watch podcasts ›', act: 'topic:podcasts', bg: 'linear-gradient(150deg,#8e2de2,#2c0a52)' },
+  { id: 'social', k: "See what's going viral", t: 'What people are searching for right now, in every country and state.', cta: 'Going viral ›', act: 'topic:social', bg: 'linear-gradient(150deg,#ff2d75,#5a0026)' },
+  { id: 'entertainment', k: 'Movies, music and celebrities', t: 'Entertainment news from Variety, Billboard, E! News and more.', cta: 'Entertainment ›', act: 'topic:entertainment', bg: 'linear-gradient(150deg,#f7b733,#7a3d00)' },
+  { id: 'sports', k: 'Every game, every league', t: 'Sports videos from ESPN, Sky Sports, DAZN and broadcasters worldwide.', cta: 'Sports ›', act: 'topic:sports', bg: 'linear-gradient(150deg,#00b09b,#00403a)' },
+  { id: 'advertise', k: 'Advertise on Global Scope', t: '', cta: 'Learn more ›', href: 'advertise.html', bg: 'linear-gradient(160deg,#2a2f45,#101320)' }
+];
+let adTurn = 0;
+function houseAd(rowName) {
+  const fits = HOUSE_ADS.filter(a => a.act !== 'topic:' + topic && !(a.act === 'local' && view === 'local'));
+  const ad = (++adTurn % 3 === 0) ? HOUSE_ADS.find(a => a.id === 'advertise') : fits[(adTurn * 7 + rowName.length) % fits.length];
+  const text = ad.id === 'advertise' ? `Put your brand here, beside ${esc(rowName)} news.` : esc(ad.t);
+  const attrs = ad.href ? `href="${ad.href}"` : `href="#" data-ad-act="${ad.act || ''}"`;
+  return `<a class="house" ${attrs} style="background:${ad.bg}"><b>${esc(ad.k)}</b><span>${text}</span><em>${esc(ad.cta)}</em></a>`;
+}
 function adCard(rowName) {
   const inner = ADSENSE.client
     ? `<ins class="adsbygoogle" style="display:block;width:100%;height:100%" data-ad-client="${esc(ADSENSE.client)}" data-ad-slot="${esc(ADSENSE.slot)}" data-ad-format="auto" data-full-width-responsive="false"></ins>`
-    : `<a class="house" href="advertise.html"><b>Advertise on Global Scope</b><span>Put your brand here, beside ${esc(rowName)} news.</span><em>Learn more ›</em></a>`;
+    : houseAd(rowName);
   return `<div class="card adcard" data-src="ad">${inner}<span class="tag ad" title="Advertisement">ad</span></div>`;
 }
 function withAds(cards, rowName, per = 9) {
@@ -529,7 +561,7 @@ function card(s) {
   const dm = s.src === 'dm';   // Dailymotion video; everything else is YouTube
   const media = !s.id ? `<div class="ph" style="--h:${s.hue}"></div>`
     : dm ? `<img src="https://www.dailymotion.com/thumbnail/video/${v}" alt="" loading="lazy">`
-    : `<img src="https://i.ytimg.com/vi/${v}/hq720.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v}/hqdefault.jpg'">`;
+    : `<img src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" srcset="https://i.ytimg.com/vi/${v}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${v}/hqdefault.jpg 480w" sizes="(max-width: 600px) 48vw, 300px" alt="" loading="lazy" decoding="async">`;
   const href = !s.id ? '#' : dm ? 'https://www.dailymotion.com/video/' + v : 'https://www.youtube.com/watch?v=' + v;
   return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}"${isEnglish(s.title + ' ' + (s.desc || '').slice(0, 160)) ? ' data-en="1"' : ''}>
     ${media}<time>${ago(s.published)}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
@@ -872,6 +904,17 @@ async function findPlace(text) {
 }
 
 // ---------- events ----------
+// house ads that open a feature of the site
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-ad-act]'); if (!a) return;
+  e.preventDefault();
+  const act = a.dataset.adAct;
+  if (act === 'pick') $('pickBtn').click();
+  else if (act === 'translate') { const sel = document.querySelector('.xlate select'); sel?.scrollIntoView({ block: 'center' }); sel?.focus(); try { sel?.showPicker(); } catch {} }
+  else if (act === 'local') { scrollTo({ top: 0, behavior: 'smooth' }); $('tab-local').click(); }
+  else if (act.startsWith('topic:')) { scrollTo({ top: 0, behavior: 'smooth' }); document.querySelector(`#topics [data-topic="${act.slice(6)}"]`)?.click(); }
+});
+
 // ---------- National / Local drop-down menus ----------
 const STATE_CITIES = {"AL": ["Huntsville", "Birmingham", "Montgomery", "Mobile", "Tuscaloosa", "Hoover", "Auburn", "Dothan", "Madison", "Decatur"], "AK": ["Anchorage", "Fairbanks", "Juneau", "Wasilla", "Sitka", "Ketchikan", "Kenai", "Kodiak", "Bethel", "Palmer"], "AZ": ["Phoenix", "Tucson", "Mesa", "Chandler", "Gilbert", "Glendale", "Scottsdale", "Peoria", "Tempe", "Surprise"], "AR": ["Little Rock", "Fayetteville", "Fort Smith", "Springdale", "Jonesboro", "Rogers", "Conway", "North Little Rock", "Bentonville", "Pine Bluff"], "CA": ["Los Angeles", "San Diego", "San Jose", "San Francisco", "Fresno", "Sacramento", "Long Beach", "Oakland", "Bakersfield", "Anaheim"], "CO": ["Denver", "Colorado Springs", "Aurora", "Fort Collins", "Lakewood", "Thornton", "Arvada", "Westminster", "Pueblo", "Boulder"], "CT": ["Bridgeport", "Stamford", "New Haven", "Hartford", "Waterbury", "Norwalk", "Danbury", "New Britain", "Meriden", "Bristol"], "DE": ["Wilmington", "Dover", "Newark", "Middletown", "Smyrna", "Milford", "Seaford", "Georgetown", "Elsmere", "New Castle"], "FL": ["Jacksonville", "Miami", "Tampa", "Orlando", "St. Petersburg", "Hialeah", "Port St. Lucie", "Cape Coral", "Tallahassee", "Fort Lauderdale"], "GA": ["Atlanta", "Columbus", "Augusta", "Macon", "Savannah", "Athens", "South Fulton", "Sandy Springs", "Roswell", "Johns Creek"], "HI": ["Honolulu", "Hilo", "Kailua", "Kapolei", "Kaneohe", "Pearl City", "Waipahu", "Mililani", "Kihei", "Kahului"], "ID": ["Boise", "Meridian", "Nampa", "Idaho Falls", "Caldwell", "Pocatello", "Coeur d'Alene", "Twin Falls", "Post Falls", "Lewiston"], "IL": ["Chicago", "Aurora", "Naperville", "Joliet", "Rockford", "Springfield", "Elgin", "Peoria", "Champaign", "Waukegan"], "IN": ["Indianapolis", "Fort Wayne", "Evansville", "South Bend", "Carmel", "Fishers", "Bloomington", "Hammond", "Gary", "Lafayette"], "IA": ["Des Moines", "Cedar Rapids", "Davenport", "Sioux City", "Iowa City", "Ankeny", "West Des Moines", "Ames", "Waterloo", "Council Bluffs"], "KS": ["Wichita", "Overland Park", "Kansas City", "Olathe", "Topeka", "Lawrence", "Shawnee", "Lenexa", "Manhattan", "Salina"], "KY": ["Louisville", "Lexington", "Bowling Green", "Owensboro", "Covington", "Georgetown", "Richmond", "Florence", "Elizabethtown", "Hopkinsville"], "LA": ["New Orleans", "Baton Rouge", "Shreveport", "Lafayette", "Lake Charles", "Kenner", "Bossier City", "Monroe", "Alexandria", "Houma"], "ME": ["Portland", "Lewiston", "Bangor", "South Portland", "Auburn", "Biddeford", "Sanford", "Saco", "Westbrook", "Augusta"], "MD": ["Baltimore", "Columbia", "Germantown", "Silver Spring", "Frederick", "Waldorf", "Ellicott City", "Glen Burnie", "Rockville", "Gaithersburg"], "MA": ["Boston", "Worcester", "Springfield", "Cambridge", "Lowell", "Brockton", "Quincy", "Lynn", "New Bedford", "Fall River"], "MI": ["Detroit", "Grand Rapids", "Warren", "Sterling Heights", "Ann Arbor", "Lansing", "Dearborn", "Clinton Township", "Canton", "Livonia"], "MN": ["Minneapolis", "St. Paul", "Rochester", "Bloomington", "Duluth", "Brooklyn Park", "Plymouth", "Woodbury", "Maple Grove", "St. Cloud"], "MS": ["Jackson", "Gulfport", "Southaven", "Biloxi", "Hattiesburg", "Olive Branch", "Tupelo", "Meridian", "Greenville", "Madison"], "MO": ["Kansas City", "St. Louis", "Springfield", "Columbia", "Independence", "Lee's Summit", "O'Fallon", "St. Joseph", "St. Charles", "Joplin"], "MT": ["Billings", "Missoula", "Great Falls", "Bozeman", "Butte", "Helena", "Kalispell", "Havre", "Anaconda", "Miles City"], "NE": ["Omaha", "Lincoln", "Bellevue", "Grand Island", "Kearney", "Fremont", "Hastings", "Norfolk", "Columbus", "North Platte"], "NV": ["Las Vegas", "Henderson", "Reno", "North Las Vegas", "Sparks", "Carson City", "Fernley", "Elko", "Mesquite", "Boulder City"], "NH": ["Manchester", "Nashua", "Concord", "Derry", "Dover", "Rochester", "Salem", "Merrimack", "Hudson", "Londonderry"], "NJ": ["Newark", "Jersey City", "Paterson", "Lakewood", "Elizabeth", "Edison", "Woodbridge", "Toms River", "Hamilton", "Trenton"], "NM": ["Albuquerque", "Las Cruces", "Rio Rancho", "Santa Fe", "Roswell", "Farmington", "Hobbs", "Clovis", "Carlsbad", "Alamogordo"], "NY": ["New York City", "Buffalo", "Yonkers", "Rochester", "Syracuse", "Albany", "New Rochelle", "Mount Vernon", "Schenectady", "Utica"], "NC": ["Charlotte", "Raleigh", "Greensboro", "Durham", "Winston-Salem", "Fayetteville", "Cary", "Wilmington", "High Point", "Concord"], "ND": ["Fargo", "Bismarck", "Grand Forks", "Minot", "West Fargo", "Williston", "Dickinson", "Mandan", "Jamestown", "Wahpeton"], "OH": ["Columbus", "Cleveland", "Cincinnati", "Toledo", "Akron", "Dayton", "Parma", "Canton", "Youngstown", "Lorain"], "OK": ["Oklahoma City", "Tulsa", "Norman", "Broken Arrow", "Edmond", "Lawton", "Moore", "Midwest City", "Enid", "Stillwater"], "OR": ["Portland", "Eugene", "Salem", "Gresham", "Hillsboro", "Bend", "Beaverton", "Medford", "Springfield", "Corvallis"], "PA": ["Philadelphia", "Pittsburgh", "Allentown", "Reading", "Erie", "Scranton", "Bethlehem", "Lancaster", "Harrisburg", "York"], "RI": ["Providence", "Warwick", "Cranston", "Pawtucket", "East Providence", "Woonsocket", "Coventry", "Cumberland", "North Providence", "South Kingstown"], "SC": ["Charleston", "Columbia", "North Charleston", "Mount Pleasant", "Rock Hill", "Greenville", "Summerville", "Goose Creek", "Sumter", "Florence"], "SD": ["Sioux Falls", "Rapid City", "Aberdeen", "Brookings", "Watertown", "Mitchell", "Yankton", "Pierre", "Huron", "Spearfish"], "TN": ["Nashville", "Memphis", "Knoxville", "Chattanooga", "Clarksville", "Murfreesboro", "Franklin", "Johnson City", "Jackson", "Hendersonville"], "TX": ["Houston", "San Antonio", "Dallas", "Austin", "Fort Worth", "El Paso", "Arlington", "Corpus Christi", "Plano", "Lubbock"], "UT": ["Salt Lake City", "West Valley City", "West Jordan", "Provo", "St. George", "Orem", "Sandy", "Ogden", "Lehi", "Layton"], "VT": ["Burlington", "South Burlington", "Rutland", "Essex Junction", "Barre", "Montpelier", "Winooski", "St. Albans", "Newport", "Vergennes"], "VA": ["Virginia Beach", "Chesapeake", "Norfolk", "Arlington", "Richmond", "Newport News", "Alexandria", "Hampton", "Roanoke", "Portsmouth"], "WA": ["Seattle", "Spokane", "Tacoma", "Vancouver", "Bellevue", "Kent", "Everett", "Renton", "Spokane Valley", "Federal Way"], "WV": ["Charleston", "Huntington", "Morgantown", "Parkersburg", "Wheeling", "Weirton", "Fairmont", "Martinsburg", "Beckley", "Clarksburg"], "WI": ["Milwaukee", "Madison", "Green Bay", "Kenosha", "Racine", "Appleton", "Waukesha", "Eau Claire", "Oshkosh", "Janesville"], "WY": ["Cheyenne", "Casper", "Gillette", "Laramie", "Rock Springs", "Sheridan", "Green River", "Evanston", "Riverton", "Jackson"]};
 STATE_CITIES.DC = ['Washington'];
@@ -1245,10 +1288,37 @@ const RANDOM_MS = 10000;        // a random preview, silent, while the big playe
 let mode = 'random', rowTrack = null, hoverTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
+// ---------- warming: the next preview's player loads in the background, so it starts at once ----------
+const ytSrc = (id, autoplay) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=1&controls=0&playsinline=1&start=0&end=10&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+let warmCards = [];
+function warm(c) {
+  if (!c || preview || c === current || c.dataset.src !== 'yt' || !c.dataset.id || c.querySelector('iframe')) return;
+  const f = document.createElement('iframe');
+  f.src = ytSrc(c.dataset.id, 0); f.className = 'warm';
+  f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+  c.prepend(f); warmCards.push(c);
+  while (warmCards.length > 2) { const old = warmCards.shift(); if (old !== current) old.querySelector('iframe.warm')?.remove(); }
+}
+function warmNext() {
+  let next = null;
+  if (mode === 'row' && rowTrack) { const list = visibleCards(rowTrack), i = list.indexOf(current); next = list[i + 1]; }
+  if (!next) { const list = visibleCards().filter(c => c !== current && !c.querySelector('iframe')); next = list[Math.floor(Math.random() * list.length)]; nextPick = next; }
+  warm(next);
+}
+let nextPick = null;
 function play(c) {
   if (current === c) return;
   stop(); current = c; c.classList.add('on'); sound.level();
   const id = c.dataset.id;
+  const warmed = c.querySelector('iframe.warm');
+  if (warmed) {   // already loaded: just press play
+    warmed.classList.remove('warm'); warmed.removeAttribute('aria-hidden');
+    warmCards = warmCards.filter(x => x !== c);
+    const press = () => { if (current !== c || previewStarted) return; sound.cmd(warmed, 'seekTo', [0, true]); sound.cmd(warmed, 'playVideo'); };
+    press(); for (const ms of [300, 700, 1200, 2000, 3000]) setTimeout(press, ms);
+    if (sound.active && mode === 'row') sound.unmuteVideo(warmed);
+    return;
+  }
   if (c.dataset.src === 'article') {
     // story short: the zoom and text animation come from CSS
   } else if (id && !preview && c.dataset.src === 'dm') {
@@ -1259,7 +1329,7 @@ function play(c) {
     c.prepend(f);
   } else if (id && !preview) {
     const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=10&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    f.src = ytSrc(id, 1);
     // Random previews play at medium volume and chosen ones at full (after the first click/tap)
     if (sound.active && mode === 'row') f.addEventListener('load', () => sound.unmuteVideo(f));   // random previews stay silent
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
@@ -1293,7 +1363,8 @@ function previewNext() {
     mode = 'random'; rowTrack = null; sound.duck(false); main.unhush('row');
     if (calm.matches) { stop(); return; }   // no automatic video for people who turn motion off
     const list = visibleCards().filter(c => c !== current);
-    next = list[Math.floor(Math.random() * list.length)];
+    next = (nextPick && list.includes(nextPick)) ? nextPick : list[Math.floor(Math.random() * list.length)];
+    nextPick = null;
   }
   if (next) play(next); else stop();
   armTimer(mode === 'row' ? PREVIEW_MS : RANDOM_MS);
@@ -1330,7 +1401,7 @@ addEventListener('message', e => {
   // reaches 10 s (or the video ends), however long it took to load or buffer.
   const t = d?.info?.currentTime;
   if (state === 1 && !previewStarted) {
-    previewStarted = true; clearTimeout(waitTimer);
+    previewStarted = true; clearTimeout(waitTimer); setTimeout(warmNext, 1500);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 8000);   // safety net if messages stop
   }
   if (previewStarted && (state === 0 || (typeof t === 'number' && t >= pendingMs / 1000 - 0.15))) { pendingMs = 0; previewNext(); }
@@ -1345,7 +1416,7 @@ function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'ra
 
 onCards('pointerover', e => {
   const c = e.target.closest('.card'); if (!c || c.classList.contains('adcard') || e.pointerType !== 'mouse' || (c === current && mode === 'row')) return;
-  clearTimeout(hoverTimer); hoverTimer = setTimeout(() => startRow(c), 150);
+  clearTimeout(hoverTimer); hoverTimer = setTimeout(() => startRow(c), 40);
 });
 onCards('pointerout', e => {
   const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) clearTimeout(hoverTimer);
