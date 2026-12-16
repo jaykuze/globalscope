@@ -1212,8 +1212,17 @@ const main = {
   },
   onActivate() { if (this.yt && this.muted) this.setMuted(false); },
   // while a hovered preview plays with sound, the big video keeps playing but goes silent
-  hush() { this.hushed = true; try { this.yt?.mute(); } catch {} sound.level(); },
-  unhush() { if (!this.hushed) return; this.hushed = false; if (!this.muted && !this.adOn) { try { this.yt.unMute(); this.yt.setVolume(sound.VIDEO_MAIN); } catch {} } sound.level(); },
+  // The big video goes silent for a reason ('row': a hovered preview row is playing with sound,
+  // 'offscreen': it's scrolled out of view) and gets its sound back when no reason is left.
+  hushFor: new Set(),
+  hush(why = 'row') { this.hushFor.add(why); this.hushed = true; try { this.yt?.mute(); } catch {} sound.level(); },
+  unhush(why = 'row') {
+    this.hushFor.delete(why);
+    if (!this.hushed || this.hushFor.size) return;
+    this.hushed = false;
+    if (!this.muted && !this.adOn) { try { this.yt.unMute(); this.yt.setVolume(sound.VIDEO_MAIN); } catch {} }
+    sound.level();
+  },
   pause() { if (!this.yt || this.adOn) return; this.held = true; try { this.yt.pauseVideo(); } catch {} sound.level(); },
   resume() { if (!this.held) return; this.held = false; try { this.yt.playVideo(); } catch {} sound.level(); }
 };
@@ -1277,7 +1286,7 @@ function previewNext() {
     if (i >= 0 && i < list.length - 1) next = list[i + 1];
   }
   if (!next) {
-    mode = 'random'; rowTrack = null; sound.duck(false); main.unhush();
+    mode = 'random'; rowTrack = null; sound.duck(false); main.unhush('row');
     if (calm.matches) { stop(); return; }   // no automatic video for people who turn motion off
     const list = visibleCards().filter(c => c !== current);
     next = list[Math.floor(Math.random() * list.length)];
@@ -1285,6 +1294,11 @@ function previewNext() {
   if (next) play(next); else stop();
   armTimer(mode === 'row' ? PREVIEW_MS : RANDOM_MS);
 }
+// The big video has sound only while at least a quarter of it is on screen
+if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
+  e.intersectionRatio >= 0.25 ? main.unhush('offscreen') : main.hush('offscreen');
+}, { threshold: [0, 0.25, 0.5, 1] }).observe(document.querySelector('.pbox'));
+
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
 let waitTimer, pendingMs = 0;
@@ -1307,18 +1321,19 @@ addEventListener('message', e => {
   if (!f || e.source !== f.contentWindow) return;
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   const state = d?.info?.playerState ?? (d?.event === 'onStateChange' ? d.info : undefined);
+  if (d?.event === 'onError') { previewNext(); return; }   // YouTube won't play this one here: next
   if (state === 1) {   // playing: now the clock starts
     clearTimeout(waitTimer); const ms = pendingMs; pendingMs = 0;
     clearTimeout(timer); timer = setTimeout(previewNext, ms);
   }
 });
 function startRow(c) {
-  mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true); main.hush();
+  mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true); main.hush('row');
   if (current === c && sound.active) { const f = c.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
   clearTimeout(timer); play(c);
   armTimer(PREVIEW_MS);
 }
-function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; main.unhush(); timer = setTimeout(previewNext, delay); }
+function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; main.unhush('row'); timer = setTimeout(previewNext, delay); }
 
 onCards('pointerover', e => {
   const c = e.target.closest('.card'); if (!c || c.classList.contains('adcard') || e.pointerType !== 'mouse' || (c === current && mode === 'row')) return;
