@@ -84,7 +84,8 @@ button{cursor:pointer}
 .upnext small{display:block;color:var(--grey);font-size:12px;margin-top:2px}
 @media(max-width:900px){.upnext li:nth-child(n+3){display:none}}
 .pbox{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-.pbox iframe,#mainPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pbox iframe,#mainPlayer{position:absolute;inset:0;width:100%;height:100%;border:0;transition:opacity .7s}
+.pbox.fading #mainPlayer{opacity:0}
 .padslot{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#2a2f45,#0b0e1a);display:grid;place-items:center;text-align:center;padding:20px}
 .padslot[hidden]{display:none}
 .padslot a{color:#fff;text-decoration:none;display:grid;gap:8px;max-width:420px}
@@ -559,6 +560,7 @@ function render() {
   renderList();
   restartPreviews();
   fillAds();
+  main.fromPage();
 }
 function box(value, label) {
   return `<label><input type="checkbox" value="${esc(value)}" ${hidden.has(value) ? '' : 'checked'}><span>${label}</span></label>`;
@@ -650,7 +652,6 @@ let fullList = [];   // every outlet in the current country/area, for the picker
 async function show(v) {
   view = v;
   if (v === 'national') store.set('globalscope-player', country);
-  if (cfg) main.show(playerCountry());
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
   $('ctrl-national').hidden = v !== 'national';
   $('ctrl-local').hidden = v !== 'local';
@@ -871,15 +872,10 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
 // Main player (top right): full videos, back to back, from one country's outlets.
 // United States by default; follows the nation picked on the National tab (Local stays US).
 const main = {
-  yt: null, api: null, list: [], i: 0, played: 0, country: null, muted: true, held: false, adOn: false, adTimer: null,
-  AD_EVERY: 3, AD_SECONDS: 6, MAX_SECONDS: 180, skips: 0,
-  long: new Set(store.get('globalscope-long') || []),   // videos known to be over 3 minutes
-  skipLong() {
-    const v = this.list[this.i];
-    if (v && !this.long.has(v.id)) { this.long.add(v.id); store.set('globalscope-long', [...this.long].slice(-2000)); }
-    if (++this.skips > this.list.length) { $('hero').hidden = true; return; }   // nothing short enough
-    this.advance(1);
-  },
+  yt: null, api: null, list: [], i: -1, played: 0, muted: true, held: false, adOn: false, adTimer: null, capTimer: null,
+  AD_EVERY: 3,        // an ad after every 3 videos
+  AD_SECONDS: 15,     // ads never run longer than 30 seconds
+  MAX_SECONDS: 180,   // each video plays for up to 3 minutes, then fades to the next
   audible() { return !!this.yt && !this.muted && !this.held && !this.adOn; },
   ensureApi() {
     if (!this.api) this.api = new Promise(res => {
@@ -888,31 +884,29 @@ const main = {
     });
     return this.api;
   },
-  async show(code) {
+  // Every YouTube video on the page (all rows, scrolled to or not) is fair game
+  fromPage() {
     if (preview) return;
-    $('hero').hidden = false;
-    if (code === this.country && this.list.length) return;
-    let outs = [];
-    try { outs = (await getJSON(`data/national/${code}.json`)).outlets || []; } catch {}
-    const general = outs.filter(o => !o.topical);
-    const list = [];
-    // newest first from each outlet in rank order, round by round (YouTube videos only)
-    for (let r = 0; r < 30 && list.length < 80; r++)
-      for (const o of general) {
-        const v = o.stories.filter(x => (!x.src || x.src === 'yt') && !this.long.has(x.id))[r];
-        if (v) list.push({ ...v, outlet: o.name });
-      }
+    const seen = new Set(), list = [];
+    document.querySelectorAll('#topstories .card[data-src="yt"], #rows .card[data-src="yt"]').forEach(c => {
+      const id = c.dataset.id; if (!id || seen.has(id)) return; seen.add(id);
+      list.push({ id, title: c.querySelector('h3')?.textContent || '', outlet: c.querySelector('.src')?.textContent || '' });
+    });
     if (!list.length) { $('hero').hidden = true; return; }
-    this.country = code; this.list = list; this.i = 0; this.played = 0;
-    $('npCountry').textContent = cfg.countries[code]?.name || code;
-    await this.play();
+    $('hero').hidden = false;
+    const cur = this.list[this.i]?.id;
+    this.list = list;
+    if (!this.yt || !cur) this.advance(1);          // first time: start right away
+    else this.i = Math.max(0, list.findIndex(v => v.id === cur));   // keep the current video playing
+  },
+  pick() {   // random, but never the same video twice in a row
+    const n = this.list.length; if (n < 2) return 0;
+    let k; do { k = Math.floor(Math.random() * n); } while (k === this.i); return k;
   },
   async play() {
-    const v = this.list[this.i];
+    const v = this.list[this.i]; if (!v) return;
     $('npTitle').textContent = v.title;
     $('npOutlet').textContent = v.outlet;
-    const pb = document.querySelector('.pbox'); pb.classList.remove('quiet'); clearTimeout(this.qt); this.qt = setTimeout(() => pb.classList.add('quiet'), 6000);
-    this.upNext();
     await this.ensureApi();
     if (!this.yt) {
       this.yt = new YT.Player('mainPlayer', {
@@ -922,17 +916,25 @@ const main = {
           onReady: e => { e.target.mute(); e.target.playVideo(); if (sound.active) this.setMuted(false); },
           onStateChange: e => {
             if (e.data === YT.PlayerState.ENDED) return this.next();
-            // only short videos (3 minutes or less) play in the main player
-            if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) {
-              const d = e.target.getDuration();
-              if (d > this.MAX_SECONDS) this.skipLong();
-              else if (d > 0) this.skips = 0;
-            }
+            if (e.data === YT.PlayerState.PLAYING) document.querySelector('.pbox').classList.remove('fading');
           },
-          onError: () => setTimeout(() => this.advance(1), 300)   // video can't be embedded: skip it
+          onError: () => setTimeout(() => this.switchTo(this.pick()), 300)   // can't be embedded: pick another
         }
       });
     } else this.yt.loadVideoById(v.id);
+    // cut off at 3 minutes
+    clearInterval(this.capTimer);
+    this.capTimer = setInterval(() => {
+      if (this.adOn || this.held) return;
+      try { if (this.yt.getCurrentTime() >= this.MAX_SECONDS) this.next(); } catch {}
+    }, 1000);
+  },
+  switchTo(k) {   // fade out, change video, fade back in when it starts
+    const pb = document.querySelector('.pbox');
+    pb.classList.add('fading');
+    clearInterval(this.capTimer);
+    setTimeout(() => { this.i = k; this.play(); }, 700);
+    setTimeout(() => pb.classList.remove('fading'), 4000);   // safety net
   },
   upNext() {
     const n = this.list.length;
@@ -947,16 +949,18 @@ const main = {
     this.advance(1);
   },
   advance(d) {
-    const n = this.list.length;
-    for (let k = 0; k < n; k++) { this.i = (this.i + d + n) % n; if (!this.long.has(this.list[this.i].id)) break; }
-    this.play();
+    if (!this.list.length) return;
+    if (d > 0) { this.hist = (this.hist || []).concat(this.i).slice(-30); return this.switchTo(this.pick()); }
+    const back = (this.hist || []).pop();
+    this.switchTo(back >= 0 && back < this.list.length ? back : this.pick());
   },
   ad() {
-    // Ad break between videos (filled by an ad network once the site is approved)
+    // Ad break between videos (filled by an ad network once the site is approved); never longer than 30 seconds
+    clearInterval(this.capTimer);
     this.adOn = true; sound.level();
     try { this.yt.pauseVideo(); } catch {}
     $('pAd').hidden = false;
-    let left = this.AD_SECONDS;
+    let left = Math.min(this.AD_SECONDS, 30);
     const tick = () => { $('pAdCount').textContent = `Video resumes in ${left}`; if (left-- <= 0) { clearInterval(this.adTimer); $('pAd').hidden = true; this.adOn = false; this.advance(1); } };
     tick(); this.adTimer = setInterval(tick, 1000);
   },
@@ -976,9 +980,7 @@ const main = {
 $('pNext').onclick = () => main.advance(1);
 $('pPrev').onclick = () => main.advance(-1);
 $('pMute').onclick = () => main.setMuted(!main.muted);
-$('upNext').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { main.i = +b.dataset.go; main.play(); } });
 // the nation last picked on the National tab, on every tab (United States until one is picked)
-const playerCountry = () => view === 'national' ? country : (store.get('globalscope-player') || 'US');
 
 // Previews, always running:
 //  - Nobody hovering: a random card that's on screen plays for 8 seconds, then another.
