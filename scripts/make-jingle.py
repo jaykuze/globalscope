@@ -1,273 +1,217 @@
-# Composes and renders Global Scope's original background theme.
-# In the style of a big international newsroom intro: ticking time pips, driving
-# string ostinato, timpani, booming hits and a bold brass melody. All original music.
-# 120 BPM, D minor, 48 bars = 96 seconds, built to loop seamlessly.
-# Run: python3 scripts/make-jingle.py   -> jingle.wav (then encode to MP3)
+# Global Scope's background theme, played by real recorded strings.
+# Samples: VS Chamber Orchestra Community Edition (VSCO-2-CE, CC0 public domain),
+#   https://github.com/sgossner/VSCO-2-CE  - solo violin, violin/viola/cello sections, double bass, timpani.
+# Only the steady ticking "news clock" chime is synthesised.
+# 120 BPM, D minor, 48 bars = 96 seconds, loops seamlessly.
+# Run: python3 scripts/make-jingle.py /path/to/VSCO-2-CE   -> jingle.wav (then encode to MP3)
+import sys, re, glob, os, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 
+LIB = sys.argv[1] if len(sys.argv) > 1 else 'VSCO-2-CE'
 SR = 44100
 BPM = 120
 BEAT = 60 / BPM
 BAR = 4 * BEAT
 BARS = 48
 LEN = int(round(BARS * BAR * SR))
-TAIL = int(3.0 * SR)
+TAIL = int(6.0 * SR)
 N = LEN + TAIL
-rng = np.random.default_rng(7)
-L = np.zeros(N); R = np.zeros(N)
+rng = np.random.default_rng(11)
+MIX = np.zeros((2, N))
 
-
-def mtof(m): return 440.0 * 2 ** ((m - 69) / 12)
+NOTE = {'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11}
+def midi_of(name, octv): return 12 * (int(octv) + 1) + NOTE[name]
 def at(bar, beat=0.0): return int(round((bar * 4 + beat) * BEAT * SR))
 
 
-def adsr(n, a, d, s, r):
-    a, d, r = int(a * SR), int(d * SR), int(r * SR)
-    h = max(n - a - d - r, 0)
-    e = np.concatenate([np.linspace(0, 1, a, endpoint=False), np.linspace(1, s, d, endpoint=False), np.full(h, s), np.linspace(s, 0, r)])
-    return e[:n] if len(e) >= n else np.pad(e, (0, n - len(e)))
+def read_wav(path):
+    with wave.open(path) as w:
+        ch, sw, n = w.getnchannels(), w.getsampwidth(), w.getnframes()
+        raw = w.readframes(n)
+    if sw == 2:
+        x = np.frombuffer(raw, '<i2').astype(np.float32) / 32768
+    elif sw == 3:
+        b = np.frombuffer(raw, np.uint8).reshape(-1, 3)
+        v = (b[:, 0].astype(np.int32) | (b[:, 1].astype(np.int32) << 8) | (b[:, 2].astype(np.int32) << 16))
+        v = np.where(v >= 1 << 23, v - (1 << 24), v)
+        x = v.astype(np.float32) / (1 << 23)
+    else:
+        raise ValueError(sw)
+    x = x.reshape(-1, ch).T
+    if ch == 1: x = np.vstack([x, x])
+    env = np.abs(x).max(0)                          # trim the silence before the note starts
+    start = int(np.argmax(env > env.max() * 0.02))
+    return x[:, max(0, start - 200):]
 
 
-def add(sig, start, pan=0.0, gain=1.0):
-    if start >= N: return
-    sig = sig[:N - start] * gain
-    l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)
-    L[start:start + len(sig)] += sig * l
-    R[start:start + len(sig)] += sig * r
-
-
-def saw(f, n, harm=14, detune=0.0, bright=1.0):
-    t = np.arange(n) / SR
-    out = np.zeros(n)
-    for k in range(1, harm + 1):
-        if f * k > 15000: break
-        out += np.sin(2 * np.pi * f * k * (1 + detune) * t + k) / k * np.exp(-k / (6 * bright))
+def load(folder, pick=None):
+    """{midi: [samples]} for every file in a folder, optionally filtered by a substring (dynamic layer)."""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(LIB, folder, '*.wav'))):
+        base = os.path.basename(f)
+        if pick and pick not in base: continue
+        m = re.search(r'_([A-G]#?)(-?\d)_', base)
+        if not m: continue
+        out.setdefault(midi_of(*m.groups()), []).append(read_wav(f))
+    if not out: raise SystemExit(f'no samples in {folder}')
     return out
 
 
-def lowpass(x, fc, order=2):
-    return sosfilt(butter(order, fc / (SR / 2), 'low', output='sos'), x)
+def note(bank, midi, dur, vel=1.0, attack=0.15, release=0.6):
+    """Play a recorded note at a pitch: nearest sample, resampled, with a soft attack and release."""
+    keys = np.array(list(bank))
+    k = int(keys[np.argmin(np.abs(keys - midi))])
+    smp = bank[k][rng.integers(len(bank[k]))]
+    ratio = 2 ** ((midi - k) / 12)
+    n = int((dur + release) * SR)
+    pos = np.arange(n) * ratio
+    pos = pos[pos < smp.shape[1] - 1]
+    out = np.vstack([np.interp(pos, np.arange(smp.shape[1]), smp[c]) for c in range(2)])
+    n = out.shape[1]
+    a = int(attack * SR)
+    env = np.ones(n)
+    if a: env[:min(a, n)] = np.linspace(0, 1, min(a, n)) ** 1.5
+    hold = int(dur * SR)
+    if hold < n: env[hold:] *= np.linspace(1, 0, n - hold) ** 1.4
+    return out * env * vel
 
 
-def highpass(x, fc, order=2):
-    return sosfilt(butter(order, fc / (SR / 2), 'high', output='sos'), x)
+def add(sig, pos, gain=1.0, pan=0.0):
+    if pos >= N: return
+    sig = sig[:, :N - pos] * gain
+    l, r = np.cos((pan + 1) * np.pi / 4) * 1.414, np.sin((pan + 1) * np.pi / 4) * 1.414
+    MIX[0, pos:pos + sig.shape[1]] += sig[0] * l
+    MIX[1, pos:pos + sig.shape[1]] += sig[1] * r
 
 
-# ---------- instruments ----------
-def pip(freq, dur=0.055, vel=1.0):
-    n = int(dur * SR); t = np.arange(n) / SR
-    return np.sin(2 * np.pi * freq * t) * adsr(n, 0.002, 0.01, 0.8, 0.03) * vel
+def lowpass(x, fc): return sosfilt(butter(2, fc / (SR / 2), 'low', output='sos'), x)
+def highpass(x, fc): return sosfilt(butter(2, fc / (SR / 2), 'high', output='sos'), x)
 
 
-def string_note(m, dur, vel=1.0):
-    n = int(dur * SR); f = mtof(m)
-    x = sum(saw(f, n, 12, d, 0.8) for d in (-0.004, 0.0, 0.005)) / 3
-    return lowpass(x, 3800) * adsr(n, 0.004, 0.06, 0.55, 0.05) * vel
+print('loading samples...')
+SOLO = load('Strings/Solo Violin/Arco Vib', '_p')          # soft, singing solo violin
+VLN = load('Strings/Violin Section/susVib', '_v1')
+VLA = load('Strings/Viola Section/susvib', '_v1')
+VC = load('Strings/Cello Section/susvib', '_v1')
+CB = load('Strings/Solo Contrabass/SusVib', '_v1')
+SPIC = load('Strings/Violin Section/Spic', '_v1')
+VCSPIC = load('Strings/Cello Section/spic', '_v1')
 
-
-def pad(ms, dur, vel=1.0):
-    n = int(dur * SR)
-    x = sum(saw(mtof(m), n, 8, d, 0.6) for m in ms for d in (-0.006, 0.006)) / (2 * len(ms))
-    return lowpass(x, 1800) * adsr(n, 1.2, 0.5, 0.8, 1.5) * vel
-
-
-def brass(m, dur, vel=1.0):
-    n = int(dur * SR); t = np.arange(n) / SR; f = mtof(m)
-    vib = 1 + 0.004 * np.sin(2 * np.pi * 5.2 * t) * np.clip(t / 0.4, 0, 1)
-    swell = np.clip(t / 0.12, 0, 1)
-    out = np.zeros(n)
-    for k in range(1, 16):
-        if f * k > 12000: break
-        amp = np.exp(-k / (2.2 + 4.5 * swell)) / k ** 0.6
-        out += amp * np.sin(2 * np.pi * f * k * np.cumsum(vib) / SR)
-    out = out + 0.5 * np.roll(out, int(0.011 * SR))   # a second player, slightly behind
-    return lowpass(out, 5000) * adsr(n, 0.04, 0.15, 0.75, 0.18) * vel
-
-
-def bell(m, dur=1.6, vel=1.0):
-    """Bright FM bell / glockenspiel."""
-    n = int(dur * SR); t = np.arange(n) / SR; f = mtof(m)
-    index = 2.2 * np.exp(-t * 6)
-    x = np.sin(2 * np.pi * f * t + index * np.sin(2 * np.pi * f * 3.5 * t))
-    x += 0.35 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 4)
-    return x * np.exp(-t * 2.8) * adsr(n, 0.002, 0.05, 1.0, 0.05) * vel
-
-
-def lead_strings(m, dur, vel=1.0):
-    """Warm legato violins with gentle vibrato."""
-    n = int(dur * SR); t = np.arange(n) / SR; f = mtof(m)
-    vib = 1 + 0.0035 * np.sin(2 * np.pi * 5.5 * t) * np.clip((t - 0.15) / 0.3, 0, 1)
-    out = np.zeros(n)
-    for d in (-0.005, 0.0, 0.004, 0.009):
-        ph = 2 * np.pi * f * (1 + d) * np.cumsum(vib) / SR
-        for k in range(1, 10):
-            if f * k > 9000: break
-            out += np.sin(k * ph + k * 1.7 + d * 300) / k ** 1.3
-    out = lowpass(out / 4, 3200)
-    return out * adsr(n, 0.09, 0.2, 0.85, 0.25) * vel
-
-
-def solo_violin(notes, vel=1.0):
-    """One expressive solo violin line: notes = [(start_sec, midi, dur_sec)], with slides between notes."""
-    end = max(t0 + d for t0, _, d in notes) + 0.4
-    n = int(end * SR); t = np.arange(n) / SR
-    pitch = np.full(n, mtof(notes[0][1])); amp = np.zeros(n)
-    for i, (t0, m, d) in enumerate(notes):
-        a, b = int(t0 * SR), int(min(end, t0 + d + 0.12) * SR)
-        f = mtof(m)
-        prev = mtof(notes[i - 1][1]) if i else f
-        glide = int(0.06 * SR)
-        seg = np.full(b - a, f)
-        g = min(glide, b - a); seg[:g] = np.geomspace(prev, f, g) if g > 1 else f
-        pitch[a:b] = seg
-        env = adsr(b - a, 0.07, 0.25, 0.85, 0.12) * (0.85 + 0.15 * np.sin(np.linspace(0, np.pi, b - a)))
-        amp[a:b] = np.maximum(amp[a:b], env)
-    vib_depth = 0.006 * np.clip(np.convolve(amp, np.ones(int(0.25 * SR)) / int(0.25 * SR), 'same'), 0, 1)
-    pitch = pitch * (1 + vib_depth * np.sin(2 * np.pi * 5.6 * t))
-    ph = 2 * np.pi * np.cumsum(pitch) / SR
-    out = np.zeros(n)
-    for k in range(1, 18):   # bright, singing violin tone with a bowed edge
-        out += np.sin(k * ph + k * 0.9) * (1 / k ** 1.05) * (1.0 if k < 6 else 0.6)
-    bow = lowpass(highpass(rng.standard_normal(n), 2500), 7000) * 0.02
-    out = lowpass(out, 6500) + bow
-    body = fftconvolve(out, np.exp(-np.arange(int(0.03 * SR)) / (0.006 * SR)) * rng.standard_normal(int(0.03 * SR)) * 0.08)[:n]
-    return (out + body) * amp * vel
-
-
-def pluck(m, dur=0.5, vel=1.0):
-    """Short piano-like pluck for the answering hits."""
-    n = int(dur * SR); t = np.arange(n) / SR; f = mtof(m)
-    x = sum(np.sin(2 * np.pi * f * k * t) * np.exp(-t * (3 + 2.5 * k)) / k for k in range(1, 8))
-    return x * adsr(n, 0.002, 0.02, 1.0, 0.05) * vel
-
-
-def timpani(m, vel=1.0, dur=1.4):
-    n = int(dur * SR); t = np.arange(n) / SR
-    f = mtof(m) * (1 + 0.12 * np.exp(-t * 30))
-    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 3.2)
-    body += 0.4 * np.sin(2 * np.pi * np.cumsum(f * 1.5) / SR) * np.exp(-t * 6)
-    hit = lowpass(rng.standard_normal(n), 900) * np.exp(-t * 40) * 0.6
-    return (body + hit) * vel
-
-
-def boom(vel=1.0, dur=2.5):
-    n = int(dur * SR); t = np.arange(n) / SR
-    f = 55 * (1 + 1.5 * np.exp(-t * 18))
-    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 1.6)
-    crash = highpass(rng.standard_normal(n), 3000) * np.exp(-t * 2.2) * 0.25
-    return (sub + crash) * vel
-
-
-def riser(dur, vel=1.0):
-    n = int(dur * SR); t = np.arange(n) / SR
-    x = rng.standard_normal(n)
-    x = sosfilt(butter(2, [300 / (SR / 2), 7000 / (SR / 2)], 'band', output='sos'), x)
-    return x * (t / dur) ** 2.5 * vel * 0.35
-
+# timpani: find each drum's pitch so hits can be tuned to the chord
+TIMP = {}
+for f in sorted(glob.glob(os.path.join(LIB, 'Percussion/Timpani/Timpani*_Hit_v3_rr1_Sum.wav'))):
+    x = read_wav(f)
+    seg = x[0, int(0.05 * SR):int(0.8 * SR)]
+    spec = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))
+    fr = np.fft.rfftfreq(len(seg), 1 / SR)
+    band = (fr > 50) & (fr < 220)
+    f0 = fr[band][np.argmax(spec[band])]
+    TIMP[int(round(69 + 12 * np.log2(f0 / 440)))] = [x]
 
 # ---------- harmony ----------
-# D minor: i - VI - III - VII, then iv - VI - i - V
-PROG_A = [(38, [50, 53, 57]), (34, [46, 50, 53]), (41, [53, 57, 60]), (36, [48, 52, 55])]   # Dm Bb F C
-PROG_B = [(43, [55, 58, 62]), (34, [46, 50, 53]), (38, [50, 53, 57]), (33, [45, 49, 52])]   # Gm Bb Dm A
-def chord_at(bar):
-    sec = bar // 8
-    prog = PROG_B if sec in (3, 5) else PROG_A
-    return prog[bar % 4]
+D, F, G, A, Bb, C = 50, 53, 55, 57, 58, 48
+CHORD = {'Dm': (D, [0, 3, 7]), 'Bb': (Bb - 12, [0, 4, 7]), 'F': (F, [0, 4, 7]), 'C': (C, [0, 4, 7]),
+         'Gm': (G - 12, [0, 3, 7]), 'A': (A - 12, [0, 4, 7])}
+GROOVE = ['Dm', 'Bb', 'F', 'C']
+THEME_PROG = ['Dm', 'Bb', 'F', 'C', 'Gm', 'Bb', 'A', 'Dm']
+BREAK = ['Gm', 'Bb', 'Dm', 'A']
+def section(bar): return bar // 8          # 0 intro, 1 groove, 2 theme, 3 breakdown, 4 full theme, 5 groove
+def chord(bar):
+    s = section(bar)
+    if s in (2, 4): return CHORD[THEME_PROG[bar % 8]]
+    if s == 3: return CHORD[BREAK[bar % 4]]
+    return CHORD[GROOVE[bar % 4]]
 
-# sections (8 bars each): 0 intro build, 1 groove, 2 brass theme, 3 breakdown, 4 full theme, 5 groove & lead back
-def section(bar): return bar // 8
-
-# ---------- time pips: every 16th, accented on the beat (the ticking-clock feel) ----------
+# ---------- the steady news-clock chime: every 16th, accented on the beat ----------
+def pip(freq, dur=0.055):
+    n = int(dur * SR); t = np.arange(n) / SR
+    s = np.sin(2 * np.pi * freq * t) * np.minimum(1, t / 0.002) * np.exp(-t * 40)
+    return np.vstack([s, s])
 for bar in range(BARS):
-    sec = section(bar)
     for s16 in range(16):
-        beat = s16 / 4
-        on_beat = s16 % 4 == 0
-        if sec == 3 and not on_beat: continue           # breakdown: only the beat ticks
-        vel = 0.55 if on_beat else 0.22
-        if s16 == 0: vel = 0.75
-        freq = 1568.0 if on_beat else 1175.0             # G6 / D6
-        add(pip(freq, vel=vel), at(bar, beat), pan=0.25 if s16 % 2 else -0.25, gain=0.32)
+        on = s16 % 4 == 0
+        if section(bar) == 3 and not on: continue
+        vel = 0.75 if s16 == 0 else 0.55 if on else 0.22
+        add(pip(1568.0 if on else 1175.0) * vel, at(bar, s16 / 4), gain=0.16, pan=0.25 if s16 % 2 else -0.25)
 
-# ---------- driving string ostinato (16ths) ----------
-PATTERN = [0, 12, 7, 12, 0, 12, 7, 15, 0, 12, 7, 12, 0, 10, 7, 12]
+# ---------- string section bed: long held chords ----------
 for bar in range(BARS):
-    sec = section(bar)
-    if sec == 0 and bar < 4: continue
-    if sec == 3 and bar % 8 < 6: continue
-    root, _ = chord_at(bar)
-    base = root + 12
-    for s16, iv in enumerate(PATTERN):
-        vel = 0.85 if s16 % 4 == 0 else 0.6
-        add(string_note(base + iv, BEAT / 4 * 0.95, vel), at(bar, s16 / 4), pan=-0.35, gain=0.22)
-        if sec in (2, 4):
-            add(string_note(base + 12 + iv, BEAT / 4 * 0.9, vel * 0.7), at(bar, s16 / 4), pan=0.35, gain=0.13)
+    root, iv = chord(bar)
+    s = section(bar)
+    soft = 0.55 if s == 0 else 0.8 if s == 3 else 1.0
+    hold = BAR + 0.15
+    add(note(VC, root, hold, 0.9, attack=0.35, release=1.2), at(bar), gain=0.55 * soft, pan=-0.35)
+    add(note(VLA, root + 12 + iv[1], hold, 0.8, attack=0.45, release=1.2), at(bar), gain=0.40 * soft, pan=0.25)
+    add(note(VLA, root + 12 + iv[2], hold, 0.8, attack=0.45, release=1.2), at(bar), gain=0.34 * soft, pan=0.1)
+    if s >= 1:
+        add(note(VLN, root + 24 + iv[1], hold, 0.7, attack=0.6, release=1.4), at(bar), gain=0.30 * soft, pan=-0.15)
+        add(note(CB, root - 12, hold, 0.9, attack=0.3, release=1.0), at(bar), gain=0.45)
 
-# ---------- pads under everything ----------
-for bar in range(0, BARS, 2):
-    _, ch = chord_at(bar)
-    add(pad(ch + [ch[0] - 12], 2 * BAR + 1.0, 1.0), at(bar), gain=0.18 if section(bar) != 3 else 0.28)
-
-# ---------- low end: timpani and booms ----------
+# ---------- pulse: real violins playing short bouncing notes (8ths), cellos on the beat ----------
+PULSE = [0, 2, 1, 2, 0, 2, 1, 2]
 for bar in range(BARS):
-    sec = section(bar)
-    root, _ = chord_at(bar)
-    if sec == 0 and bar < 4:
-        if bar % 2 == 0: add(timpani(root, 0.7), at(bar), gain=0.5)
-        continue
-    if sec == 3:
-        if bar % 2 == 0: add(timpani(root, 0.8), at(bar), gain=0.5)
-        continue
-    add(timpani(root, 1.0), at(bar, 0), gain=0.55)
-    add(timpani(root, 0.6), at(bar, 1.5), gain=0.45)
-    add(timpani(root + 7, 0.7), at(bar, 2.5), gain=0.4)
-    if bar % 4 == 3: add(timpani(root, 0.8), at(bar, 3.5), gain=0.45)
-for b in (4, 16, 32, 40): add(boom(1.0), at(b), gain=0.55)
-for b in (4, 16, 32): add(riser(BAR * 1.0), at(b - 1), gain=1.0)
+    s = section(bar)
+    if s == 3 or (s == 0 and bar < 4): continue
+    root, iv = chord(bar)
+    for k, idx in enumerate(PULSE):
+        add(note(SPIC, root + 24 + iv[idx], 0.22, 0.9 if k % 2 == 0 else 0.65, attack=0.0, release=0.15), at(bar, k / 2), gain=0.22, pan=0.4)
+    for b in (0, 1.5, 2.5):
+        add(note(VCSPIC, root, 0.25, 0.9, attack=0.0, release=0.2), at(bar, b), gain=0.32, pan=-0.3)
 
-# ---------- theme (original melody): a solo violin sings it, the string section underneath ----------
-# (beat offset, MIDI note, length in beats)
-THEME = [
-    (0, 62, 1.5), (1.5, 69, 0.5), (2, 65, 1), (3, 67, 1),
-    (4, 69, 2.5), (6.5, 67, 0.5), (7, 65, 1),
-    (8, 62, 1.5), (9.5, 72, 0.5), (10, 70, 1), (11, 69, 1),
-    (12, 67, 1.5), (13.5, 65, 0.5), (14, 64, 2),
+# ---------- timpani ----------
+def timp(midi, vel=1.0):
+    keys = np.array(list(TIMP)); k = int(keys[np.argmin(np.abs(keys - midi))])
+    return note(TIMP, midi if abs(midi - k) <= 5 else k, 2.5, vel, attack=0.0, release=1.5)
+for bar in range(BARS):
+    s = section(bar)
+    root = chord(bar)[0] - 12
+    while root > 50: root -= 12
+    while root < 38: root += 12
+    if s == 0:
+        if bar >= 4 and bar % 2 == 0: add(timp(root, 0.8), at(bar), gain=0.5)
+        continue
+    if s == 3:
+        if bar % 2 == 0: add(timp(root, 0.7), at(bar), gain=0.45)
+        continue
+    add(timp(root, 1.0), at(bar), gain=0.6)
+    if bar % 2 == 1: add(timp(root, 0.7), at(bar, 2.5), gain=0.4)
+    if bar % 4 == 3: add(timp(root + 7 if root + 7 <= 52 else root - 5, 0.8), at(bar, 3.5), gain=0.42)
+
+# ---------- the melody: a long, singing solo violin (original tune) ----------
+THEME = [   # (beat offset within 8 bars, MIDI note, length in beats)
+    (0, 69, 2), (2, 74, 2), (4, 77, 3), (7, 74, 1),
+    (8, 72, 2), (10, 69, 1), (11, 72, 1), (12, 76, 4),
+    (16, 74, 2), (18, 79, 2), (20, 77, 3), (23, 74, 1),
+    (24, 76, 2), (26, 73, 2), (28, 74, 4),
 ]
-for start in (16, 20, 32, 36):
-    up = 12 if start >= 32 else 0
-    line = [(off * BEAT, m + up, ln * BEAT * 1.02) for off, m, ln in THEME]
-    add(solo_violin(line, 0.9), at(start), pan=0.0, gain=0.30)
-    for off, m, ln in THEME:   # section strings an octave below, softly
-        add(lead_strings(m + up - 12, ln * BEAT * 1.02, 0.7), at(start, off), pan=-0.2, gain=0.18)
-# answering phrases in the groove sections: short violin figures (no chimes)
-ANSWER = [(0, 0, 0.5), (0.5, 3, 0.5), (1.0, 7, 1.0)]
-for bar in list(range(8, 16)) + list(range(40, 48)):
-    if bar % 2 == 1:
-        root, ch = chord_at(bar)
-        line = [(o * BEAT, ch[0] + 12 + iv, ln * BEAT) for o, iv, ln in ANSWER]
-        add(solo_violin(line, 0.7), at(bar, 2), pan=0.25, gain=0.16)
+def melody(start_bar, up=0, vel=1.0, gain=0.5, section_double=False):
+    for off, m, ln in THEME:
+        dur = ln * BEAT + 0.12                       # notes overlap slightly: legato
+        add(note(SOLO, m + up, dur, vel, attack=0.18, release=0.7), at(start_bar, off), gain=gain, pan=0.05)
+        if section_double:
+            add(note(VLN, m + up - 12, dur, 0.7, attack=0.25, release=0.9), at(start_bar, off), gain=gain * 0.45, pan=-0.2)
+melody(16, 0, 0.9, 0.55)
+melody(32, 12, 1.0, 0.50, section_double=True)
+for off, m, ln in [(0, 74, 6), (6, 72, 2), (8, 70, 4), (12, 69, 4), (16, 67, 6), (22, 69, 2), (24, 73, 8)]:
+    add(note(SOLO, m, ln * BEAT + 0.15, 0.7, attack=0.4, release=1.0), at(24, off), gain=0.42, pan=-0.05)
+for start in (8, 40):
+    for off, m, ln in [(0, 81, 8), (8, 79, 8), (16, 77, 8), (24, 76, 8)]:
+        add(note(VLN, m, ln * BEAT + 0.2, 0.6, attack=0.8, release=1.2), at(start, off), gain=0.16, pan=0.3)
 
-# ---------- loop seam: fade the very start in under the tail of the end ----------
-mix = np.stack([L, R])
-tail = mix[:, LEN:]
-mix = mix[:, :LEN]
-mix[:, :tail.shape[1]] += tail
-# room reverb
-ir_n = int(1.6 * SR)
-ir = rng.standard_normal(ir_n) * np.exp(-np.arange(ir_n) / SR * 4.0)
-ir = lowpass(ir, 6000) * 0.02
-wet = np.stack([fftconvolve(mix[0], ir)[:LEN], fftconvolve(mix[1], ir[::-1].copy())[:LEN]])
-mix = mix + wet * 0.6
-mix = highpass(mix, 30)
-# gentle limiter and normalise
+# ---------- loop seam, room, level ----------
+mix = MIX[:, :LEN].copy()
+mix[:, :TAIL] += MIX[:, LEN:LEN + TAIL]          # the end's ring-out flows into the start
+ir_n = int(1.8 * SR)
+ir = rng.standard_normal((2, ir_n)) * np.exp(-np.arange(ir_n) / SR * 3.2)
+ir = np.vstack([lowpass(ir[0], 5000), lowpass(ir[1], 5000)]) * 0.012
+wet = np.vstack([fftconvolve(np.concatenate([mix[c, -ir_n:], mix[c]]), ir[c])[ir_n:ir_n + LEN] for c in range(2)])
+mix = highpass(mix + wet * 0.5, 35)
 peak = np.max(np.abs(mix))
-mix = np.tanh(mix / peak * 1.4) / np.tanh(1.4) * 0.92
-# 8 ms fades at both ends so the loop point never clicks
+mix = np.tanh(mix / peak * 1.3) / np.tanh(1.3) * 0.93
 f = int(0.008 * SR); ramp = np.linspace(0, 1, f)
 mix[:, :f] *= ramp; mix[:, -f:] *= ramp[::-1]
-import wave
 with wave.open('jingle.wav', 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((mix.T * 32767).astype('<i2').tobytes())
-print('jingle.wav', LEN / SR, 'seconds')
+print('jingle.wav', LEN / SR, 'seconds; timpani pitches', sorted(TIMP))

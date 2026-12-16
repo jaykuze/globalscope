@@ -1061,7 +1061,7 @@ const sound = {
         this.gain = this.ctx.createGain(); this.gain.gain.value = 0; this.gain.connect(this.ctx.destination);
       }
       if (this.ctx.state === 'suspended') await this.ctx.resume();
-      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=4')).arrayBuffer());
+      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=5')).arrayBuffer());
       if (!this.src) {
         this.src = this.ctx.createBufferSource(); this.src.buffer = this.buf; this.src.loop = true;
         this.src.connect(this.gain); this.src.start();
@@ -1321,7 +1321,7 @@ let mode = 'random', rowTrack = null, hoverTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------- warming: the next preview's player loads in the background, so it starts at once ----------
-const ytSrc = (id, autoplay) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=1&controls=0&playsinline=1&start=0&end=10&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+const ytSrc = (id, autoplay, muted = 1) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=${muted}&controls=0&playsinline=1&start=0&end=10&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 let warmCards = [];
 function warm(c) {
   if (!c || preview || c === current || c.dataset.src !== 'yt' || !c.dataset.id || c.querySelector('iframe')) return;
@@ -1350,7 +1350,7 @@ function play(c) {
   if (warmed) {   // already loaded: just press play
     warmed.classList.remove('warm'); warmed.removeAttribute('aria-hidden');
     warmCards = warmCards.filter(x => x !== c);
-    const press = () => { if (current !== c || previewStarted) return; sound.cmd(warmed, 'seekTo', [0, true]); sound.cmd(warmed, 'playVideo'); };
+    const press = () => { if (current !== c || previewStarted) return; if (sound.active && mode === 'row') { sound.cmd(warmed, 'unMute'); sound.cmd(warmed, 'setVolume', [sound.VIDEO_CHOSEN]); } sound.cmd(warmed, 'seekTo', [0, true]); sound.cmd(warmed, 'playVideo'); };
     press(); for (const ms of [300, 700, 1200, 2000, 3000]) setTimeout(press, ms);
     if (sound.active && mode === 'row') sound.unmuteVideo(warmed);
     return;
@@ -1365,7 +1365,7 @@ function play(c) {
     c.prepend(f);
   } else if (id && !preview) {
     const f = document.createElement('iframe');
-    f.src = ytSrc(id, 1);
+    f.src = ytSrc(id, 1, sound.active && mode === 'row' ? 0 : 1);   // hovered: sound from the first moment
     // Random previews play at medium volume and chosen ones at full (after the first click/tap)
     if (sound.active && mode === 'row') f.addEventListener('load', () => sound.unmuteVideo(f));   // random previews stay silent
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
@@ -1412,10 +1412,10 @@ if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
 
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
-let waitTimer, pendingMs = 0, previewStarted = false;
+let waitTimer, pendingMs = 0, previewStarted = false, previewMuted = true;
 const LOAD_LIMIT = 8000;
 function armTimer(ms) {
-  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false;
+  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true;
   const f = current?.querySelector('iframe');
   if (!f || current.dataset.src !== 'yt') { timer = setTimeout(previewNext, ms + (f ? 1500 : 0)); return; }   // story shorts and Dailymotion
   pendingMs = ms;
@@ -1443,6 +1443,11 @@ addEventListener('message', e => {
   // The preview is the video's own first 10 seconds: it moves on when the video's clock
   // reaches 10 s (or the video ends), however long it took to load or buffer.
   const t = d?.info?.currentTime;
+  if (typeof d?.info?.muted === 'boolean') previewMuted = d.info.muted;
+  // a hovered preview (with sound) only starts its clock once its sound is actually on
+  const needSound = mode === 'row' && sound.active;
+  if (state === 1 && !previewStarted && needSound && previewMuted) { sound.unmuteVideo(f); return; }
+  if (state === 1 && !previewStarted && needSound && typeof t === 'number' && t > 0.4) sound.cmd(f, 'seekTo', [0, true]);   // sound came late: restart from 0
   if (state === 1 && !previewStarted) {
     previewStarted = true; clearTimeout(waitTimer); setTimeout(warmNext, 1500);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 8000);   // safety net if messages stop
