@@ -1084,6 +1084,7 @@ const sound = {
     for (const ms of [100, 500, 1200, 2500]) setTimeout(() => {
       if (!this.active || !f.isConnected) return;
       if (mode !== 'row') return;   // random previews are always silent
+      if (!fullyVisible(f.closest('.card'))) return;   // sound only when 95% of it is on screen
       try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*'); } catch {}
       this.cmd(f, 'unMute'); this.cmd(f, 'setVolume', [mode === 'row' ? this.VIDEO_CHOSEN : this.VIDEO_RANDOM]);
     }, ms);
@@ -1350,7 +1351,7 @@ function play(c) {
   if (warmed) {   // already loaded: just press play
     warmed.classList.remove('warm'); warmed.removeAttribute('aria-hidden');
     warmCards = warmCards.filter(x => x !== c);
-    const press = () => { if (current !== c || previewStarted) return; if (sound.active && mode === 'row') { sound.cmd(warmed, 'unMute'); sound.cmd(warmed, 'setVolume', [sound.VIDEO_CHOSEN]); } sound.cmd(warmed, 'seekTo', [0, true]); sound.cmd(warmed, 'playVideo'); };
+    const press = () => { if (current !== c || previewStarted) return; if (sound.active && mode === 'row' && fullyVisible(c)) { sound.cmd(warmed, 'unMute'); sound.cmd(warmed, 'setVolume', [sound.VIDEO_CHOSEN]); } sound.cmd(warmed, 'seekTo', [0, true]); sound.cmd(warmed, 'playVideo'); };
     press(); for (const ms of [300, 700, 1200, 2000, 3000]) setTimeout(press, ms);
     if (sound.active && mode === 'row') sound.unmuteVideo(warmed);
     return;
@@ -1360,12 +1361,12 @@ function play(c) {
   } else if (id && !preview && c.dataset.src === 'dm') {
     // Dailymotion's player can't set a volume, so with sound on it simply plays unmuted
     const f = document.createElement('iframe');
-    f.src = `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=${sound.active && mode === 'row' ? 'false' : 'true'}&controls=false&loop=true`;
+    f.src = `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=${sound.active && mode === 'row' && fullyVisible(c) ? 'false' : 'true'}&controls=false&loop=true`;
     f.allow = 'autoplay; fullscreen'; f.title = 'Preview'; f.tabIndex = -1;
     c.prepend(f);
   } else if (id && !preview) {
     const f = document.createElement('iframe');
-    f.src = ytSrc(id, 1, sound.active && mode === 'row' ? 0 : 1);   // hovered: sound from the first moment
+    f.src = ytSrc(id, 1, sound.active && mode === 'row' && fullyVisible(c) ? 0 : 1);   // hovered: sound from the first moment
     // Random previews play at medium volume and chosen ones at full (after the first click/tap)
     if (sound.active && mode === 'row') f.addEventListener('load', () => sound.unmuteVideo(f));   // random previews stay silent
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
@@ -1373,6 +1374,32 @@ function play(c) {
   }
 }
 function stop() { if (!current) return; current.classList.remove('on'); current.querySelector('iframe')?.remove(); current = null; sound.level(); }
+
+// A video may have sound only when at least 95% of it can be seen
+function fullyVisible(el) {
+  if (!el || !el.isConnected) return false;
+  const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
+  const box = el.closest('.track')?.getBoundingClientRect() || { left: 0, right: innerWidth };
+  const v = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height;
+  const h = Math.max(0, Math.min(r.right, box.right, innerWidth) - Math.max(r.left, box.left, 0)) / r.width;
+  return v * h >= 0.95;
+}
+// Keeps sound on the hovered preview only while 95% of it shows; the big player gets it back otherwise
+let audibleCard = null, audibleOn = false;
+function checkPreviewSound() {
+  const want = mode === 'row' && sound.active && !!current && fullyVisible(current);
+  if (current !== audibleCard) { audibleCard = current; audibleOn = !want; }
+  if (want === audibleOn) return;
+  audibleOn = want;
+  const f = current?.querySelector('iframe');
+  if (f && current.dataset.src === 'yt') {
+    if (want) { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); } else sound.cmd(f, 'mute');
+  }
+  want ? main.hush('row') : main.unhush('row');
+}
+setInterval(checkPreviewSound, 200);
+addEventListener('scroll', checkPreviewSound, { passive: true });
+document.addEventListener('scroll', checkPreviewSound, { passive: true, capture: true });   // rows scrolling sideways
 
 // Cards that can actually be seen: inside the window, below the header, inside their row
 function visibleCards(track) {
@@ -1405,10 +1432,10 @@ function previewNext() {
   if (next) play(next); else stop();
   armTimer(mode === 'row' ? PREVIEW_MS : RANDOM_MS);
 }
-// The big video has sound only while at least a quarter of it is on screen
+// The big video has sound only while at least 95% of it is on screen
 if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
-  e.intersectionRatio >= 0.25 ? main.unhush('offscreen') : main.hush('offscreen');
-}, { threshold: [0, 0.25, 0.5, 1] }).observe(document.querySelector('.pbox'));
+  e.intersectionRatio >= 0.95 ? main.unhush('offscreen') : main.hush('offscreen');
+}, { threshold: [0, 0.25, 0.5, 0.9, 0.95, 1] }).observe(document.querySelector('.pbox'));
 
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
@@ -1447,7 +1474,7 @@ addEventListener('message', e => {
   let t = d?.info?.currentTime;
   if (typeof d?.info?.muted === 'boolean') previewMuted = d.info.muted;
   // a hovered preview (with sound) only starts its clock once its sound is actually on
-  const needSound = mode === 'row' && sound.active;
+  const needSound = mode === 'row' && sound.active && fullyVisible(current);
   if (state === 1 && !previewStarted && needSound && previewMuted) {
     if (Date.now() - lastUnmute > 700) { lastUnmute = Date.now(); sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); }
     return;
@@ -1460,10 +1487,10 @@ addEventListener('message', e => {
   if (previewStarted && (state === 0 || (typeof t === 'number' && t >= pendingMs / 1000 - 0.15))) { pendingMs = 0; previewNext(); }
 });
 function startRow(c) {
-  mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true); main.hush('row');
+  mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true);
   if (current === c && sound.active) { const f = c.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
   clearTimeout(timer); play(c);
-  armTimer(PREVIEW_MS);
+  armTimer(PREVIEW_MS); checkPreviewSound();
 }
 function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; main.unhush('row'); timer = setTimeout(previewNext, delay); }
 
