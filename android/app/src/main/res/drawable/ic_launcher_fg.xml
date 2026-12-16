@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A small Earth with a red news "play" badge, drawn inside the 66dp safe zone -->
+<!-- Global Scope logo: the Earth with a magnifying glass looking at it (inside the 66dp safe zone) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#1E5BB8" android:pathData="M54,24a30,30 0,1 1,0 60a30,30 0,1 1,0 -60z"/>
-    <path android:fillColor="#3E8E3A" android:pathData="M38,36c6,-4 14,-5 18,-1c3,3 -1,7 2,10c3,3 9,1 10,6c1,4 -4,6 -8,5c-5,-1 -7,4 -11,4c-5,0 -6,-6 -10,-8c-4,-2 -6,-11 -1,-16z"/>
-    <path android:fillColor="#3E8E3A" android:pathData="M58,66c4,-2 9,0 10,4c1,4 -3,8 -7,8c-4,0 -6,-3 -6,-6c0,-2 1,-5 3,-6z"/>
-    <path android:fillColor="#66FFFFFF" android:pathData="M30,48c8,-3 18,-2 26,1c-8,1 -18,2 -26,-1z"/>
-    <path android:fillColor="#E4002B" android:pathData="M68,62a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M65,68l0,12l10,-6z"/>
+    <!-- Earth -->
+    <path android:fillColor="#1D5FC4" android:pathData="M46,38a22,22 0 1 1 0,44a22,22 0 1 1 0,-44z"/>
+    <path android:fillColor="#3FA34D" android:pathData="M30,52c4,-4 10,-5 13,-3c2,1 0,4 3,5c3,1 6,0 7,3c1,2 -2,5 -5,4c-4,-1 -5,3 -8,3c-4,0 -4,-4 -7,-5c-3,-1 -6,-3 -3,-7z"/>
+    <path android:fillColor="#3FA34D" android:pathData="M47,68c3,-2 7,-1 8,2c1,3 -1,7 -4,7c-3,0 -5,-2 -5,-4c0,-2 0,-4 1,-5z"/>
+    <path android:fillColor="#59FFFFFF" android:pathData="M27,60c6,-2 13,-1 19,1c-6,1 -13,1 -19,-1z"/>
+    <path android:strokeColor="#9FD2FF" android:strokeWidth="1" android:fillColor="#00000000" android:pathData="M46,38a22,22 0 1 1 0,44a22,22 0 1 1 0,-44z"/>
+    <!-- Magnifying glass -->
+    <path android:strokeColor="#E4002B" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M76,48L85,58"/>
+    <path android:fillColor="#40BFE3FF" android:strokeColor="#D9DEE8" android:strokeWidth="3.5" android:pathData="M68,27a11,11 0 1 1 0,22a11,11 0 1 1 0,-22z"/>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M62,33a7,7 0 0 1 5,-3"/>
 </vector>
