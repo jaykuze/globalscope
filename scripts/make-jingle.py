@@ -85,6 +85,36 @@ def brass(m, dur, vel=1.0):
     return lowpass(out, 5000) * adsr(n, 0.04, 0.15, 0.75, 0.18) * vel
 
 
+def bell(m, dur=1.6, vel=1.0):
+    """Bright FM bell / glockenspiel."""
+    n = int(dur * SR); t = np.arange(n) / SR; f = mtof(m)
+    index = 2.2 * np.exp(-t * 6)
+    x = np.sin(2 * np.pi * f * t + index * np.sin(2 * np.pi * f * 3.5 * t))
+    x += 0.35 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 4)
+    return x * np.exp(-t * 2.8) * adsr(n, 0.002, 0.05, 1.0, 0.05) * vel
+
+
+def lead_strings(m, dur, vel=1.0):
+    """Warm legato violins with gentle vibrato."""
+    n = int(dur * SR); t = np.arange(n) / SR; f = mtof(m)
+    vib = 1 + 0.0035 * np.sin(2 * np.pi * 5.5 * t) * np.clip((t - 0.15) / 0.3, 0, 1)
+    out = np.zeros(n)
+    for d in (-0.005, 0.0, 0.004, 0.009):
+        ph = 2 * np.pi * f * (1 + d) * np.cumsum(vib) / SR
+        for k in range(1, 10):
+            if f * k > 9000: break
+            out += np.sin(k * ph + k * 1.7 + d * 300) / k ** 1.3
+    out = lowpass(out / 4, 3200)
+    return out * adsr(n, 0.09, 0.2, 0.85, 0.25) * vel
+
+
+def pluck(m, dur=0.5, vel=1.0):
+    """Short piano-like pluck for the answering hits."""
+    n = int(dur * SR); t = np.arange(n) / SR; f = mtof(m)
+    x = sum(np.sin(2 * np.pi * f * k * t) * np.exp(-t * (3 + 2.5 * k)) / k for k in range(1, 8))
+    return x * adsr(n, 0.002, 0.02, 1.0, 0.05) * vel
+
+
 def timpani(m, vel=1.0, dur=1.4):
     n = int(dur * SR); t = np.arange(n) / SR
     f = mtof(m) * (1 + 0.12 * np.exp(-t * 30))
@@ -169,7 +199,7 @@ for bar in range(BARS):
 for b in (4, 16, 32, 40): add(boom(1.0), at(b), gain=0.55)
 for b in (4, 16, 32): add(riser(BAR * 1.0), at(b - 1), gain=1.0)
 
-# ---------- brass theme (original melody) ----------
+# ---------- theme (original melody): strings carry it, a bell doubles it an octave up ----------
 # (beat offset, MIDI note, length in beats)
 THEME = [
     (0, 62, 1.5), (1.5, 69, 0.5), (2, 65, 1), (3, 67, 1),
@@ -180,13 +210,15 @@ THEME = [
 for start in (16, 20, 32, 36):
     up = 12 if start >= 32 else 0
     for off, m, ln in THEME:
-        add(brass(m + up - 12, ln * BEAT * 0.95, 0.9), at(start, off), pan=-0.1, gain=0.3)
-        add(brass(m + up - 24, ln * BEAT * 0.95, 0.7), at(start, off), pan=0.1, gain=0.22)
-# answering brass stabs in the groove sections
+        add(lead_strings(m + up - 12, ln * BEAT * 1.02, 0.9), at(start, off), pan=-0.15, gain=0.34)
+        add(lead_strings(m + up - 24, ln * BEAT * 1.02, 0.7), at(start, off), pan=0.15, gain=0.22)
+        add(bell(m + up + 12 - (12 if start < 32 else 0), 1.4, 0.8), at(start, off), pan=0.3, gain=0.10)
+# answering plucks in the groove sections (where the brass stabs were)
 for bar in list(range(8, 16)) + list(range(40, 48)):
     _, ch = chord_at(bar)
     if bar % 2 == 1:
-        for m in ch: add(brass(m, BEAT * 0.45, 0.8), at(bar, 3.5), gain=0.12)
+        for m in ch: add(pluck(m + 12, 0.6, 0.8), at(bar, 3.5), pan=0.2, gain=0.07)
+        add(bell(ch[0] + 24, 1.0, 0.6), at(bar, 3.5), pan=-0.2, gain=0.06)
 
 # ---------- loop seam: fade the very start in under the tail of the end ----------
 mix = np.stack([L, R])
