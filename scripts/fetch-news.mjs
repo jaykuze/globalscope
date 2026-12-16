@@ -272,7 +272,9 @@ const globalRows = cfg.gdp.filter(([code]) => national[code]).map(([code, gdp], 
   id: 'country-' + code, code, name: cfg.countries[code].name, gdp, order: i,
   outlets: national[code].filter(o => !o.topical).map(o => o.name),
   stories: [...mix(national[code].filter(o => !o.topical), 80),
-    ...mix(national[code].filter(o => o.topical), 120).map(s => ({ ...s, topics: national[code].find(o => o.name === s.outlet).topical }))]
+    // every topic channel contributes up to 30 of its newest videos to its topic tabs
+    ...national[code].filter(o => o.topical).flatMap(o => o.stories.filter(s => s.src !== 'article').slice(0, 30)
+      .map(s => ({ ...s, outlet: o.name, topics: o.topical })))]
 }));
 await write('data/global.json', { updated, rankSource, gdpSource: cfg.gdpSource, outlets: globalRows });
 
