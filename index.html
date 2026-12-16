@@ -1672,6 +1672,9 @@ addEventListener('pointermove', e => { const xy = e.clientX + ',' + e.clientY; i
 onCards('pointerover', e => {
   const c = e.target.closest('.card'); if (!c || c.classList.contains('adcard') || e.pointerType !== 'mouse' || (c === current && mode === 'row')) return;
   if (e.clientX + ',' + e.clientY === lastXY && Date.now() - lastMoveAt > 200) return;   // content slid under a still mouse
+  // only the video's picture starts it, not the words under it
+  if (e.target.closest('.info, .country, .bar')) return;
+  const pic = c.querySelector('img, .ph, iframe'); if (pic) { const r = pic.getBoundingClientRect(); if (e.clientY > r.bottom || e.clientY < r.top) return; }
   clearTimeout(hoverTimer); hoverTimer = setTimeout(() => startRow(c), 40);
 });
 onCards('pointerout', e => {
