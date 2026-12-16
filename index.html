@@ -1275,7 +1275,12 @@ const main = {
           if ((d > 0 && t >= d - 1) || (d > 0 && p.lastT > d - 3 && t < p.lastT - 5)) { p.lastT = 0; this.ended(p); continue; }
           p.lastT = t;
           if (p.n === this.active && !this.hushed) { p.hadTurn = true; if (++p.turn >= this.TURN_SECONDS) this.nextTurn(); }
-        } else if (st !== YT.PlayerState.PAUSED && ++p.waiting >= 30) this.change(p, this.pick(p));   // YouTube's own long ad, or it won't start
+        } else if (st !== YT.PlayerState.PAUSED) {
+          ++p.waiting;
+          if (p.waiting % 4 === 0) try { p.yt.playVideo(); } catch {}                     // nudge a video that hasn't started
+          if (p.n === this.active && p.waiting === 6 && this.panes.length > 1) this.nextTurn();   // don't hold the sound on a stalled pane
+          if (p.waiting >= 30) this.change(p, this.pick(p));                              // YouTube's own long ad, or it won't start
+        }
       } catch {}
     }
     this.applySound();   // keeps the right one talking while players settle
