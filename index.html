@@ -122,7 +122,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 .note{margin:0;padding:8px var(--pad);background:var(--red);color:#fff;font-size:14px}
 .topics{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px var(--pad) 12px}
 .topics::-webkit-scrollbar{display:none}
-.topics button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:15px;font-weight:600;white-space:nowrap}
+.topics button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(4,6,14,.88);font-size:15px;font-weight:600;white-space:nowrap}
 .topics button:hover{border-color:var(--ink)}
 .topics button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .note[hidden]{display:none}
@@ -884,11 +884,13 @@ function placeIss() {
   const t = document.querySelector('.tabbar').getBoundingClientRect();
   const left = document.querySelector('.hleft').getBoundingClientRect();
   // where the sun sits in the background picture (3200 x 1800, drawn "cover" from the top left)
-  const k = Math.max(innerWidth / 3200, innerHeight / 1800), sunX = 416 * k, clear = 380 * k;
+  const k = Math.max(innerWidth / 3200, innerHeight / 1800), sunX = 416 * k, sunY = 287 * k;
   const gap = Math.max(t.top - b.bottom, 80);
-  const w = Math.min(Math.max(left.right - (sunX + clear), 300) * 1.5, gap * 3001 / 1891 * 2), h = w * 1891 / 3001;
-  const mid = (b.bottom + t.top) / 2 + scrollY;
-  Object.assign(el.style, { position: 'absolute', width: w + 'px', left: (sunX + clear) + 'px', top: (mid - h / 2) + 'px' });
+  const w = Math.min(left.width * 1.15, Math.max(gap * 3.4, 420)), h = w * 1891 / 3001;
+  // tilted, so its left end dips below the sun; keep the sun's centre clear
+  const cx = sunX + w * 0.42, cy = Math.max((b.bottom + t.top) / 2, sunY + h * 0.55) + scrollY;
+  const mid = cy, leftPx = cx - w / 2;
+  Object.assign(el.style, { position: 'absolute', width: w + 'px', left: leftPx + 'px', top: (mid - h / 2) + 'px' });
 }
 addEventListener('resize', placeIss); addEventListener('load', placeIss); setTimeout(placeIss, 300);
 if (window.ResizeObserver) new ResizeObserver(() => placeIss()).observe(document.querySelector('header.top'));
