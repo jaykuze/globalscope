@@ -78,36 +78,98 @@
      "axios",
      0.64,
      "n"
-    ],
+    ]
+   ],
+   "topical": [
     [
      "ESPN",
      "espn.com",
-     "ESPN"
+     "ESPN",
+     "sports"
+    ],
+    [
+     "CBS Sports",
+     "cbssports.com",
+     "CBSSports",
+     "sports"
     ],
     [
      "CNBC",
      "cnbc.com",
-     "CNBCtelevision"
+     "CNBCtelevision",
+     "stocks finance"
     ],
     [
      "Bloomberg",
      "bloomberg.com",
-     "markets"
+     "markets",
+     "stocks finance"
     ],
     [
      "Yahoo Finance",
      "finance.yahoo.com",
-     "YahooFinance"
+     "YahooFinance",
+     "stocks finance"
+    ],
+    [
+     "Fox Business",
+     "foxbusiness.com",
+     "FoxBusiness",
+     "stocks finance"
     ],
     [
      "The Verge",
      "theverge.com",
-     "verge"
+     "verge",
+     "tech"
     ],
     [
-     "The Weather Channel",
-     "weather.com",
-     "TheWeatherChannel"
+     "CNET",
+     "cnet.com",
+     "CNETTV",
+     "tech"
+    ],
+    [
+     "Mashable",
+     "mashable.com",
+     "mashable",
+     "tech social"
+    ],
+    [
+     "Dexerto",
+     "dexerto.com",
+     "Dexerto",
+     "social"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "This Old House",
+     "thisoldhouse.com",
+     "thisoldhouse",
+     "diy"
+    ],
+    [
+     "The 19th",
+     "19thnews.org",
+     "",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "teenvogue",
+     "teens women"
+    ],
+    [
+     "Nat Geo Kids",
+     "natgeokids.com",
+     "",
+     "children"
     ]
    ]
   },
@@ -183,6 +245,26 @@
      "FOCUS",
      "focus.de",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Sportschau",
+     "sportschau.de",
+     "",
+     "sports"
+    ],
+    [
+     "kicker",
+     "kicker.de",
+     "",
+     "sports"
+    ],
+    [
+     "Handelsblatt",
+     "handelsblatt.com",
+     "",
+     "stocks finance"
     ]
    ]
   },
@@ -281,6 +363,26 @@
      "gbnews.com",
      "GBNewsOnline"
     ]
+   ],
+   "topical": [
+    [
+     "Sky Sports",
+     "skysports.com",
+     "",
+     "sports"
+    ],
+    [
+     "talkSPORT",
+     "talksport.com",
+     "",
+     "sports"
+    ],
+    [
+     "Financial Times",
+     "ft.com",
+     "FinancialTimes",
+     "stocks finance"
+    ]
    ]
   },
   "IN": {
@@ -337,6 +439,32 @@
      "wionews.com",
      "WION"
     ]
+   ],
+   "topical": [
+    [
+     "CNBC-TV18",
+     "cnbctv18.com",
+     "",
+     "stocks finance"
+    ],
+    [
+     "Moneycontrol",
+     "moneycontrol.com",
+     "",
+     "stocks finance"
+    ],
+    [
+     "ET Now",
+     "etnownews.com",
+     "",
+     "stocks finance"
+    ],
+    [
+     "Gadgets 360",
+     "gadgets360.com",
+     "",
+     "tech"
+    ]
    ]
   },
   "FR": {
@@ -380,6 +508,20 @@
      "France 24",
      "france24.com",
      "FRANCE24"
+    ]
+   ],
+   "topical": [
+    [
+     "L'Équipe",
+     "lequipe.fr",
+     "",
+     "sports"
+    ],
+    [
+     "Les Echos",
+     "lesechos.fr",
+     "",
+     "stocks finance"
     ]
    ]
   },
@@ -481,6 +623,20 @@
      "ilfattoquotidiano.it",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "La Gazzetta dello Sport",
+     "gazzetta.it",
+     "",
+     "sports"
+    ],
+    [
+     "Il Sole 24 Ore",
+     "ilsole24ore.com",
+     "",
+     "stocks finance"
+    ]
    ]
   },
   "BR": {
@@ -518,6 +674,20 @@
      "r7.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "ge",
+     "ge.globo.com",
+     "",
+     "sports"
+    ],
+    [
+     "InfoMoney",
+     "infomoney.com.br",
+     "",
+     "stocks finance"
+    ]
    ]
   },
   "CA": {
@@ -552,6 +722,20 @@
      "CP24",
      "cp24.com",
      "CP24"
+    ]
+   ],
+   "topical": [
+    [
+     "TSN",
+     "tsn.ca",
+     "",
+     "sports"
+    ],
+    [
+     "BNN Bloomberg",
+     "bnnbloomberg.ca",
+     "",
+     "stocks finance"
     ]
    ]
   },
@@ -668,6 +852,20 @@
      "proceso.com.mx",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "TUDN",
+     "tudn.com",
+     "",
+     "sports"
+    ],
+    [
+     "El Economista",
+     "eleconomista.com.mx",
+     "",
+     "stocks finance"
+    ]
    ]
   },
   "AU": {
@@ -702,6 +900,20 @@
      "Sky News Australia",
      "skynews.com.au",
      "SkyNewsAustralia"
+    ]
+   ],
+   "topical": [
+    [
+     "Fox Sports Australia",
+     "foxsports.com.au",
+     "",
+     "sports"
+    ],
+    [
+     "Australian Financial Review",
+     "afr.com",
+     "",
+     "stocks finance"
     ]
    ]
   },
@@ -757,6 +969,26 @@
      "EFE Noticias",
      "efe.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Marca",
+     "marca.com",
+     "",
+     "sports"
+    ],
+    [
+     "AS",
+     "as.com",
+     "",
+     "sports"
+    ],
+    [
+     "Expansión",
+     "expansion.com",
+     "",
+     "stocks finance"
     ]
    ]
   },
@@ -2664,5 +2896,6 @@
    "CH",
    1135.74
   ]
- ]
+ ],
+ "_topical": "Topic channels: [name, website, YouTube handle (optional), topics]. They appear only in those topic tabs."
 }

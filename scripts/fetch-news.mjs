@@ -138,13 +138,13 @@ async function dmUser(name, domain) {
 }
 async function dmStories(user) {
   try {
-    const j = JSON.parse(await get(`https://api.dailymotion.com/user/${user}/videos?fields=id,title,description,created_time&sort=recent&limit=50`));
+    const j = JSON.parse(await get(`https://api.dailymotion.com/user/${user}/videos?fields=id,title,description,created_time&sort=recent&limit=100`));
     return (j.list || []).map(v => ({ id: v.id, src: 'dm', title: v.title, desc: firstLine(v.description || ''),
       published: new Date(v.created_time * 1000).toISOString() }));
   } catch { return []; }
 }
 
-const START = Date.now(), BUDGET_MS = 12 * 60 * 1000;   // stop asking YouTube after 12 minutes
+const START = Date.now(), BUDGET_MS = 13 * 60 * 1000;   // stop asking YouTube after 12 minutes
 const overBudget = () => Date.now() - START > BUDGET_MS;
 const cache = new Map();   // same outlet in several lists is fetched once
 // Last run's stories, so an outlet that fails this time keeps what it had
@@ -245,7 +245,11 @@ const rankSource = tranco.size ? 'Tranco list (Cloudflare Radar, Chrome UX Repor
 const national = {};
 for (const [code, c] of Object.entries(cfg.countries)) {
   console.log('National:', c.name);
-  national[code] = sortRank(await pool(c.outlets, 1, (o, i) => build(o, 50, i)));
+  const general = sortRank(await pool(c.outlets, 1, (o, i) => build(o, 50, i)));
+  // Topic channels (sports, markets, tech...) only show in their topic tabs
+  const topical = sortRank(await pool(c.topical || [], 1, async ([name, domain, handle, topics], i) =>
+    ({ ...(await build([name, domain, handle], 50, 100 + i)), topical: topics.split(' ') })));
+  national[code] = [...general, ...topical];
   await write(`data/national/${code}.json`, { updated, rankSource, outlets: national[code] });
 }
 
@@ -266,8 +270,9 @@ function mix(outlets, max) {
 }
 const globalRows = cfg.gdp.filter(([code]) => national[code]).map(([code, gdp], i) => ({
   id: 'country-' + code, code, name: cfg.countries[code].name, gdp, order: i,
-  outlets: national[code].map(o => o.name),
-  stories: mix(national[code], 80)
+  outlets: national[code].filter(o => !o.topical).map(o => o.name),
+  stories: [...mix(national[code].filter(o => !o.topical), 80),
+    ...mix(national[code].filter(o => o.topical), 120).map(s => ({ ...s, topics: national[code].find(o => o.name === s.outlet).topical }))]
 }));
 await write('data/global.json', { updated, rankSource, gdpSource: cfg.gdpSource, outlets: globalRows });
 

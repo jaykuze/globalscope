@@ -389,7 +389,13 @@ const TOPICS = [
 ];
 let topic = store.get('globalscope-topic') || 'top';
 if (!TOPICS.some(t => t[0] === topic)) topic = 'top';
-const inTopic = s => { const t = TOPICS.find(t => t[0] === topic); return !t[2] || t[2].test(`${s.title} ${s.desc}`); };
+// Top news: general news only. A topic tab: stories from that topic's channels, plus any
+// general story whose headline or description is about the topic.
+const inTopic = s => {
+  const t = TOPICS.find(t => t[0] === topic);
+  if (!t[2]) return !s.topics;
+  return (s.topics && s.topics.includes(topic)) || t[2].test(`${s.title} ${s.desc}`);
+};
 $('topics').innerHTML = TOPICS.map(([id, label]) => `<button type="button" data-topic="${id}" aria-pressed="${id === topic}">${label}</button>`).join('');
 $('topics').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -404,8 +410,10 @@ function render() {
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
   let n = 0;
   const rows = outlets.filter(o => !hidden.has(o.id))
+    // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
+    .filter(o => !o.topical || (topic !== 'top' && o.topical.includes(topic)))
     .map(o => ({ ...o, rankNo: o.added ? '+' : ++n,
-      stories: videosFirst(o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))) }))
+      stories: videosFirst(o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))) }))
     .filter(o => topic === 'top' || o.stories.length);
   // Global: a Shorts-style row first, with each country's newest story from its top outlet
   let top = '';
@@ -451,7 +459,9 @@ function renderList() {
         <details><summary>Top ${names.length} outlets</summary><div class="sub">${names.map((nm, k) => box('o:' + nm, `${k + 1}. ${esc(nm)}`)).join('')}</div></details></div>`;
     }).join('');
   } else {
-    html = outlets.filter(o => !o.added).slice(0, TOP_N).map((o, i) => box(o.id, `${i + 1}. ${esc(o.name)}`)).join('');
+    html = outlets.filter(o => !o.added && !o.topical).slice(0, TOP_N).map((o, i) => box(o.id, `${i + 1}. ${esc(o.name)}`)).join('');
+    const tc = outlets.filter(o => o.topical);
+    if (tc.length) html += `<h3 class="lh">Topic channels</h3>` + tc.map(o => box(o.id, `${esc(o.name)} <small>(${esc(o.topical.join(', '))})</small>`)).join('');
   }
   if (mine.length) html += `<h3 class="lh">Added by you</h3>` + mine.map(o =>
     `<div class="mine">${box(o.id, esc(o.name))}<button type="button" class="rm" data-remove="${esc(o.domain)}">Remove</button></div>`).join('');
@@ -545,7 +555,8 @@ async function withTopAndAdded() {
   if (view !== 'global') {
     fullList = outlets;
     const keep = new Set(added.map(a => a.domain));
-    outlets = outlets.filter((o, i) => i < TOP_N || keep.has(o.domain));
+    const general = outlets.filter(o => !o.topical), topical = outlets.filter(o => o.topical);
+    outlets = [...general.filter((o, i) => i < TOP_N || keep.has(o.domain)), ...topical];
   }
   const shown = new Set(outlets.map(o => o.domain).filter(Boolean));
   const extra = await loadAdded(shown);
