@@ -42,6 +42,31 @@ button{cursor:pointer}
 .pick:hover{background:var(--ink);color:var(--bg)}
 .snd{width:40px;height:40px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--soft);padding:0;flex:none}
 .snd:hover{border-color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(16px,2.5vw,32px);padding:22px var(--pad) 10px;align-items:start}
+.hero[hidden]{display:none}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-player{order:-1}}
+.kicker{margin:0;color:var(--red);font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.hero-side h2{margin:6px 0 4px;font-size:clamp(20px,2.4vw,30px);line-height:1.15;font-weight:800;text-shadow:0 1px 4px #000}
+.npout{margin:0 0 14px;color:var(--grey);font-weight:600}
+.uph{margin:0 0 6px;font-size:15px;color:var(--grey)}
+.upnext{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.upnext button{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--glass);text-align:start;cursor:pointer}
+.upnext button:hover{border-color:var(--ink)}
+.upnext img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#1b1b1b}
+.upnext b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.25}
+.upnext small{display:block;color:var(--grey);font-size:12px;margin-top:2px}
+@media(max-width:900px){.upnext li:nth-child(n+3){display:none}}
+.pbox{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.pbox iframe,#mainPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+.padslot{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#2a2f45,#0b0e1a);display:grid;place-items:center;text-align:center;padding:20px}
+.padslot[hidden]{display:none}
+.padslot a{color:#fff;text-decoration:none;display:grid;gap:8px;max-width:420px}
+.padslot b{font-size:clamp(20px,2.6vw,30px)}.padslot span{opacity:.85}.padslot em{font-style:normal;font-weight:700;color:#ffd34d}
+.padslot .tag{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;background:#ffd34d;color:#111;padding:2px 9px;border-radius:999px}
+.padslot i{position:absolute;bottom:12px;right:14px;font-style:normal;font-size:13px;opacity:.7}
+.pctl{display:flex;gap:10px;margin-top:10px;justify-content:space-between}
+.pctl button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--glass);font-weight:700;font-size:14px}
+#pMute[aria-pressed=false]{background:var(--red);border-color:var(--red);color:#fff}
 .tapsound{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:pulse 1.6s ease-in-out infinite}
 .tapsound[hidden]{display:none}
 @keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
@@ -173,6 +198,26 @@ main{padding:4px 0 48px;min-height:50vh}
 .start p{margin:0;color:var(--grey)}
 .start{text-shadow:0 1px 4px #000}
 </style>
+<section class="hero" id="hero" hidden aria-label="Main video player">
+  <div class="hero-side">
+    <p class="kicker">Now playing · <span id="npCountry">United States</span></p>
+    <h2 id="npTitle">Loading the latest videos…</h2>
+    <p id="npOutlet" class="npout"></p>
+    <h3 class="uph">Up next</h3>
+    <ol class="upnext" id="upNext"></ol>
+  </div>
+  <div class="hero-player">
+    <div class="pbox">
+      <div id="mainPlayer"></div>
+      <div class="padslot" id="pAd" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i id="pAdCount"></i></div>
+    </div>
+    <div class="pctl">
+      <button type="button" id="pPrev" aria-label="Previous video">‹ Previous</button>
+      <button type="button" id="pMute" aria-pressed="false">Unmute video</button>
+      <button type="button" id="pNext" aria-label="Next video">Next ›</button>
+    </div>
+  </div>
+</section>
 <button type="button" class="tapsound" id="tapSound">Tap anywhere for sound</button>
 <main id="rows" aria-live="polite"></main>
 
@@ -535,6 +580,7 @@ let fullList = [];   // every outlet in the current country/area, for the picker
 
 async function show(v) {
   view = v;
+  if (cfg) main.show(playerCountry());
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
   $('ctrl-national').hidden = v !== 'national';
   $('ctrl-local').hidden = v !== 'local';
@@ -617,7 +663,7 @@ async function findPlace(text) {
 // ---------- events ----------
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.view); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['global','national','local'].includes(h) && h !== view) show(h); });
-$('country').addEventListener('change', e => { country = e.target.value; store.set('globalscope-country', country); show('national'); });
+$('country').addEventListener('change', e => { country = e.target.value; store.set('globalscope-country', country); store.set('globalscope-player', country); show('national'); });
 $('ctrl-local').addEventListener('submit', async e => {
   e.preventDefault();
   $('localMsg').textContent = 'Looking that up…';
@@ -707,7 +753,7 @@ const sound = {
       this.level();
     } catch (e) { console.warn('Music could not start', e); }
   },
-  level() { if (this.gain) this.gain.gain.setTargetAtTime(!this.on ? 0 : this.ducked ? this.LOW : current ? this.MID : this.FULL, this.ctx.currentTime, 0.25); },
+  level() { if (this.gain) this.gain.gain.setTargetAtTime(!this.on ? 0 : (this.ducked || main.audible()) ? this.LOW : current ? this.MID : this.FULL, this.ctx.currentTime, 0.25); },
   duck(d) { this.ducked = d; this.level(); },
   pause() { this.ctx?.suspend(); },
   resume() { if (this.on) this.ctx?.resume(); },
@@ -721,24 +767,127 @@ const sound = {
     // The player may still be starting up: ask a few times
     for (const ms of [100, 500, 1200, 2500]) setTimeout(() => {
       if (!this.active || !f.isConnected) return;
+      if (mode !== 'row' && main.audible()) return;   // main player is talking: keep random previews quiet
       try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*'); } catch {}
       this.cmd(f, 'unMute'); this.cmd(f, 'setVolume', [mode === 'row' ? this.VIDEO_CHOSEN : this.VIDEO_RANDOM]);
     }, ms);
   }
 };
 $('soundBtn').addEventListener('click', () => sound.set(!sound.on));
+// Try to start the music as soon as the page opens. The Android app always allows it; browsers
+// allow it for sites people visit often, otherwise it starts on the first click, tap or key.
+(async () => {
+  if (!sound.on) return;
+  try {
+    sound.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    sound.gain = sound.ctx.createGain(); sound.gain.gain.value = 0; sound.gain.connect(sound.ctx.destination);
+    await Promise.race([sound.ctx.resume(), new Promise(r => setTimeout(r, 400))]);
+    if (sound.ctx.state === 'running') { sound.active = true; $('tapSound').hidden = true; await sound.start(); }
+  } catch {}
+})();
 window.globalScope = { sound, get mode() { return mode; } };   // handy for checking from the console
 $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute('aria-label', sound.on ? 'Music on' : 'Music off');
 {
   // The first click or tap anywhere switches sound on: music (if on) and preview audio
   const first = () => {
-    sound.active = true; $('tapSound').hidden = true;
+    sound.active = true; $('tapSound').hidden = true; main.onActivate();
     if (sound.on) sound.start();
     if (current) { const f = current.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
     removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
   };
   addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
 }
+
+// Main player (top right): full videos, back to back, from one country's outlets.
+// United States by default; follows the nation picked on the National tab (Local stays US).
+const main = {
+  yt: null, api: null, list: [], i: 0, played: 0, country: null, muted: true, held: false, adOn: false, adTimer: null,
+  AD_EVERY: 3, AD_SECONDS: 6,
+  audible() { return !!this.yt && !this.muted && !this.held && !this.adOn; },
+  ensureApi() {
+    if (!this.api) this.api = new Promise(res => {
+      window.onYouTubeIframeAPIReady = res;
+      const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+    });
+    return this.api;
+  },
+  async show(code) {
+    if (preview) return;
+    $('hero').hidden = false;
+    if (code === this.country && this.list.length) return;
+    let outs = [];
+    try { outs = (await getJSON(`data/national/${code}.json`)).outlets || []; } catch {}
+    const general = outs.filter(o => !o.topical);
+    const list = [];
+    // newest first from each outlet in rank order, round by round (YouTube videos only)
+    for (let r = 0; r < 30 && list.length < 80; r++)
+      for (const o of general) {
+        const v = o.stories.filter(x => !x.src || x.src === 'yt')[r];
+        if (v) list.push({ ...v, outlet: o.name });
+      }
+    if (!list.length) { $('hero').hidden = true; return; }
+    this.country = code; this.list = list; this.i = 0; this.played = 0;
+    $('npCountry').textContent = cfg.countries[code]?.name || code;
+    await this.play();
+  },
+  async play() {
+    const v = this.list[this.i];
+    $('npTitle').textContent = v.title;
+    $('npOutlet').textContent = v.outlet;
+    this.upNext();
+    await this.ensureApi();
+    if (!this.yt) {
+      this.yt = new YT.Player('mainPlayer', {
+        host: 'https://www.youtube-nocookie.com', videoId: v.id,
+        playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: e => { e.target.mute(); e.target.playVideo(); if (sound.active) this.setMuted(false); },
+          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) this.next(); },
+          onError: () => setTimeout(() => this.advance(1), 300)   // video can't be embedded: skip it
+        }
+      });
+    } else this.yt.loadVideoById(v.id);
+  },
+  upNext() {
+    const n = this.list.length;
+    $('upNext').innerHTML = [1, 2, 3, 4].filter(k => k < n).map(k => {
+      const v = this.list[(this.i + k) % n];
+      return `<li><button type="button" data-go="${(this.i + k) % n}"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy"><span><b>${esc(v.title)}</b><small>${esc(v.outlet)}</small></span></button></li>`;
+    }).join('');
+  },
+  next() {
+    this.played++;
+    if (this.played % this.AD_EVERY === 0) return this.ad();
+    this.advance(1);
+  },
+  advance(d) { this.i = (this.i + d + this.list.length) % this.list.length; this.play(); },
+  ad() {
+    // Ad break between videos (filled by an ad network once the site is approved)
+    this.adOn = true; sound.level();
+    try { this.yt.pauseVideo(); } catch {}
+    $('pAd').hidden = false;
+    let left = this.AD_SECONDS;
+    const tick = () => { $('pAdCount').textContent = `Video resumes in ${left}`; if (left-- <= 0) { clearInterval(this.adTimer); $('pAd').hidden = true; this.adOn = false; this.advance(1); } };
+    tick(); this.adTimer = setInterval(tick, 1000);
+  },
+  setMuted(m) {
+    this.muted = m;
+    try { m ? this.yt.mute() : (this.yt.unMute(), this.yt.setVolume(100)); } catch {}
+    $('pMute').textContent = m ? 'Unmute video' : 'Mute video';
+    $('pMute').setAttribute('aria-pressed', !m);
+    // quiet any random preview while the main player has sound
+    if (!m && current && mode !== 'row') { const f = current.querySelector('iframe'); if (f) sound.cmd(f, 'mute'); }
+    sound.level();
+  },
+  onActivate() { if (this.yt && this.muted) this.setMuted(false); },
+  pause() { if (!this.yt || this.adOn) return; this.held = true; try { this.yt.pauseVideo(); } catch {} sound.level(); },
+  resume() { if (!this.held) return; this.held = false; try { this.yt.playVideo(); } catch {} sound.level(); }
+};
+$('pNext').onclick = () => main.advance(1);
+$('pPrev').onclick = () => main.advance(-1);
+$('pMute').onclick = () => main.setMuted(!main.muted);
+$('upNext').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { main.i = +b.dataset.go; main.play(); } });
+const playerCountry = () => view === 'national' ? country : view === 'local' ? 'US' : (store.get('globalscope-player') || 'US');
 
 // Previews, always running:
 //  - Nobody hovering: a random card that's on screen plays for 8 seconds, then another.
@@ -791,7 +940,7 @@ function previewNext() {
     if (i >= 0 && i < list.length - 1) next = list[i + 1];
   }
   if (!next) {
-    mode = 'random'; rowTrack = null; sound.duck(false);
+    mode = 'random'; rowTrack = null; sound.duck(false); main.resume();
     if (calm.matches) { stop(); return; }   // no automatic video for people who turn motion off
     const list = visibleCards().filter(c => c !== current);
     next = list[Math.floor(Math.random() * list.length)];
@@ -800,7 +949,7 @@ function previewNext() {
   timer = setTimeout(previewNext, PREVIEW_MS);
 }
 function startRow(c) {
-  mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true);
+  mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true); main.pause();
   if (current === c && sound.active) { const f = c.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
   clearTimeout(timer); play(c);
   timer = setTimeout(previewNext, PREVIEW_MS);
