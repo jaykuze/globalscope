@@ -105,6 +105,36 @@ button{cursor:pointer}
 @media(max-width:700px){.trio .panes{grid-template-columns:repeat(3,86%);overflow-x:auto;scroll-snap-type:x mandatory}.pane{scroll-snap-align:start}}
 .padslot{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#2a2f45,#0b0e1a);display:grid;place-items:center;text-align:center;padding:20px}
 .padslot[hidden]{display:none}
+/* the 15-second commercial in the ad break */
+.spot{position:absolute;inset:0;overflow:hidden;display:block;color:#fff;text-decoration:none;background:#02050d;container-type:size;font-family:inherit}
+.sp-bg{position:absolute;inset:-8%;background:url(earth-globe.png) 50% 40%/cover;opacity:.5;animation:spZoom 15s linear both}
+.sp-stars{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,rgba(230,0,30,.35),transparent 60%),linear-gradient(180deg,rgba(2,5,13,.2),rgba(2,5,13,.85))}
+.spot .sc{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:2.2cqh;text-align:center;padding:0 7cqw;opacity:0}
+.spot .sc b{font-size:clamp(14px,7.4cqw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.05;text-shadow:0 3px 14px #000}
+.spot .sc small{font-size:clamp(11px,3.6cqw,22px);font-weight:600;color:#e3e8f2;text-shadow:0 2px 8px #000}
+.spot .sc1{animation:spIn 3.8s .2s both}
+.spot .sc2{animation:spIn 3.8s 4s both}
+.spot .sc3{animation:spIn 3.6s 7.8s both}
+.spot .sc4{animation:spLast 3.6s 11.4s both}
+.sp-trio{display:grid;grid-template-columns:repeat(3,22cqw);gap:2cqw}
+.sp-trio span{aspect-ratio:16/9;border-radius:4px;background:#1a2133 center/cover;box-shadow:0 6px 18px rgba(0,0,0,.6);outline:2px solid transparent;outline-offset:-2px;animation:spLit 3.6s both}
+.sp-trio span:nth-child(1){animation-delay:4.3s}.sp-trio span:nth-child(2){animation-delay:5.3s}.sp-trio span:nth-child(3){animation-delay:6.3s}
+.sp-brand{font-size:clamp(16px,9cqw,56px);font-weight:900;letter-spacing:.06em;padding:2.4cqh 5cqw;border:3px solid var(--red);border-radius:10px;background:linear-gradient(110deg,rgba(255,255,255,.04) 40%,rgba(255,255,255,.35) 50%,rgba(255,255,255,.04) 60%) -200% 0/250% 100% no-repeat,rgba(10,14,26,.75);animation:spSlam .7s 8s both,spShine 1.6s 8.9s both}
+.spot .sc4 img{width:clamp(40px,17cqw,110px);height:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.8));animation:spSpin 3.6s 11.4s both}
+.spot .sc4 em{font-style:normal;font-weight:800;font-size:clamp(11px,3.4cqw,20px);background:var(--red);color:#fff;padding:1.4cqh 4cqw;border-radius:999px;box-shadow:0 4px 16px rgba(230,0,30,.5);animation:spPulse 1.2s 12.6s 3 both}
+@keyframes spZoom{from{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes spIn{0%{opacity:0;transform:translateY(5cqh) scale(.98)}12%{opacity:1;transform:none}86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-3cqh)}}
+@keyframes spLast{0%{opacity:0;transform:scale(.94)}15%{opacity:1;transform:none}100%{opacity:1}}
+@keyframes spLit{0%{opacity:.35;transform:scale(.92)}20%,100%{opacity:1;transform:none;outline-color:var(--red)}}
+@keyframes spSlam{0%{opacity:0;transform:scale(1.6)}70%{opacity:1;transform:scale(.96)}100%{transform:none}}
+@keyframes spShine{to{background-position:200% 0,0 0}}
+@keyframes spSpin{0%{transform:rotate(-25deg) scale(.6);opacity:0}30%{transform:none;opacity:1}}
+@keyframes spPulse{50%{transform:scale(1.08)}}
+.padslot a.spot{display:block;max-width:none;gap:0}
+.padslot .sp-bg{opacity:.5}.padslot .sp-stars,.padslot .sp-trio span,.padslot .sp-brand{opacity:1}
+.padslot .tag.ad{z-index:3}
+.padslot i{z-index:3}
+@media(prefers-reduced-motion:reduce){.spot *{animation-duration:.01s!important;animation-delay:0s!important}.spot .sc1,.spot .sc2,.spot .sc3{display:none}}
 .padslot a{color:#fff;text-decoration:none;display:grid;gap:8px;max-width:420px}
 .padslot b{font-size:clamp(20px,2.6vw,30px)}.padslot span{opacity:.85}.padslot em{font-style:normal;font-weight:700;color:#ffd34d}
 .padslot .tag{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;background:#ffd34d;color:#111;padding:2px 9px;border-radius:999px}
@@ -1177,7 +1207,13 @@ const main = {
     const box = $('panes');
     for (let n = 0; n < this.PANES; n++) {
       const el = document.createElement('div'); el.className = 'pane';
-      el.innerHTML = `<div class="pbox"><div class="pp"></div><div class="padslot" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i></i></div><button type="button" class="ponair" aria-label="Mute or unmute this video">Sound on</button></div>`;
+      el.innerHTML = `<div class="pbox"><div class="pp"></div><div class="padslot" hidden><a class="spot" href="advertise.html" aria-label="Advertise on Global Scope. Learn more">
+        <span class="sp-bg"></span><span class="sp-stars"></span>
+        <span class="sc sc1"><b>The world's top news videos.</b><small>All in one place.</small></span>
+        <span class="sc sc2"><span class="sp-trio"><span></span><span></span><span></span></span><small>Every story people are watching, as it breaks.</small></span>
+        <span class="sc sc3"><span class="sp-brand">YOUR BRAND</span><small>Right here, between the stories.</small></span>
+        <span class="sc sc4"><img src="earth-logo.png" alt=""><b>Global Scope</b><small>Advertise with us</small><em>Learn more ›</em></span>
+      </a><span class="tag ad">ad</span><i></i></div><button type="button" class="ponair" aria-label="Mute or unmute this video">Sound on</button></div>`;
       box.appendChild(el);
       const pane = { n, el, box: el.querySelector('.pbox'), yt: null, id: null, hist: [], adOn: false, switching: false, played: 0, waiting: 0, lastT: 0, checked: '' };
       // pointing at a pane gives it the sound right away
@@ -1241,7 +1277,10 @@ const main = {
   ad(pane) {
     // Ad break between videos (filled by an ad network once the site is approved); never longer than 30 seconds
     pane.adOn = true; try { pane.yt.pauseVideo(); } catch {}
-    const slot = pane.box.querySelector('.padslot'); slot.hidden = false;
+    const slot = pane.box.querySelector('.padslot');
+    const spot = slot.querySelector('.spot'), fresh = spot.cloneNode(true);   // a fresh copy plays from the start
+    fresh.querySelectorAll('.sp-trio span').forEach((el, k) => { const v = this.list[k]; if (v) el.style.backgroundImage = `url(https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg)`; });
+    spot.replaceWith(fresh); slot.hidden = false;
     this.applySound();
     let left = Math.min(this.AD_SECONDS, 30);
     const tick = () => {
