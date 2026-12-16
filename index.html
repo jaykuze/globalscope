@@ -152,6 +152,12 @@ main{padding:4px 0 48px;min-height:50vh}
 @keyframes fill{to{width:100%}}
 .ph{background:linear-gradient(160deg,hsl(var(--h) 45% 32%),hsl(calc(var(--h) + 40) 50% 14%));transition:transform 8s linear}
 .card.on .ph{transform:scale(1.25)}
+.card.art .ph{z-index:0}
+.card.art img{z-index:1;transition:transform 8s linear}
+.card.art.on img{transform:scale(1.18)}
+.card .tag{position:absolute;top:8px;right:8px;z-index:3;font-size:12px;font-weight:700;background:#fff;color:#111;padding:2px 8px;border-radius:999px}
+.card.art.on h3{animation:rise .6s ease-out}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 </style>
 
 <style>
@@ -185,7 +191,7 @@ main{padding:4px 0 48px;min-height:50vh}
 <style>
 .foot{padding:20px var(--pad) 40px;color:var(--grey);font-size:13px;max-width:900px;text-shadow:0 1px 3px #000}
 </style>
-<footer class="foot">Background: Earth photographed from the International Space Station, courtesy of NASA. Global ranks countries by GDP (IMF, October 2026). Outlets are ranked by website traffic using the Tranco list, a research ranking built from Cloudflare Radar, Google's Chrome UX Report and other traffic sources, refreshed daily. Where Similarweb has published visit estimates, the average daily visits are shown too. Videos play from each outlet's official YouTube or Dailymotion channel; tap a card again to watch the full story there. <a href="privacy.html">Privacy policy</a></footer>
+<footer class="foot">Background: Earth photographed from the International Space Station, courtesy of NASA. Global ranks countries by GDP (IMF, October 2026). Outlets are ranked by website traffic using the Tranco list, a research ranking built from Cloudflare Radar, Google's Chrome UX Report and other traffic sources, refreshed daily. Where Similarweb has published visit estimates, the average daily visits are shown too. Videos play from each outlet's official YouTube or Dailymotion channel; tap a card again to watch the full story there. When an outlet has few videos, cards marked Article show its own headline, summary and photo and link to the full story. <a href="privacy.html">Privacy policy</a></footer>
 
 <script>
 {
@@ -251,8 +257,18 @@ function stat(o) {
   if (!parts.length) parts.push(preview ? 'Traffic rank fills in once the site is online' : 'Not yet in the traffic ranking');
   return parts.join(' · ');
 }
+// Story short: the outlet's own headline, summary and photo, linked to the full article
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+function articleCard(s) {
+  const img = safeUrl(s.img);
+  return `<a class="card art" href="${esc(safeUrl(s.id) || '#')}" target="_blank" rel="noopener" data-src="article">
+    ${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="ph" style="--h:${(s.title.length * 37) % 360}"></div>
+    <time>${ago(s.published)}</time><span class="tag">Article</span>
+    <div class="info">${s.outlet ? `<b class="src">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
+}
 function card(s) {
   const v = encodeURIComponent(s.id);
+  if (s.src === 'article') return articleCard(s);
   const dm = s.src === 'dm';   // Dailymotion video; everything else is YouTube
   const media = !s.id ? `<div class="ph" style="--h:${s.hue}"></div>`
     : dm ? `<img src="https://www.dailymotion.com/thumbnail/video/${v}" alt="" loading="lazy">`
@@ -487,7 +503,9 @@ function play(c) {
   if (current === c) return;
   stop(); current = c; c.classList.add('on'); sound.level();
   const id = c.dataset.id;
-  if (id && !preview && c.dataset.src === 'dm') {
+  if (c.dataset.src === 'article') {
+    // story short: the zoom and text animation come from CSS
+  } else if (id && !preview && c.dataset.src === 'dm') {
     // Dailymotion's player can't set a volume, so with sound on it simply plays unmuted
     const f = document.createElement('iframe');
     f.src = `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=${sound.on ? 'false' : 'true'}&controls=false&loop=true`;

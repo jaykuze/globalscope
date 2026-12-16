@@ -155,6 +155,47 @@ async function loadPrevious(path) {
 await loadPrevious('data/global.json');
 for (const code of Object.keys(cfg.countries)) await loadPrevious(`data/national/${code}.json`);
 for (const m of cfg.local) await loadPrevious(`data/local/${slug(m.city + '-' + m.state)}.json`);
+// Story shorts: when an outlet has too few videos, fill its row from its own article feed
+// (headline, summary and photo as the outlet published them, linked to the full story).
+const MIN_VIDEOS = 8, MAX_ARTICLES = 12;
+const strip = h => decode(String(h || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const httpUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+async function rssUrl(domain) {
+  const key = 'rss:' + domain;
+  if (key in ids) return ids[key];
+  let url = null;
+  try {
+    const home = await get(`https://${domain}/`);
+    const m = home.match(/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]*>/i);
+    const href = m && (m[0].match(/href=["']([^"']+)["']/i) || [])[1];
+    if (href) url = new URL(decode(href), `https://${domain}/`).href;
+  } catch {}
+  for (const guess of ['/feed', '/rss', '/rss.xml', '/feed.xml']) {
+    if (url) break;
+    try { const x = await get(`https://${domain}${guess}`, 1); if (/<(rss|feed)[\s>]/i.test(x)) url = `https://${domain}${guess}`; } catch {}
+  }
+  ids[key] = url;
+  return url;
+}
+async function articleStories(domain) {
+  const url = await rssUrl(domain);
+  if (!url) return [];
+  try {
+    const xml = await get(url, 1);
+    const items = xml.split(/<item[\s>]|<entry[\s>]/i).slice(1);
+    return items.slice(0, MAX_ARTICLES).map(it => {
+      const link = httpUrl(strip(tag(it, 'link'))) || httpUrl((it.match(/<link[^>]+href=["']([^"']+)["']/i) || [])[1]);
+      const img = httpUrl((it.match(/<media:(?:content|thumbnail)[^>]+url=["']([^"']+)["']/i) || [])[1])
+        || httpUrl((it.match(/<enclosure[^>]+url=["']([^"']+\.(?:jpe?g|png|webp)[^"']*)["']/i) || [])[1])
+        || httpUrl((decode(it).match(/<img[^>]+src=["']([^"']+)["']/i) || [])[1]);
+      const date = strip(tag(it, 'pubDate') || tag(it, 'published') || tag(it, 'updated') || tag(it, 'dc:date'));
+      const t = Date.parse(date);
+      return { id: link, src: 'article', title: strip(tag(it, 'title')), desc: strip(tag(it, 'description') || tag(it, 'summary')).slice(0, 300),
+        img: decode(img || ''), published: isNaN(t) ? new Date().toISOString() : new Date(t).toISOString() };
+    }).filter(a => a.id && a.title && a.desc);
+  } catch { return []; }
+}
+
 async function build([name, domain, handle, daily, src], max, order) {
   const o = { id: slug(domain + '-' + name), name, domain, rank: rankOf(domain), order,
     daily: daily ?? null, dailySource: daily ? cfg.sources[src] : null, stories: [] };
@@ -171,7 +212,14 @@ async function build([name, domain, handle, daily, src], max, order) {
   // Add to what we already had, so rows keep filling up between updates
   const all = new Map();
   for (const v of [...(previous.get(domain) || []), ...fresh]) all.set((v.src || 'yt') + ':' + v.id, { ...v, desc: short(v.desc) });
-  o.stories = [...all.values()].sort((a, b) => b.published.localeCompare(a.published)).slice(0, max);
+  let videos = [...all.values()].filter(v => v.src !== 'article');
+  let stories = videos;
+  if (videos.length < MIN_VIDEOS && !overBudget()) {
+    const arts = await articleStories(domain);
+    if (arts.length) console.log(`  + ${name}: ${arts.length} story shorts from its articles`);
+    stories = videos.concat(arts.map(a => ({ ...a, desc: short(a.desc) })));
+  }
+  o.stories = stories.sort((a, b) => b.published.localeCompare(a.published)).slice(0, max);
   return o;
 }
 // Rank: Tranco position first (lower = more traffic); unknown keeps listed order
