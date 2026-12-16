@@ -463,9 +463,11 @@ const sortRank = list => list.sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) |
 // ---------- rendering ----------
 function ago(iso) {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
-  return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd';
+  if (!isFinite(m)) return '';
+  return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : m < 60 * 24 * 60 ? Math.round(m / 1440) + 'd' : Math.round(m / 43200) + 'mo';
 }
 function stat(o) {
+  if (o.topical && topic === 'podcasts' && o.topical.includes('podcasts')) return 'Video podcast · ranked by YouTube watch time (YouTube podcast charts)';
   if (o.viral) return `What people are searching for right now${o.terms?.length ? ': ' + o.terms.slice(0, 6).map(t => `<b>${esc(t.term)}</b>`).join(' · ') : ''} · from Google Trends`;
   if (o.code && o.mentions != null) return `In <b>${o.mentions.toLocaleString()}</b> news stories worldwide in the last ${o.hours || 48} hours · videos about ${esc(o.name)} from outlets around the world${o.hasOutlets ? ' and its own newsrooms' : ''}`;
   if (o.code) return `GDP <b>$${o.gdp >= 1000 ? (o.gdp / 1000).toFixed(1) + ' trillion' : Math.round(o.gdp) + ' billion'}</b> · ${esc(cfg.gdpSource || 'IMF')} · stories ordered by outlet traffic`;
@@ -627,6 +629,7 @@ function render() {
     const rank = o => o.viral ? 0 : (o.topical && topic !== 'top') ? 1 : 2;
     // specialist channels keep their listed order (for Podcasts, YouTube's own watch-time ranking)
     rows.sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.order ?? 0) - (b.order ?? 0) : 0));
+    { let k = 0; for (const o of rows) if (!o.viral && !o.added) o.rankNo = ++k; }
     // As few repeats as possible: the Shorts row picks one story per row first, then each row
     // takes its own stories nobody above has shown, then unused videos on the same subject.
     // Only a row that would still have fewer than MIN_ROW videos may repeat one.
@@ -1256,7 +1259,7 @@ function play(c) {
     c.prepend(f);
   } else if (id && !preview) {
     const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=10&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=10&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     // Random previews play at medium volume and chosen ones at full (after the first click/tap)
     if (sound.active && mode === 'row') f.addEventListener('load', () => sound.unmuteVideo(f));   // random previews stay silent
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
@@ -1302,10 +1305,10 @@ if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
 
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
-let waitTimer, pendingMs = 0;
+let waitTimer, pendingMs = 0, previewStarted = false;
 const LOAD_LIMIT = 8000;
 function armTimer(ms) {
-  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0;
+  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false;
   const f = current?.querySelector('iframe');
   if (!f || current.dataset.src !== 'yt') { timer = setTimeout(previewNext, ms + (f ? 1500 : 0)); return; }   // story shorts and Dailymotion
   pendingMs = ms;
@@ -1323,10 +1326,14 @@ addEventListener('message', e => {
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   const state = d?.info?.playerState ?? (d?.event === 'onStateChange' ? d.info : undefined);
   if (d?.event === 'onError') { previewNext(); return; }   // YouTube won't play this one here: next
-  if (state === 1) {   // playing: now the clock starts
-    clearTimeout(waitTimer); const ms = pendingMs; pendingMs = 0;
-    clearTimeout(timer); timer = setTimeout(previewNext, ms);
+  // The preview is the video's own first 10 seconds: it moves on when the video's clock
+  // reaches 10 s (or the video ends), however long it took to load or buffer.
+  const t = d?.info?.currentTime;
+  if (state === 1 && !previewStarted) {
+    previewStarted = true; clearTimeout(waitTimer);
+    clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 8000);   // safety net if messages stop
   }
+  if (previewStarted && (state === 0 || (typeof t === 'number' && t >= pendingMs / 1000 - 0.15))) { pendingMs = 0; previewNext(); }
 });
 function startRow(c) {
   mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true); main.hush('row');

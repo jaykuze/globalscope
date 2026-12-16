@@ -147,9 +147,31 @@ async function dmStories(user) {
 }
 
 const START = Date.now(), BUDGET_MS = 13 * 60 * 1000;   // stop asking YouTube after 13 minutes
+const STALE_DAYS = 180, MAX_AGE_DAYS = 365;
+const newestAge = list => { const t = Math.max(0, ...list.map(v => Date.parse(v.published) || 0)); return t ? (Date.now() - t) / 864e5 : Infinity; };
+// A channel whose newest video is months old is probably the wrong channel (an old namesake)
+// or one that moved: look the outlet up by name on YouTube and keep whichever is newer.
+async function searchChannel(name) {
+  const html = await get(`https://www.youtube.com/results?search_query=${encodeURIComponent(name)}&sp=EgIQAg%253D%253D`).catch(() => '');
+  return [...new Set([...html.matchAll(/"channelId":"(UC[\w-]{22})"/g)].map(m => m[1]))].slice(0, 3);
+}
 async function fetchFound(name, domain, handle) {
   const found = [];
-  try { found.push(...await ytStories(await channelId(name, domain, handle))); } catch (e) { console.warn(`  ✗ ${name} (YouTube): ${e.message}`); }
+  try {
+    const key = handle ? '@' + handle : domain;
+    let uc = await channelId(name, domain, handle), vids = await ytStories(uc);
+    if (newestAge(vids) > STALE_DAYS && !ids['checked:' + key]) {
+      ids['checked:' + key] = new Date().toISOString().slice(0, 10);
+      for (const alt of await searchChannel(name)) {
+        if (alt === uc) continue;
+        const v2 = await ytStories(alt);
+        if (newestAge(v2) < newestAge(vids)) { console.log(`  ↻ ${name}: switched to a newer channel`); uc = alt; vids = v2; ids[key] = alt; }
+        if (newestAge(vids) <= STALE_DAYS) break;
+      }
+    }
+    // nothing older than a year goes on the site
+    found.push(...vids.filter(v => newestAge([v]) <= MAX_AGE_DAYS));
+  } catch (e) { console.warn(`  ✗ ${name} (YouTube): ${e.message}`); }
   try { const u = await dmUser(name, domain); if (u) found.push(...await dmStories(u)); } catch {}
   return found;
 }
@@ -266,7 +288,7 @@ async function build([name, domain, handle, daily, src], max, order, every = 1) 
   // Add to what we already had, so rows keep filling up between updates
   const all = new Map();
   for (const v of [...(previous.get(domain) || []), ...fresh]) all.set((v.src || 'yt') + ':' + v.id, { ...v, desc: short(v.desc) });
-  let videos = [...all.values()].filter(v => v.src !== 'article');
+  let videos = [...all.values()].filter(v => v.src !== 'article' && newestAge([v]) <= MAX_AGE_DAYS);
   let stories = videos;
   if (videos.length < MIN_VIDEOS && !overBudget()) {
     const arts = await articleStories(domain);
