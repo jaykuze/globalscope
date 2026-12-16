@@ -180,6 +180,10 @@ main{padding:4px 0 48px;min-height:50vh}
 .card .info{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px}
 .card .src{display:block;width:fit-content;max-width:100%;font-size:12px;font-weight:700;color:#ffd9e0;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative;z-index:4}
 .card .src:hover,.card .src:focus-visible{text-decoration:underline}
+.toprow .tile{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;min-width:0}
+.toprow .tile .card{flex:none}
+.toprow .country{font-size:14px;font-weight:800;text-align:center;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toprow .track>.adcard{align-self:start}
 .card .where{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.02em;color:#fff;opacity:.75}
 .row h2 a{color:inherit;text-decoration:none}.row h2 a:hover{text-decoration:underline}
 .card h3{margin:0 0 4px;font-size:clamp(13px,1vw,15px);line-height:1.2;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -220,6 +224,20 @@ main{padding:4px 0 48px;min-height:50vh}
 .list label:hover{background:var(--soft)}
 .list input{width:22px;height:22px;accent-color:var(--red)}
 .list span{flex:1;font-weight:600}
+.grp{border-bottom:1px solid var(--line);padding:2px 0 6px}
+.grp details{margin:0 8px 4px 42px}
+.grp summary{cursor:pointer;color:var(--grey);font-size:14px;padding:4px 0}
+.sub label{min-height:40px}.sub span{font-weight:500}
+.lh{font-size:15px;margin:16px 8px 6px}
+.mine{display:flex;align-items:center}.mine label{flex:1}
+.rm,.add{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:none;font-weight:700;font-size:14px}
+.add{background:var(--red);border-color:var(--red);color:#fff}.add:disabled{opacity:.6}
+.find{padding:0 8px 12px}
+.find input{width:100%;min-height:44px;font-size:16px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);background:var(--soft);color:var(--ink)}
+.hit{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.hit span{flex:1;display:flex;flex-direction:column}.hit small{color:var(--grey);font-size:13px}
+.nohit{color:var(--grey);font-size:14px;padding:8px 4px}
+.row header .addedtag{margin:0 0 2px;font-size:12px;font-weight:700;color:#ffd34d}
 .acts{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
 .acts button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:none;font-weight:700}
 .acts .go{margin-inline-start:auto;background:var(--red);border-color:var(--red);color:#fff}
@@ -227,7 +245,7 @@ main{padding:4px 0 48px;min-height:50vh}
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="panel">
     <h2 id="sheetTitle">Choose outlets</h2>
-    <p>Outlets in this section, ranked by traffic. Your choice is saved in this browser.</p>
+    <p>The top 10 outlets here, ranked by traffic. Search at the bottom to add any other outlet. Your choices are saved in this browser.</p>
     <div class="list" id="list"></div>
     <div class="acts">
       <button id="all">Select all</button>
@@ -378,26 +396,29 @@ $('topics').addEventListener('click', e => {
 function render() {
   stop();
   const label = TOPICS.find(t => t[0] === topic)[1];
+  const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
+  let n = 0;
   const rows = outlets.filter(o => !hidden.has(o.id))
-    .map((o, i) => ({ ...o, rankNo: i + 1, stories: o.stories.filter(inTopic) }))
+    .map(o => ({ ...o, rankNo: o.added ? '+' : ++n,
+      stories: videosFirst(o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))) }))
     .filter(o => topic === 'top' || o.stories.length);
   // Global: a Shorts-style row first, with each country's newest story from its top outlet
   let top = '';
   if (view === 'global' && rows.length) {
-    const picks = rows.map(o => o.stories[0] && { ...o.stories[0], where: o.name }).filter(Boolean);
+    const picks = rows.filter(o => o.code).map(o => o.stories[0] && { ...o.stories[0], where: o.name }).filter(Boolean);
     if (picks.length) top = `
     <section class="row toprow" aria-label="Top stories around the world">
       <header><div><h2>Top stories around the world</h2><p>The newest story from each country's most-visited outlet, in order of GDP</p></div></header>
       <div class="wrap">
         <button class="nav prev" aria-label="Previous stories" hidden>‹</button>
-        <div class="track" tabindex="0">${withAds(picks.map(card), 'world', 9)}</div>
+        <div class="track" tabindex="0">${withAds(picks.map(p => `<div class="tile">${card({ ...p, where: '' })}<b class="country">${esc(p.where)}</b></div>`), 'world', 9)}</div>
         <button class="nav next" aria-label="Next stories">›</button></div>
     </section>`;
   }
   $('rows').innerHTML = top + rows.map(o => `
     <section class="row" aria-label="${esc(o.name)}">
       <header><span class="rank">${o.rankNo}</span>
-        <div><h2>${o.code ? `<a href="#national" data-country="${esc(o.code)}">${esc(o.name)}</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${esc(o.name)}</a>`}</h2><p>${stat(o)}</p></div>
+        <div>${o.added ? `<p class="addedtag">Added by you · ${esc(o.where || '')}</p>` : ''}<h2>${o.code ? `<a href="#national" data-country="${esc(o.code)}">${esc(o.name)}</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${esc(o.name)}</a>`}</h2><p>${stat(o)}</p></div>
         ${o.code ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">Visit site ›</a>`}</header>
       ${o.stories.length ? `<div class="wrap">
         <button class="nav prev" aria-label="Previous stories" hidden>‹</button>
@@ -408,11 +429,45 @@ function render() {
       : topic !== 'top' && outlets.some(o => !hidden.has(o.id)) ? `<p class="empty">No ${esc(label.toLowerCase())} stories here right now. Try another topic or check back soon.</p>`
       : `<p class="empty">Every outlet here is switched off. Use “Choose outlets” to turn some back on.</p>`);
   document.querySelectorAll('.track').forEach(t => { t.addEventListener('scroll', () => arrows(t), {passive:true}); arrows(t); });
-  $('list').innerHTML = outlets.map((o, i) => `<label><input type="checkbox" value="${esc(o.id)}" ${hidden.has(o.id) ? '' : 'checked'}>
-    <span>${i + 1}. ${esc(o.name)}</span></label>`).join('') || '<p style="padding:8px">Nothing to choose yet.</p>';
+  renderList();
   restartPreviews();
   fillAds();
 }
+function box(value, label) {
+  return `<label><input type="checkbox" value="${esc(value)}" ${hidden.has(value) ? '' : 'checked'}><span>${label}</span></label>`;
+}
+function renderList() {
+  const mine = outlets.filter(o => o.added);
+  let html = '';
+  if (view === 'global') {
+    html = outlets.filter(o => o.code).map((o, i) => {
+      const names = (o.outlets || cfg.countries[o.code]?.outlets.map(x => x[0]) || []).slice(0, TOP_N);
+      return `<div class="grp">${box(o.id, `${i + 1}. ${esc(o.name)}`)}
+        <details><summary>Top ${names.length} outlets</summary><div class="sub">${names.map((nm, k) => box('o:' + nm, `${k + 1}. ${esc(nm)}`)).join('')}</div></details></div>`;
+    }).join('');
+  } else {
+    html = outlets.filter(o => !o.added).slice(0, TOP_N).map((o, i) => box(o.id, `${i + 1}. ${esc(o.name)}`)).join('');
+  }
+  if (mine.length) html += `<h3 class="lh">Added by you</h3>` + mine.map(o =>
+    `<div class="mine">${box(o.id, esc(o.name))}<button type="button" class="rm" data-remove="${esc(o.domain)}">Remove</button></div>`).join('');
+  html += `<div class="find"><h3 class="lh">Add another outlet</h3>
+    <input id="findOutlet" type="search" placeholder="Search outlets, e.g. Al Jazeera or WRAL" autocomplete="off">
+    <div id="findResults"></div></div>`;
+  $('list').innerHTML = html;
+}
+function searchOutlets(q) {
+  q = q.trim().toLowerCase();
+  const res = $('findResults');
+  if (q.length < 2) { res.innerHTML = ''; return; }
+  const shown = new Set(outlets.map(o => o.domain).filter(Boolean));
+  const seen = new Set();
+  const hits = outletIndex().filter(o => (o.name.toLowerCase().includes(q) || o.domain.includes(q))
+    && !shown.has(o.domain) && !added.some(a => a.domain === o.domain) && !seen.has(o.domain) && seen.add(o.domain)).slice(0, 12);
+  res.innerHTML = hits.length ? hits.map(o => `<div class="hit"><span><b>${esc(o.name)}</b><small>${esc(o.where)}</small></span>
+      <button type="button" class="add" data-add="${esc(o.domain)}">Add</button></div>`).join('')
+    : `<p class="nohit">No outlet found for “${esc(q)}”.</p>`;
+}
+
 let adObserver;
 function fillAds() {
   if (!ADSENSE.client) return;
@@ -437,6 +492,32 @@ function arrows(t) {
 function message(html) { outlets = []; $('rows').innerHTML = html; $('list').innerHTML = ''; }
 
 // ---------- views ----------
+// Outlets the person added from the search box (saved in this browser)
+let added = store.get('globalscope-added') || [];
+function outletIndex() {
+  const all = [];
+  for (const [code, c] of Object.entries(cfg.countries))
+    for (const [name, domain] of c.outlets) all.push({ name, domain, where: c.name, file: `data/national/${code}.json` });
+  for (const m of cfg.local)
+    for (const [name, domain] of m.outlets) all.push({ name, domain, where: `${m.city}, ${m.state}`, file: `data/local/${marketId(m)}.json` });
+  return all;
+}
+async function loadAdded(skip) {
+  const out = [];
+  for (const a of added) {
+    if (skip.has(a.domain)) continue;
+    let o = null;
+    if (preview) o = sample([[a.name, a.domain]], 7, 15)[0];
+    else try { o = ((await getJSON(a.file)).outlets || []).find(x => x.domain === a.domain); } catch {}
+    if (!o) continue;
+    // Added outlets: their videos only, newest first (no written-article cards)
+    out.push({ ...o, id: 'added-' + a.domain, added: true, where: a.where, stories: o.stories.filter(x => x.src !== 'article') });
+  }
+  return out;
+}
+const TOP_N = 10;
+let fullList = [];   // every outlet in the current country/area, for the picker
+
 async function show(v) {
   view = v;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
@@ -451,7 +532,19 @@ async function show(v) {
     if (!outlets.length) return message(`<p class="empty">No stories for ${esc(cfg.countries[country]?.name)} yet. Check back after the next update.</p>`);
   }
   if (v === 'local') return showLocal();
+  await withTopAndAdded();
   render();
+}
+// National/Local: show each area's top 10 outlets; Global: the countries. Plus added outlets.
+async function withTopAndAdded() {
+  if (view !== 'global') {
+    fullList = outlets;
+    const keep = new Set(added.map(a => a.domain));
+    outlets = outlets.filter((o, i) => i < TOP_N || keep.has(o.domain));
+  }
+  const shown = new Set(outlets.map(o => o.domain).filter(Boolean));
+  const extra = await loadAdded(shown);
+  outlets = view === 'global' ? [...extra, ...outlets] : [...outlets, ...extra];
 }
 async function showLocal() {
   const chips = $('markets');
@@ -470,6 +563,7 @@ async function showLocal() {
   lists.flat().forEach((o, i) => { if (!seen.has(o.domain)) seen.set(o.domain, {...o, order: i}); });
   outlets = sortRank([...seen.values()]);
   if (!outlets.length) return message(`<p class="empty">No local stories yet. Check back after the next update.</p>`);
+  await withTopAndAdded();
   render();
 }
 
@@ -715,12 +809,24 @@ const close = () => { sheet.hidden = true; $('pickBtn').focus(); restartPreviews
 $('done').onclick = close;
 sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) close(); });
+$('list').addEventListener('input', e => { if (e.target.id === 'findOutlet') searchOutlets(e.target.value); });
+$('list').addEventListener('click', async e => {
+  const add = e.target.closest('[data-add]'), rm = e.target.closest('[data-remove]');
+  if (add) {
+    const o = outletIndex().find(x => x.domain === add.dataset.add);
+    if (o && !added.some(a => a.domain === o.domain)) { added.push(o); store.set('globalscope-added', added); }
+    add.textContent = 'Added'; add.disabled = true;
+    await show(view);
+  }
+  if (rm) { added = added.filter(a => a.domain !== rm.dataset.remove); store.set('globalscope-added', added); await show(view); }
+});
 $('list').addEventListener('change', e => {
+  if (e.target.type !== 'checkbox') return;
   e.target.checked ? hidden.delete(e.target.value) : hidden.add(e.target.value);
   store.set('globalscope-hidden', [...hidden]); render();
 });
-$('all').onclick = () => { outlets.forEach(o => hidden.delete(o.id)); store.set('globalscope-hidden', [...hidden]); render(); };
-$('none').onclick = () => { outlets.forEach(o => hidden.add(o.id)); store.set('globalscope-hidden', [...hidden]); render(); };
+$('all').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').forEach(i => hidden.delete(i.value)); store.set('globalscope-hidden', [...hidden]); render(); };
+$('none').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').forEach(i => hidden.add(i.value)); store.set('globalscope-hidden', [...hidden]); render(); };
 
 // ---------- start ----------
 (async () => {
