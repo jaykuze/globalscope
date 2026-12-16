@@ -66,7 +66,7 @@ object NewsRepo {
                     val stories = o.optJSONArray("stories") ?: continue
                     if (round < stories.length()) {
                         val s = stories.getJSONObject(round)
-                        out.add(Story(s.optString("id"), s.optString("title"), o.optString("name"), s.optString("published")))
+                        out.add(Story(s.optString("id"), s.optString("title"), s.optString("outlet", o.optString("name")), s.optString("published")))
                         added = true
                         if (out.size >= MAX_STORIES) break
                     }

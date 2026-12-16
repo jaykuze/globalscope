@@ -119,13 +119,34 @@ const write = async (path, obj) => {
 const updated = new Date().toISOString();
 const rankSource = tranco.size ? 'Tranco list (Cloudflare Radar, Chrome UX Report and others), refreshed daily' : null;
 
-console.log('Global');
-await write('data/global.json', { updated, rankSource, outlets: sortRank(await pool(cfg.global, 6, (o, i) => build(o, 30, i))) });
-
+const national = {};
 for (const [code, c] of Object.entries(cfg.countries)) {
   console.log('National:', c.name);
-  await write(`data/national/${code}.json`, { updated, rankSource, outlets: sortRank(await pool(c.outlets, 6, (o, i) => build(o, 30, i))) });
+  national[code] = sortRank(await pool(c.outlets, 6, (o, i) => build(o, 30, i)));
+  await write(`data/national/${code}.json`, { updated, rankSource, outlets: national[code] });
 }
+
+// Global: the biggest economies by GDP, each with its own top stories.
+// Within a country, stories go round-robin through its outlets in rank order
+// (most-visited outlet's newest story first, then the next outlet's, and so on).
+function mix(outlets, max) {
+  const out = [];
+  for (let round = 0; out.length < max; round++) {
+    let added = false;
+    for (const o of outlets) {
+      const s = o.stories[round];
+      if (s) { out.push({ ...s, outlet: o.name }); added = true; if (out.length >= max) break; }
+    }
+    if (!added) break;
+  }
+  return out;
+}
+const globalRows = cfg.gdp.filter(([code]) => national[code]).map(([code, gdp], i) => ({
+  id: 'country-' + code, code, name: cfg.countries[code].name, gdp, order: i,
+  outlets: national[code].map(o => o.name),
+  stories: mix(national[code], 30)
+}));
+await write('data/global.json', { updated, rankSource, gdpSource: cfg.gdpSource, outlets: globalRows });
 
 for (const m of cfg.local) {
   console.log('Local:', m.city, m.state);

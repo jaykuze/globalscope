@@ -58,7 +58,7 @@ button{cursor:pointer}
     <button class="pick" id="pickBtn" aria-haspopup="dialog">Choose outlets</button>
   </div>
   <nav class="tabs" role="tablist" aria-label="News sections">
-    <button role="tab" id="tab-global" data-view="global" aria-selected="true"><b>Global</b><span>Top outlets from major countries</span></button>
+    <button role="tab" id="tab-global" data-view="global" aria-selected="true"><b>Global</b><span>Biggest economies, by GDP</span></button>
     <button role="tab" id="tab-national" data-view="national" aria-selected="false"><b>National</b><span>Pick a country</span></button>
     <button role="tab" id="tab-local" data-view="local" aria-selected="false"><b>Local</b><span>Your city or state</span></button>
   </nav>
@@ -129,6 +129,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .card iframe{width:316%;left:-108%;pointer-events:none;z-index:1}
 .card::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(transparent 45%,rgba(0,0,0,.88));pointer-events:none}
 .card .info{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px}
+.card .src{display:block;font-size:12px;font-weight:700;color:#ffd9e0;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card h3{margin:0 0 4px;font-size:clamp(13px,1vw,15px);line-height:1.2;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card p{margin:0;font-size:13px;line-height:1.3;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card time{position:absolute;top:8px;left:8px;z-index:3;font-size:13px;background:rgba(0,0,0,.6);padding:1px 7px;border-radius:4px}
@@ -173,7 +174,7 @@ main{padding:4px 0 48px;min-height:50vh}
 <style>
 .foot{padding:20px var(--pad) 40px;color:var(--grey);font-size:13px;max-width:900px;text-shadow:0 1px 3px #000}
 </style>
-<footer class="foot">Background: Earth photographed from the International Space Station, courtesy of NASA. Outlets are ranked by website traffic using the Tranco list, a research ranking built from Cloudflare Radar, Google's Chrome UX Report and other traffic sources, refreshed daily. Where Similarweb has published visit estimates, the average daily visits are shown too. Videos play from each outlet's official YouTube channel; tap a card again to watch the full story there. <a href="privacy.html">Privacy policy</a></footer>
+<footer class="foot">Background: Earth photographed from the International Space Station, courtesy of NASA. Global ranks countries by GDP (IMF, October 2026). Outlets are ranked by website traffic using the Tranco list, a research ranking built from Cloudflare Radar, Google's Chrome UX Report and other traffic sources, refreshed daily. Where Similarweb has published visit estimates, the average daily visits are shown too. Videos play from each outlet's official YouTube channel; tap a card again to watch the full story there. <a href="privacy.html">Privacy policy</a></footer>
 
 <script>
 {
@@ -214,7 +215,12 @@ async function loadSection(kind, key) {
       return j.outlets;
     } catch { return []; }
   }
-  if (kind === 'global') return sample(cfg.global, 1, 30);
+  if (kind === 'global') return cfg.gdp.filter(([c]) => cfg.countries[c]).map(([code, gdp], i) => {
+    const outs = sample(cfg.countries[code].outlets, i + 3, 10);
+    const stories = [];
+    for (let r = 0; r < 10 && stories.length < 30; r++) for (const o of outs) if (o.stories[r] && stories.length < 30) stories.push({...o.stories[r], outlet: o.name});
+    return {id: 'country-' + code, code, name: cfg.countries[code].name, gdp, order: i, stories};
+  });
   if (kind === 'national') return sample(cfg.countries[key]?.outlets || [], key.charCodeAt(0), 30);
   const m = cfg.local.find(m => marketId(m) === key);
   return m ? sample(m.outlets, key.length, 20) : [];
@@ -227,6 +233,7 @@ function ago(iso) {
   return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd';
 }
 function stat(o) {
+  if (o.code) return `GDP <b>$${o.gdp >= 1000 ? (o.gdp / 1000).toFixed(1) + ' trillion' : Math.round(o.gdp) + ' billion'}</b> · ${esc(cfg.gdpSource || 'IMF')} · stories ordered by outlet traffic`;
   const parts = [];
   if (o.rank) parts.push(`Traffic rank <b>#${o.rank.toLocaleString()}</b> worldwide`);
   if (o.daily) parts.push(`<b>≈${o.daily >= 1 ? o.daily.toFixed(1) + 'M' : Math.round(o.daily * 1000) + 'K'}</b> daily visits (${esc(o.dailySource)})`);
@@ -240,7 +247,7 @@ function card(s) {
     : `<div class="ph" style="--h:${s.hue}"></div>`;
   return `<a class="card" href="${s.id ? 'https://www.youtube.com/watch?v=' + v : '#'}" target="_blank" rel="noopener" data-id="${esc(s.id)}">
     ${media}<time>${ago(s.published)}</time><span class="play" aria-hidden="true"></span>
-    <div class="info"><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
+    <div class="info">${s.outlet ? `<b class="src">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 function render() {
   stop();
@@ -249,7 +256,7 @@ function render() {
     <section class="row" aria-label="${esc(o.name)}">
       <header><span class="rank">${i + 1}</span>
         <div><h2>${esc(o.name)}</h2><p>${stat(o)}</p></div>
-        <a href="https://${esc(o.domain)}" target="_blank" rel="noopener">Visit site ›</a></header>
+        ${o.code ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">Visit site ›</a>`}</header>
       ${o.stories.length ? `<div class="wrap">
         <button class="nav prev" aria-label="Previous 10 stories" hidden>‹</button>
         <div class="track" tabindex="0">${o.stories.map(card).join('')}</div>
@@ -356,6 +363,8 @@ $('markets').addEventListener('click', e => {
 });
 
 $('rows').addEventListener('click', e => {
+  const cl = e.target.closest('a[data-country]');
+  if (cl) { e.preventDefault(); country = cl.dataset.country; store.set('globalscope-country', country); show('national'); scrollTo(0, 0); return; }
   const b = e.target.closest('.nav');
   if (b) { const t = b.parentElement.querySelector('.track'); t.scrollBy({left: (b.classList.contains('next') ? 1 : -1) * (t.clientWidth + 10), behavior: 'smooth'}); return; }
   const c = e.target.closest('.card');
