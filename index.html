@@ -36,8 +36,12 @@ button{cursor:pointer}
 .top{position:relative;z-index:5;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:6px solid var(--red);border-bottom:1px solid var(--line)}
 .bar1{display:flex;align-items:center;gap:16px;padding:12px var(--pad) 10px;flex-wrap:wrap}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,38%);gap:clamp(14px,2vw,28px);align-items:start;padding-right:var(--pad)}
+.hleft{container-type:inline-size}
+@container (max-width:900px){.tabbar{grid-template-columns:minmax(0,1fr) auto}.tabbar .tabs{grid-column:1/-1}}
+@container (max-width:560px){.tabs span{display:none}.tabbar{grid-template-columns:1fr}.xlate{flex-direction:row;align-items:center;gap:10px}.xlate select{max-width:none;flex:1}}
 .hright{padding:14px 0 14px}
 #topstories .row{border-bottom:0;padding-top:12px}
+#topstories .adcard .house{padding:10px;gap:4px}#topstories .adcard .house b{font-size:13px}#topstories .adcard .house span,#topstories .adcard .house em{font-size:12px}
 #topstories .track{grid-auto-columns:calc((100% - 5 * var(--gap)) / 6)}
 @media (max-width:700px){#topstories .track{grid-auto-columns:42%}}.hright[hidden]{display:none}
 @media(max-width:900px){.hgrid{grid-template-columns:1fr;padding-right:0}.hright{padding:4px var(--pad) 14px}}
