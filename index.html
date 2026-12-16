@@ -1086,7 +1086,7 @@ const sound = {
     for (const ms of [100, 500, 1200, 2500]) setTimeout(() => {
       if (!this.active || !f.isConnected) return;
       if (mode !== 'row') return;   // random previews are always silent
-      if (!fullyVisible(f.closest('.card'))) return;   // sound only when 95% of it is on screen
+      if (!fullyVisible(f.closest('.card')) || soundBlocked) return;   // sound only when 95% of it is on screen (and the browser allows it)
       try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*'); } catch {}
       this.cmd(f, 'unMute'); this.cmd(f, 'setVolume', [mode === 'row' ? this.VIDEO_CHOSEN : this.VIDEO_RANDOM]);
     }, ms);
@@ -1452,7 +1452,7 @@ function fullyVisible(el) {
 // Keeps sound on the hovered preview only while 95% of it shows; the big player gets it back otherwise
 let audibleCard = null, audibleOn = false;
 function checkPreviewSound() {
-  const want = mode === 'row' && sound.active && !!current && fullyVisible(current);
+  const want = mode === 'row' && sound.active && !soundBlocked && !!current && fullyVisible(current);
   if (current !== audibleCard) { audibleCard = current; audibleOn = !want; }
   if (want === audibleOn) return;
   audibleOn = want;
