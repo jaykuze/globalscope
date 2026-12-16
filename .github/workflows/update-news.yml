@@ -10,7 +10,33 @@ permissions:
   contents: write
 concurrency: update-news
 jobs:
+  # Six collectors fetch their share of the channels side by side (each from its own computer,
+  # so YouTube doesn't slow any one of them down), then one builder makes the site data.
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - run: node scripts/fetch-news.mjs
+        env:
+          SHARDS: 6
+          SHARD: ${{ matrix.shard }}
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: /tmp/shard/
+          retention-days: 1
   update:
+    needs: collect
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -18,6 +44,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 20
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: shard-*
+          path: /tmp/shards
+          merge-multiple: true
       - name: Get today's Tranco traffic ranking
         run: |
           curl -sL -o /tmp/tranco.zip https://tranco-list.eu/top-1m.csv.zip && unzip -o -q /tmp/tranco.zip -d /tmp && mv /tmp/top-1m.csv /tmp/tranco.csv || echo "Tranco download failed; keeping listed order"
@@ -38,6 +70,7 @@ jobs:
           fi
       - run: node scripts/fetch-news.mjs
         env:
+          SHARD_DIR: /tmp/shards
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
       - name: Save the new stories
         run: |

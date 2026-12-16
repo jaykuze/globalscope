@@ -146,9 +146,55 @@ async function dmStories(user) {
   } catch { return []; }
 }
 
-const START = Date.now(), BUDGET_MS = 13 * 60 * 1000;   // stop asking YouTube after 12 minutes
+const START = Date.now(), BUDGET_MS = 13 * 60 * 1000;   // stop asking YouTube after 13 minutes
+async function fetchFound(name, domain, handle) {
+  const found = [];
+  try { found.push(...await ytStories(await channelId(name, domain, handle))); } catch (e) { console.warn(`  ✗ ${name} (YouTube): ${e.message}`); }
+  try { const u = await dmUser(name, domain); if (u) found.push(...await dmStories(u)); } catch {}
+  return found;
+}
 const overBudget = () => Date.now() - START > BUDGET_MS;
 const cache = new Map();   // same outlet in several lists is fetched once
+
+// ---------- Shared-out collecting ----------
+// The GitHub workflow runs several collectors side by side (SHARD=0..SHARDS-1), each fetching
+// its share of the channels, then one builder (SHARD_DIR=folder of their results) makes the site data.
+const SHARDS = +process.env.SHARDS || 0, SHARD = +process.env.SHARD || 0, SHARD_DIR = process.env.SHARD_DIR || '';
+const hashKey = k => { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+if (SHARDS && !SHARD_DIR) {
+  const targets = new Map();
+  for (const c of Object.values(cfg.countries)) {
+    for (const [name, domain, handle] of c.outlets) targets.set(handle || domain, [name, domain, handle]);
+    for (const [name, domain, handle] of c.topical || []) targets.set(handle || domain, [name, domain, handle]);
+  }
+  for (const m of cfg.local) for (const [name, domain, handle] of m.outlets) targets.set(handle || domain, [name, domain, handle]);
+  const mine = [...targets].filter(([k]) => hashKey(k) % SHARDS === SHARD);
+  console.log(`Collector ${SHARD + 1} of ${SHARDS}: ${mine.length} channels`);
+  const found = {}, idsBefore = JSON.stringify(ids);
+  for (const [k, [name, domain, handle]] of mine) {
+    if (overBudget()) { console.log('Out of time; the rest keep their earlier videos.'); break; }
+    found[k] = await fetchFound(name, domain, handle);
+  }
+  await mkdir('/tmp/shard', { recursive: true });
+  await writeFile(`/tmp/shard/shard-${SHARD}.json`, JSON.stringify({ found, ids }));
+  console.log('Collected', Object.keys(found).length, 'channels.', JSON.stringify(ids) === idsBefore ? '' : '(new channel IDs found)');
+  process.exit(0);
+}
+let SHARDED = false;
+if (SHARD_DIR) {
+  const { readdir } = await import('node:fs/promises');
+  const files = [];
+  try { for (const f of await readdir(SHARD_DIR, { recursive: true })) if (/shard-\d+\.json$/.test(f)) files.push(f); } catch {}
+  for (const f of files) {
+    try {
+      const j = JSON.parse(await readFile(`${SHARD_DIR}/${f}`, 'utf8'));
+      for (const [k, v] of Object.entries(j.found || {})) cache.set(k, Promise.resolve(v));
+      Object.assign(ids, j.ids || {});
+    } catch (e) { console.warn('Could not read', f, e.message); }
+  }
+  SHARDED = files.length > 0;
+  console.log(`Building from ${files.length} collectors: ${cache.size} channels`);
+}
 // Last run's stories, so an outlet that fails this time keeps what it had
 const previous = new Map();
 async function loadPrevious(path) {
@@ -209,13 +255,11 @@ async function build([name, domain, handle, daily, src], max, order, every = 1) 
   const o = { id: slug(domain + '-' + name), name, domain, rank: rankOf(domain), order,
     daily: daily ?? null, dailySource: daily ? cfg.sources[src] : null, stories: [] };
   const key = handle || domain;
-  const resting = every > 1 && (order % every) !== (TURN % every) && previous.get(domain)?.length;
-  if (!cache.has(key)) cache.set(key, (async () => {
+  // when the collecting was shared out (see SHARDS below) every channel was fetched this run
+  const resting = !SHARDED && every > 1 && (order % every) !== (TURN % every) && previous.get(domain)?.length;
+  if (!cache.has(key)) cache.set(key, SHARDED ? Promise.resolve([]) : (async () => {
     if (overBudget() || resting) return [];
-    const found = [];
-    try { found.push(...await ytStories(await channelId(name, domain, handle))); } catch (e) { console.warn(`  ✗ ${name} (YouTube): ${e.message}`); }
-    try { const u = await dmUser(name, domain); if (u) found.push(...await dmStories(u)); } catch {}
-    return found;
+    return fetchFound(name, domain, handle);
   })());
   const fresh = (await cache.get(key)).filter(v => v.id && v.title && v.desc);
   if (!fresh.length && !resting) failedNames.push(name);
@@ -316,7 +360,7 @@ for (const [n, m] of cfg.local.entries()) {
   const file = `data/local/${slug(m.city + '-' + m.state)}.json`;
   let exists = true; try { await readFile(new URL(file, ROOT)); } catch { exists = false; }
   let outs;
-  if (exists && n % 4 !== turn) {
+  if (exists && n % 4 !== turn && !SHARDED) {
     try { outs = JSON.parse(await readFile(new URL(file, ROOT), 'utf8')).outlets.filter(o => !o.viral); } catch { continue; }
   } else {
     console.log('Local:', m.city, m.state);
@@ -332,6 +376,6 @@ for (const [n, m] of cfg.local.entries()) {
 }
 
 console.log('Feed errors this run:', JSON.stringify(feedErrors));
-await write('data/updated.json', { updated, rankSource, feedErrors, fetched: Object.keys(feedOk).length, failed: failedNames });
+await write('data/updated.json', { updated, rankSource, feedErrors, fetched: SHARDED ? cache.size : Object.keys(feedOk).length, collectors: SHARDED ? 'parallel' : 'single', failed: failedNames });
 await writeFile(IDS_FILE, JSON.stringify(ids, null, 2));
 console.log('Done.');
