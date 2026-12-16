@@ -1294,7 +1294,11 @@ let warmCards = [];
 function warm(c) {
   if (!c || preview || c === current || c.dataset.src !== 'yt' || !c.dataset.id || c.querySelector('iframe')) return;
   const f = document.createElement('iframe');
-  f.src = ytSrc(c.dataset.id, 0); f.className = 'warm';
+  f.src = ytSrc(c.dataset.id, 1); f.className = 'warm';
+  // let it start (muted, hidden), then hold it on the first frame: the video is loaded and ready
+  const hi = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'gw', channel: 'widget' }), '*'); } catch {} };
+  const knockW = setInterval(() => { if (!f.isConnected || f.dataset.held) return clearInterval(knockW); hi(); }, 400);
+  setTimeout(() => clearInterval(knockW), 10000);
   f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
   c.prepend(f); warmCards.push(c);
   while (warmCards.length > 2) { const old = warmCards.shift(); if (old !== current) old.querySelector('iframe.warm')?.remove(); }
@@ -1385,11 +1389,18 @@ function armTimer(ms) {
   pendingMs = ms;
   const hello = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'gs', channel: 'widget' }), '*'); } catch {} };
   // keep saying hello until the player answers (it starts listening at different moments)
-  const knock = setInterval(() => { if (!pendingMs || !f.isConnected) return clearInterval(knock); hello(); }, 500);
+  const knock = setInterval(() => { if (!pendingMs || previewStarted || !f.isConnected) return clearInterval(knock); hello(); }, 500);
   hello();
   waitTimer = setTimeout(() => { clearInterval(knock); if (pendingMs) previewNext(); }, LOAD_LIMIT);
 }
 addEventListener('message', e => {
+  // a warming player that has started: pause it on its first frame
+  const wf = [...document.querySelectorAll('iframe.warm')].find(f => f.contentWindow === e.source);
+  if (wf) {
+    let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+    if (d?.info?.playerState === 1 && !wf.dataset.held) { wf.dataset.held = '1'; sound.cmd(wf, 'pauseVideo'); sound.cmd(wf, 'seekTo', [0, true]); }
+    return;
+  }
   if (!pendingMs) return;
   try { if (!/(^|\.)youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname)) return; } catch { return; }
   const f = current?.querySelector('iframe');
