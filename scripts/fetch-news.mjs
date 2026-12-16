@@ -71,14 +71,14 @@ async function channelId(name, domain, handle) {
   return (ids[key] = uc);
 }
 
-const feedErrors = {};
+const feedErrors = {}, feedOk = {}, failedNames = [];
 async function feed(url) {
   // YouTube's feeds sometimes answer 404/500 by mistake: try up to 3 times
   let xml = '';
   for (let i = 0; i < 3 && !xml; i++) {
     try {
       const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15000) });
-      if (r.ok) xml = await r.text();
+      if (r.ok) { xml = await r.text(); feedOk[url] = 1; }
       else { feedErrors[r.status] = (feedErrors[r.status] || 0) + 1; await sleep(1200 + i * 1500); }
     } catch (e) { feedErrors[e.name] = (feedErrors[e.name] || 0) + 1; await sleep(1200); }
   }
@@ -98,7 +98,7 @@ async function stories(uc, max) {
   const t = uc.slice(2);
   // One request per channel: YouTube's feed of its newest 15 videos
   const lists = [await feed(`https://www.youtube.com/feeds/videos.xml?channel_id=${uc}`)];
-  await sleep(250);
+  await sleep(2800);   // spread requests out: YouTube cuts off bursts
   const seen = new Map();
   for (const v of lists.flat()) if (!seen.has(v.id)) seen.set(v.id, v);
   return [...seen.values()].filter(v => v.desc)
@@ -128,6 +128,7 @@ async function build([name, domain, handle, daily, src], max, order) {
     if (!cache.has(key)) cache.set(key, overBudget() ? Promise.resolve([]) : channelId(name, domain, handle).then(uc => stories(uc, max)));
     o.stories = await cache.get(key);
   } catch (e) { console.warn(`  ✗ ${name}: ${e.message}`); }
+  if (!o.stories.length) failedNames.push(name);
   if (!o.stories.length && previous.has(domain)) { o.stories = previous.get(domain).slice(0, max); console.log(`  ↺ ${name}: kept last stories`); }
   return o;
 }
@@ -151,7 +152,7 @@ const rankSource = tranco.size ? 'Tranco list (Cloudflare Radar, Chrome UX Repor
 const national = {};
 for (const [code, c] of Object.entries(cfg.countries)) {
   console.log('National:', c.name);
-  national[code] = sortRank(await pool(c.outlets, 2, (o, i) => build(o, 30, i)));
+  national[code] = sortRank(await pool(c.outlets, 1, (o, i) => build(o, 30, i)));
   await write(`data/national/${code}.json`, { updated, rankSource, outlets: national[code] });
 }
 
@@ -184,10 +185,10 @@ for (const [n, m] of cfg.local.entries()) {
   let exists = true; try { await readFile(new URL(file, ROOT)); } catch { exists = false; }
   if (exists && n % 4 !== turn) continue;
   console.log('Local:', m.city, m.state);
-  await write(`data/local/${slug(m.city + '-' + m.state)}.json`, { updated, rankSource, outlets: sortRank(await pool(m.outlets, 2, (o, i) => build(o, 20, i))) });
+  await write(`data/local/${slug(m.city + '-' + m.state)}.json`, { updated, rankSource, outlets: sortRank(await pool(m.outlets, 1, (o, i) => build(o, 20, i))) });
 }
 
 console.log('Feed errors this run:', JSON.stringify(feedErrors));
-await write('data/updated.json', { updated, rankSource });
+await write('data/updated.json', { updated, rankSource, feedErrors, fetched: Object.keys(feedOk).length, failed: failedNames });
 await writeFile(IDS_FILE, JSON.stringify(ids, null, 2));
 console.log('Done.');
