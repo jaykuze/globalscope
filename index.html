@@ -1522,10 +1522,10 @@ hero.addEventListener('pointerover', takeSound);
 
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
-let waitTimer, blockTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0, soundBlocked = false;
+let waitTimer, blockTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0, soundBlocked = false, previewLastT = -1;
 const LOAD_LIMIT = 8000;
 function armTimer(ms) {
-  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true; previewState = -1; soundBlocked = false; clearTimeout(blockTimer);
+  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true; previewState = -1; soundBlocked = false; previewLastT = -1; clearTimeout(blockTimer);
   const f = current?.querySelector('iframe');
   if (!f || current.dataset.src !== 'yt') { timer = setTimeout(previewNext, ms + (f ? 1500 : 0)); return; }   // story shorts and Dailymotion
   pendingMs = ms;
@@ -1534,7 +1534,7 @@ function armTimer(ms) {
   const knock = setInterval(() => { if (!pendingMs || previewStarted || !f.isConnected) return clearInterval(knock); hello(); }, 500);
   hello();
   // the browser may refuse to start a video with sound (no click on the page yet): then start it silently
-  blockTimer = setTimeout(() => { if (pendingMs && !previewStarted && previewState !== 1 && f.isConnected) { soundBlocked = true; sound.cmd(f, 'mute'); sound.cmd(f, 'playVideo'); } }, 1500);
+  blockTimer = setTimeout(() => { if (pendingMs && !previewStarted && f.isConnected) { soundBlocked = true; sound.cmd(f, 'mute'); sound.cmd(f, 'playVideo'); } }, 3000);
   waitTimer = setTimeout(() => { clearInterval(knock); if (pendingMs) { window.__gsWhy = 'never started (' + previewState + ',' + previewMuted + ')'; previewNext(); } }, LOAD_LIMIT);
 }
 addEventListener('message', e => {
@@ -1558,6 +1558,8 @@ addEventListener('message', e => {
   // reaches 10 s (or the video ends), however long it took to load or buffer.
   let t = d?.info?.currentTime;
   if (typeof d?.info?.muted === 'boolean') previewMuted = d.info.muted;
+  // YouTube may start the video before it reports its state: a clock that moves means it's playing
+  if (typeof t === 'number') { if (previewLastT >= 0 && t > previewLastT + 0.05 && state !== 0) { state = 1; previewState = 1; } previewLastT = t; }
   // a hovered preview (with sound) only starts its clock once its sound is actually on
   const needSound = mode === 'row' && sound.active && !soundBlocked && fullyVisible(current);
   if (state === 1 && !previewStarted && needSound && previewMuted) {
