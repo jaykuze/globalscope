@@ -40,10 +40,9 @@ button{cursor:pointer}
 @media(max-width:600px){.top small{order:3;flex-basis:100%}.top h1{flex:1}}
 .pick{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:none;font-weight:700}
 .pick:hover{background:var(--ink);color:var(--bg)}
-.snd{display:inline-flex;align-items:center;gap:8px}
+.snd{width:40px;height:40px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--soft);padding:0;flex:none}
+.snd:hover{border-color:var(--ink)}
 .snd .on{display:none}.snd[aria-pressed=true] .on{display:inline}.snd[aria-pressed=true] .off{display:none}
-.snd[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-@media(max-width:600px){.snd span{display:none}.snd{padding:0 12px}}
 .tabbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:0 var(--pad)}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .xlate{display:flex;flex-direction:column;font-size:13px;color:var(--grey);gap:2px}
@@ -73,7 +72,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
   <div class="bar1">
     <h1 class="notranslate">Global Scope</h1>
     <small id="updated">Top stories, in video, from the biggest newsrooms</small>
-    <button class="pick snd" id="soundBtn" aria-pressed="false" title="Background music and video sound"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg><span>Sound off</span></button>
+    <button class="snd" id="soundBtn" aria-pressed="false" aria-label="Music" title="Music on/off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg></button>
     <button class="pick" id="pickBtn" aria-haspopup="dialog">Choose outlets</button>
   </div>
   <div class="tabbar">
@@ -541,7 +540,8 @@ $('rows').addEventListener('keydown', e => {
 // Browsers only allow sound after a click or tap, so it starts on the first one
 // once the person has switched sound on (the choice is remembered).
 const sound = {
-  on: store.get('globalscope-sound') === true,
+  on: store.get('globalscope-music') !== false,   // music on unless turned off
+  active: false,   // becomes true after the first click/tap (browsers require one before any sound)
   ctx: null, gain: null, src: null, buf: null, ducked: false,
   FULL: 0.5, MID: 0.28, LOW: 0.1,   // music: nothing playing / random preview / chosen video
   VIDEO_RANDOM: 40, VIDEO_CHOSEN: 100,   // preview sound levels (0-100)
@@ -565,16 +565,15 @@ const sound = {
   pause() { this.ctx?.suspend(); },
   resume() { if (this.on) this.ctx?.resume(); },
   set(on) {
-    this.on = on; store.set('globalscope-sound', on);
-    const b = $('soundBtn'); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Sound on' : 'Sound off';
-    if (on) { this.start(); if (current) { const f = current.querySelector('iframe'); if (f) this.unmuteVideo(f); } }
-    else { this.level(); if (current) { const f = current.querySelector('iframe'); if (f) this.cmd(f, 'mute'); } }
+    this.on = on; store.set('globalscope-music', on);
+    const b = $('soundBtn'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Music on' : 'Music off');
+    if (on) this.start(); else this.level();
   },
   cmd(f, func, args = []) { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*'); } catch {} },
   unmuteVideo(f) {
     // The player may still be starting up: ask a few times
     for (const ms of [100, 500, 1200, 2500]) setTimeout(() => {
-      if (!this.on || !f.isConnected) return;
+      if (!this.active || !f.isConnected) return;
       try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*'); } catch {}
       this.cmd(f, 'unMute'); this.cmd(f, 'setVolume', [mode === 'row' ? this.VIDEO_CHOSEN : this.VIDEO_RANDOM]);
     }, ms);
@@ -582,9 +581,15 @@ const sound = {
 };
 $('soundBtn').addEventListener('click', () => sound.set(!sound.on));
 window.globalScope = { sound, get mode() { return mode; } };   // handy for checking from the console
-if (sound.on) {
-  $('soundBtn').setAttribute('aria-pressed', 'true'); $('soundBtn').querySelector('span').textContent = 'Sound on';
-  const first = () => { sound.start(); removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); };
+$('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute('aria-label', sound.on ? 'Music on' : 'Music off');
+{
+  // The first click or tap anywhere switches sound on: music (if on) and preview audio
+  const first = () => {
+    sound.active = true;
+    if (sound.on) sound.start();
+    if (current) { const f = current.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
+    removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
+  };
   addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
 }
 
@@ -606,14 +611,14 @@ function play(c) {
   } else if (id && !preview && c.dataset.src === 'dm') {
     // Dailymotion's player can't set a volume, so with sound on it simply plays unmuted
     const f = document.createElement('iframe');
-    f.src = `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=${sound.on ? 'false' : 'true'}&controls=false&loop=true`;
+    f.src = `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=${sound.active ? 'false' : 'true'}&controls=false&loop=true`;
     f.allow = 'autoplay; fullscreen'; f.title = 'Preview'; f.tabIndex = -1;
     c.prepend(f);
   } else if (id && !preview) {
     const f = document.createElement('iframe');
     f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=8&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-    // With sound on, random previews play at medium volume and chosen ones at full
-    if (sound.on) f.addEventListener('load', () => sound.unmuteVideo(f));
+    // Random previews play at medium volume and chosen ones at full (after the first click/tap)
+    if (sound.active) f.addEventListener('load', () => sound.unmuteVideo(f));
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
     c.prepend(f);
   }
@@ -649,7 +654,7 @@ function previewNext() {
 }
 function startRow(c) {
   mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true);
-  if (current === c && sound.on) { const f = c.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
+  if (current === c && sound.active) { const f = c.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
   clearTimeout(timer); play(c);
   timer = setTimeout(previewNext, PREVIEW_MS);
 }
