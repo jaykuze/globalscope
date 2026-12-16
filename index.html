@@ -1119,7 +1119,7 @@ function placeIss() {
 }
 addEventListener('resize', placeIss); addEventListener('load', placeIss); setTimeout(placeIss, 300);
 if (window.ResizeObserver) new ResizeObserver(() => placeIss()).observe(document.querySelector('header.top'));
-window.globalScope = { sound, get main() { return main; }, get mode() { return mode; } };   // handy for checking from the console
+window.globalScope = { sound, get main() { return main; }, get mode() { return mode; }, get preview() { return { pendingMs, previewStarted, previewMuted, previewState, why: window.__gsWhy } } };   // handy for checking from the console
 $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute('aria-label', sound.on ? 'Music on' : 'Music off');
 {
   // The first click or tap anywhere switches sound on: music (if on) and preview audio
@@ -1533,7 +1533,7 @@ function armTimer(ms) {
   // keep saying hello until the player answers (it starts listening at different moments)
   const knock = setInterval(() => { if (!pendingMs || previewStarted || !f.isConnected) return clearInterval(knock); hello(); }, 500);
   hello();
-  waitTimer = setTimeout(() => { clearInterval(knock); if (pendingMs) previewNext(); }, LOAD_LIMIT);
+  waitTimer = setTimeout(() => { clearInterval(knock); if (pendingMs) { window.__gsWhy = 'never started (' + previewState + ',' + previewMuted + ')'; previewNext(); } }, LOAD_LIMIT);
 }
 addEventListener('message', e => {
   // a warming player that has started: pause it on its first frame
@@ -1567,7 +1567,7 @@ addEventListener('message', e => {
     previewStarted = true; clearTimeout(waitTimer); setTimeout(warmNext, 1500);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 8000);   // safety net if messages stop
   }
-  if (previewStarted && (state === 0 || (typeof t === 'number' && t >= pendingMs / 1000 - 0.15))) { pendingMs = 0; previewNext(); }
+  if (previewStarted && (state === 0 || (typeof t === 'number' && t >= pendingMs / 1000 - 0.15))) { window.__gsWhy = 'done at ' + t + ' state ' + state; pendingMs = 0; previewNext(); }
 });
 let stepToken = 0, autoScrollAt = 0, rowAuto = false;
 const rowCards = track => [...track.querySelectorAll('.card:not(.adcard)')];
