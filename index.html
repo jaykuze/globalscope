@@ -1277,17 +1277,14 @@ const main = {
   },
   // What every other pane is playing or about to play: a pane may never take one of these
   taken(pane) { return new Set(this.panes.filter(p => p !== pane).flatMap(p => [p.id, p.next]).filter(Boolean)); },
-  // Shuffled deck: every one of the top 200 plays once before any of them repeats
+  // Every one of the current top 200 plays once before any of them repeats (new arrivals join in)
   pick(pane) {
     const busy = this.taken(pane); busy.add(pane.id);
-    const ids = new Set(this.list.map(v => v.id));
-    this.deck = (this.deck || []).filter(id => ids.has(id));          // drop ones no longer in the top 200
-    if (!this.deck.some(id => !busy.has(id))) {                         // used them all: shuffle a new round
-      this.deck = this.list.map(v => v.id);
-      for (let i = this.deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]]; }
-    }
-    const k = this.deck.findIndex(id => !busy.has(id));
-    const v = k >= 0 ? this.list.find(x => x.id === this.deck.splice(k, 1)[0]) : null;
+    this.playedRound = this.playedRound || new Set();
+    let pool = this.list.filter(v => !busy.has(v.id) && !this.playedRound.has(v.id));
+    if (!pool.length) { this.playedRound.clear(); this.panes.forEach(p => p.id && this.playedRound.add(p.id)); pool = this.list.filter(v => !busy.has(v.id)); }   // all played: a new round
+    const v = pool[Math.floor(Math.random() * pool.length)];
+    if (v) this.playedRound.add(v.id);
     if (!v) return null;   // nothing free: this pane keeps what it has
     pane.next = v.id;      // reserved right away, so the other panes can't pick it too
     return v;
