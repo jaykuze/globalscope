@@ -108,6 +108,33 @@ def lead_strings(m, dur, vel=1.0):
     return out * adsr(n, 0.09, 0.2, 0.85, 0.25) * vel
 
 
+def solo_violin(notes, vel=1.0):
+    """One expressive solo violin line: notes = [(start_sec, midi, dur_sec)], with slides between notes."""
+    end = max(t0 + d for t0, _, d in notes) + 0.4
+    n = int(end * SR); t = np.arange(n) / SR
+    pitch = np.full(n, mtof(notes[0][1])); amp = np.zeros(n)
+    for i, (t0, m, d) in enumerate(notes):
+        a, b = int(t0 * SR), int(min(end, t0 + d + 0.12) * SR)
+        f = mtof(m)
+        prev = mtof(notes[i - 1][1]) if i else f
+        glide = int(0.06 * SR)
+        seg = np.full(b - a, f)
+        g = min(glide, b - a); seg[:g] = np.geomspace(prev, f, g) if g > 1 else f
+        pitch[a:b] = seg
+        env = adsr(b - a, 0.07, 0.25, 0.85, 0.12) * (0.85 + 0.15 * np.sin(np.linspace(0, np.pi, b - a)))
+        amp[a:b] = np.maximum(amp[a:b], env)
+    vib_depth = 0.006 * np.clip(np.convolve(amp, np.ones(int(0.25 * SR)) / int(0.25 * SR), 'same'), 0, 1)
+    pitch = pitch * (1 + vib_depth * np.sin(2 * np.pi * 5.6 * t))
+    ph = 2 * np.pi * np.cumsum(pitch) / SR
+    out = np.zeros(n)
+    for k in range(1, 18):   # bright, singing violin tone with a bowed edge
+        out += np.sin(k * ph + k * 0.9) * (1 / k ** 1.05) * (1.0 if k < 6 else 0.6)
+    bow = lowpass(highpass(rng.standard_normal(n), 2500), 7000) * 0.02
+    out = lowpass(out, 6500) + bow
+    body = fftconvolve(out, np.exp(-np.arange(int(0.03 * SR)) / (0.006 * SR)) * rng.standard_normal(int(0.03 * SR)) * 0.08)[:n]
+    return (out + body) * amp * vel
+
+
 def pluck(m, dur=0.5, vel=1.0):
     """Short piano-like pluck for the answering hits."""
     n = int(dur * SR); t = np.arange(n) / SR; f = mtof(m)
@@ -199,7 +226,7 @@ for bar in range(BARS):
 for b in (4, 16, 32, 40): add(boom(1.0), at(b), gain=0.55)
 for b in (4, 16, 32): add(riser(BAR * 1.0), at(b - 1), gain=1.0)
 
-# ---------- theme (original melody): strings carry it, a bell doubles it an octave up ----------
+# ---------- theme (original melody): a solo violin sings it, the string section underneath ----------
 # (beat offset, MIDI note, length in beats)
 THEME = [
     (0, 62, 1.5), (1.5, 69, 0.5), (2, 65, 1), (3, 67, 1),
@@ -209,16 +236,17 @@ THEME = [
 ]
 for start in (16, 20, 32, 36):
     up = 12 if start >= 32 else 0
-    for off, m, ln in THEME:
-        add(lead_strings(m + up - 12, ln * BEAT * 1.02, 0.9), at(start, off), pan=-0.15, gain=0.34)
-        add(lead_strings(m + up - 24, ln * BEAT * 1.02, 0.7), at(start, off), pan=0.15, gain=0.22)
-        add(bell(m + up + 12 - (12 if start < 32 else 0), 1.4, 0.8), at(start, off), pan=0.3, gain=0.10)
-# answering plucks in the groove sections (where the brass stabs were)
+    line = [(off * BEAT, m + up, ln * BEAT * 1.02) for off, m, ln in THEME]
+    add(solo_violin(line, 0.9), at(start), pan=0.0, gain=0.30)
+    for off, m, ln in THEME:   # section strings an octave below, softly
+        add(lead_strings(m + up - 12, ln * BEAT * 1.02, 0.7), at(start, off), pan=-0.2, gain=0.18)
+# answering phrases in the groove sections: short violin figures (no chimes)
+ANSWER = [(0, 0, 0.5), (0.5, 3, 0.5), (1.0, 7, 1.0)]
 for bar in list(range(8, 16)) + list(range(40, 48)):
-    _, ch = chord_at(bar)
     if bar % 2 == 1:
-        for m in ch: add(pluck(m + 12, 0.6, 0.8), at(bar, 3.5), pan=0.2, gain=0.07)
-        add(bell(ch[0] + 24, 1.0, 0.6), at(bar, 3.5), pan=-0.2, gain=0.06)
+        root, ch = chord_at(bar)
+        line = [(o * BEAT, ch[0] + 12 + iv, ln * BEAT) for o, iv, ln in ANSWER]
+        add(solo_violin(line, 0.7), at(bar, 2), pan=0.25, gain=0.16)
 
 # ---------- loop seam: fade the very start in under the tail of the end ----------
 mix = np.stack([L, R])
