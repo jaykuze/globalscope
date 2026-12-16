@@ -383,6 +383,12 @@ main{padding:4px 0 48px;min-height:50vh}
 .wide .card{aspect-ratio:auto;overflow:visible;background:none;container-type:inline-size;padding-top:56.25%;border-radius:0}
 .wide .card img,.wide .card iframe,.wide .card .ph{inset:auto;top:0;left:0;width:100%;height:56.25cqw;border-radius:10px;overflow:hidden}
 .wide .card iframe{width:100%;left:0}
+/* pause / play over a playing preview in the landscape rows, drawn like YouTube's */
+.ppause{position:absolute;left:50%;top:28.125cqw;z-index:5;width:clamp(38px,15cqw,60px);aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;display:none;place-items:center;transition:opacity .2s}
+.ppause svg{width:72%;height:72%;fill:#fff}
+.ppause .pl{display:none}.card.paused .ppause .pa{display:none}.card.paused .ppause .pl{display:block}
+.wide .card.on:hover .ppause,.wide .card.on.paused .ppause,.wide .card.on .ppause:focus-visible{display:grid}
+.ppause:hover{background:rgba(0,0,0,.75)}
 .wide .card::after{display:none}
 .wide .card .info{position:static;padding:8px 2px 2px;color:var(--ink);text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .wide .card h3{font-size:15px;-webkit-line-clamp:2}
@@ -1488,9 +1494,12 @@ function warmNext() {
   warm(next);
 }
 let nextPick = null;
+let previewPaused = false;
 function play(c) {
   if (current === c) return;
   stop(); current = c; c.classList.add('on'); sound.level();
+  if (c.closest('.wide') && !c.querySelector('.ppause')) c.insertAdjacentHTML('beforeend',
+    '<button type="button" class="ppause" aria-label="Pause"><svg class="pa" viewBox="0 0 36 36"><path d="M12 26h4V10h-4zm9 0h4V10h-4z"/></svg><svg class="pl" viewBox="0 0 36 36"><path d="M12 26l6.5-4V14L12 10zm6.5-4L25 18l-6.5-4z"/></svg></button>');
   const id = c.dataset.id;
   const warmed = c.querySelector('iframe.warm');
   if (warmed) {   // already loaded: just press play
@@ -1518,7 +1527,7 @@ function play(c) {
     c.prepend(f);
   }
 }
-function stop() { if (!current) return; current.classList.remove('on'); current.querySelector('iframe')?.remove(); current = null; sound.level(); }
+function stop() { if (!current) return; current.classList.remove('on', 'paused'); previewPaused = false; current.querySelector('iframe')?.remove(); current = null; sound.level(); }
 
 // A video may have sound only when at least 95% of it can be seen
 function fullyVisible(el) {
@@ -1651,6 +1660,7 @@ addEventListener('message', e => {
     previewStarted = true; clearTimeout(waitTimer); setTimeout(warmNext, 1500);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 8000);   // safety net if messages stop
   }
+  if (previewPaused) return;
   if (previewStarted && (state === 0 || (typeof t === 'number' && t >= pendingMs / 1000 - 0.15))) { window.__gsWhy = 'done at ' + t + ' state ' + state; pendingMs = 0; previewNext(); }
 });
 let stepToken = 0, autoScrollAt = 0, rowAuto = false;
@@ -1718,6 +1728,20 @@ onCards('pointerover', e => {
   const pic = c.querySelector('img, .ph, iframe'); if (pic) { const r = pic.getBoundingClientRect(); if (e.clientY > r.bottom || e.clientY < r.top) return; }
   clearTimeout(hoverTimer); hoverTimer = setTimeout(() => startRow(c), 40);
 });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ppause'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const c = b.closest('.card'); if (c !== current) return;
+  const f = c.querySelector('iframe');
+  previewPaused = !previewPaused; c.classList.toggle('paused', previewPaused);
+  b.setAttribute('aria-label', previewPaused ? 'Play' : 'Pause');
+  if (previewPaused) { clearTimeout(timer); clearTimeout(waitTimer); clearTimeout(blockTimer); if (f) sound.cmd(f, 'pauseVideo'); }
+  else {
+    if (f) sound.cmd(f, 'playVideo');
+    if (previewStarted) { clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 8000); }   // safety net again
+    else if (pendingMs) waitTimer = setTimeout(() => { if (pendingMs && !previewStarted && !previewPaused) previewNext(); }, LOAD_LIMIT);
+  }
+}, true);
 onCards('pointerout', e => {
   const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) clearTimeout(hoverTimer);
 });
