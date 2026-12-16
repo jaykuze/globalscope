@@ -1025,7 +1025,7 @@ $('soundBtn').addEventListener('click', () => sound.set(!sound.on));
     if (sound.ctx.state === 'running') { sound.active = true; $('tapSound').hidden = true; await sound.start(); }
   } catch {}
 })();
-// Space station: on wide screens, tucked into the open space between the title and the section tabs
+// Space station: fixed in the background like the Earth and sun, placed (at the top of the page) in the open space between the title and the section tabs
 function placeIss() {
   const el = document.querySelector('.bgiss'); if (!el) return;
   if (innerWidth <= 900) { el.removeAttribute('style'); return; }
@@ -1040,7 +1040,7 @@ function placeIss() {
   const cx = sunX + w * 0.42, cy = Math.max((b.bottom + t.top) / 2, sunY + h * 0.55) + scrollY;
   const CM = 37.8;   // one centimetre on screen
   const mid = cy - 1 * CM, leftPx = cx - w / 2 - 2 * CM;
-  Object.assign(el.style, { position: 'absolute', width: w + 'px', left: leftPx + 'px', top: (mid - h / 2) + 'px' });
+  Object.assign(el.style, { position: 'fixed', width: w + 'px', left: leftPx + 'px', top: (mid - h / 2) + 'px' });
 }
 addEventListener('resize', placeIss); addEventListener('load', placeIss); setTimeout(placeIss, 300);
 if (window.ResizeObserver) new ResizeObserver(() => placeIss()).observe(document.querySelector('header.top'));
