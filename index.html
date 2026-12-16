@@ -580,6 +580,7 @@ let fullList = [];   // every outlet in the current country/area, for the picker
 
 async function show(v) {
   view = v;
+  if (v === 'national') store.set('globalscope-player', country);
   if (cfg) main.show(playerCountry());
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
   $('ctrl-national').hidden = v !== 'national';
@@ -887,7 +888,8 @@ $('pNext').onclick = () => main.advance(1);
 $('pPrev').onclick = () => main.advance(-1);
 $('pMute').onclick = () => main.setMuted(!main.muted);
 $('upNext').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { main.i = +b.dataset.go; main.play(); } });
-const playerCountry = () => view === 'national' ? country : view === 'local' ? 'US' : (store.get('globalscope-player') || 'US');
+// the nation last picked on the National tab, on every tab (United States until one is picked)
+const playerCountry = () => view === 'national' ? country : (store.get('globalscope-player') || 'US');
 
 // Previews, always running:
 //  - Nobody hovering: a random card that's on screen plays for 8 seconds, then another.
