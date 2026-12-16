@@ -1052,7 +1052,7 @@ const sound = {
   on: store.get('globalscope-music') !== false,   // music on unless turned off
   active: false,   // becomes true after the first click/tap (browsers require one before any sound)
   ctx: null, gain: null, src: null, buf: null, ducked: false,
-  FULL: 0.05, MID: 0.05, LOW: 0.05,   // music at 10%
+  FULL: 0.05, MID: 0.05, LOW: 0.05,   // music at 5%
   VIDEO_RANDOM: 40, VIDEO_CHOSEN: 75, VIDEO_MAIN: 75,   // video sound levels (0-100): main player at 75%
   async start() {
     try {
