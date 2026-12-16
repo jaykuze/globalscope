@@ -845,7 +845,14 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
 // United States by default; follows the nation picked on the National tab (Local stays US).
 const main = {
   yt: null, api: null, list: [], i: 0, played: 0, country: null, muted: true, held: false, adOn: false, adTimer: null,
-  AD_EVERY: 3, AD_SECONDS: 6,
+  AD_EVERY: 3, AD_SECONDS: 6, MAX_SECONDS: 180, skips: 0,
+  long: new Set(store.get('globalscope-long') || []),   // videos known to be over 3 minutes
+  skipLong() {
+    const v = this.list[this.i];
+    if (v && !this.long.has(v.id)) { this.long.add(v.id); store.set('globalscope-long', [...this.long].slice(-2000)); }
+    if (++this.skips > this.list.length) { $('hero').hidden = true; return; }   // nothing short enough
+    this.advance(1);
+  },
   audible() { return !!this.yt && !this.muted && !this.held && !this.adOn; },
   ensureApi() {
     if (!this.api) this.api = new Promise(res => {
@@ -865,7 +872,7 @@ const main = {
     // newest first from each outlet in rank order, round by round (YouTube videos only)
     for (let r = 0; r < 30 && list.length < 80; r++)
       for (const o of general) {
-        const v = o.stories.filter(x => !x.src || x.src === 'yt')[r];
+        const v = o.stories.filter(x => (!x.src || x.src === 'yt') && !this.long.has(x.id))[r];
         if (v) list.push({ ...v, outlet: o.name });
       }
     if (!list.length) { $('hero').hidden = true; return; }
@@ -885,7 +892,15 @@ const main = {
         playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
         events: {
           onReady: e => { e.target.mute(); e.target.playVideo(); if (sound.active) this.setMuted(false); },
-          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) this.next(); },
+          onStateChange: e => {
+            if (e.data === YT.PlayerState.ENDED) return this.next();
+            // only short videos (3 minutes or less) play in the main player
+            if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) {
+              const d = e.target.getDuration();
+              if (d > this.MAX_SECONDS) this.skipLong();
+              else if (d > 0) this.skips = 0;
+            }
+          },
           onError: () => setTimeout(() => this.advance(1), 300)   // video can't be embedded: skip it
         }
       });
@@ -903,7 +918,11 @@ const main = {
     if (this.played % this.AD_EVERY === 0) return this.ad();
     this.advance(1);
   },
-  advance(d) { this.i = (this.i + d + this.list.length) % this.list.length; this.play(); },
+  advance(d) {
+    const n = this.list.length;
+    for (let k = 0; k < n; k++) { this.i = (this.i + d + n) % n; if (!this.long.has(this.list[this.i].id)) break; }
+    this.play();
+  },
   ad() {
     // Ad break between videos (filled by an ad network once the site is approved)
     this.adOn = true; sound.level();
