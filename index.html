@@ -1166,7 +1166,7 @@ const main = {
   // English only: the video must have an English caption track. YouTube makes one automatically
   // for English speech; a video in another language qualifies only with English subtitles,
   // which are then shown. Anything else is skipped at once and not tried again.
-  noEnglish: new Set(store.get('globalscope-noen') || []),
+  noEnglish: new Set(store.get('globalscope-noen2') || []),
   checked: '',
   checkEnglish() {
     const p = this.yt, id = p?.getVideoData?.().video_id;
@@ -1178,11 +1178,12 @@ const main = {
       if (this.yt.getVideoData().video_id !== id) return;
       let tracks = [];
       try { tracks = p.getOption('captions', 'tracklist') || []; } catch {}
-      if (!tracks.length && ++tries < 6) return setTimeout(look, 700);
+      if (!tracks.length && ++tries < 12) { if (tries % 4 === 0) try { p.loadModule('captions'); } catch {} return setTimeout(look, 800); }
+      if (!tracks.length) return;   // YouTube didn't say: the English headline check already let it in
       const en = tracks.filter(t => /^en/i.test(t.languageCode || ''));
       const spokenEn = en.some(t => t.kind === 'asr') || (en.length && !tracks.some(t => t.kind === 'asr'));
       if (!en.length) {
-        this.noEnglish.add(id); store.set('globalscope-noen', [...this.noEnglish].slice(-3000));
+        this.noEnglish.add(id); store.set('globalscope-noen2', [...this.noEnglish].slice(-3000));
         this.list = this.list.filter(v => v.id !== id);
         console.log('Big player: skipped a video without English speech or subtitles');
         return this.switchTo(this.pick());
