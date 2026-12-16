@@ -1003,7 +1003,7 @@ onCards('click', e => {
   const cl = e.target.closest('a[data-country]');
   if (cl) { e.preventDefault(); country = cl.dataset.country; store.set('globalscope-country', country); show('national'); scrollTo(0, 0); return; }
   const b = e.target.closest('.nav');
-  if (b) { const t = b.parentElement.querySelector('.track'); t.scrollBy({left: (b.classList.contains('next') ? 1 : -1) * (t.clientWidth + 10), behavior: 'smooth'}); return; }
+  if (b) { const t = b.parentElement.querySelector('.track'); t.scrollBy({left: (b.classList.contains('next') ? 1 : -1) * (t.clientWidth + 10), behavior: 'smooth'}); setTimeout(() => { if (rowSeen(t)) startRowAt(t, false); }, 700); return; }
   const c = e.target.closest('.card');
   if (!c || c.classList.contains('adcard')) return;
   if (c.getAttribute('href') === '#') { e.preventDefault(); if (current !== c) startRow(c); return; }
@@ -1515,7 +1515,7 @@ const takeSound = e => {
     const f = current?.querySelector('iframe'); if (f && current.dataset.src === 'yt') sound.cmd(f, 'mute');
     mode = 'random'; rowTrack = null; sound.duck(false);
   }
-  main.unhush('row'); main.unhush('offscreen');
+  main.unhush('row'); if (trioSeen()) main.unhush('offscreen');
 };
 hero.addEventListener('pointerenter', takeSound);
 hero.addEventListener('pointerover', takeSound);
@@ -1601,7 +1601,7 @@ function firstSeenRow() { return [...document.querySelectorAll('#topstories .tra
 function soundOwner() {
   if (document.hidden || !sheet.hidden) return;
   const panes = trioSeen();
-  panes || mode === 'row' ? main.unhush('offscreen') : main.hush('offscreen');
+  panes ? main.unhush('offscreen') : main.hush('offscreen');   // the three big videos: muted whenever they can't be seen
   if (!sound.active || calm.matches) return;
   if (mode === 'row') {
     if (rowAuto && panes) { rowAuto = false; restartPreviews(400); return; }   // back to the big videos
@@ -1612,9 +1612,9 @@ function soundOwner() {
   }
   if (!panes) { const t = firstSeenRow(); if (t) startRowAt(t); }
 }
-function startRowAt(track) {   // automatic: the first video of that row that's fully in view
+function startRowAt(track, auto = true) {   // the first video of that row that can be fully seen right now
   const c = visibleCards(track)[0] || rowCards(track)[0]; if (!c) return;
-  startRow(c); rowAuto = true;
+  startRow(c); rowAuto = auto;
 }
 setInterval(soundOwner, 500);
 addEventListener('scroll', () => { clearTimeout(soundOwner.t); soundOwner.t = setTimeout(soundOwner, 150); }, { passive: true });
