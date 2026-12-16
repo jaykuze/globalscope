@@ -38,7 +38,7 @@ button{cursor:pointer}
 .top{position:relative;z-index:5;background:none;border-top:6px solid var(--red);border-bottom:1px solid var(--line);text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .bar1{display:flex;align-items:center;padding:12px 0 12px var(--pad)}
 .btxt{display:flex;flex-direction:column;position:relative;z-index:1;margin-left:clamp(-22px,-1.3vw,-10px)}
-.tagline,#updated{padding-left:clamp(14px,1.6vw,24px)}
+.tagline,#updated{padding-left:clamp(60px,6vw,110px)}
 .tagline{font-size:clamp(14px,1.25vw,18px);color:#d6dbe6;font-weight:600;text-shadow:0 1px 6px #000;margin-top:2px}
 #updated{font-size:13px;color:var(--grey);margin-top:2px}
 .hgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:start;border-bottom:1px solid var(--line)}
@@ -131,7 +131,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 .row{padding-top:16px}
 .row>header{padding-top:10px;padding-bottom:10px;margin-bottom:12px;align-items:center}
 .tabbar{padding-top:6px;padding-bottom:0}
-@media(max-width:600px){.logo{width:92px}.top h1{font-size:clamp(28px,9vw,40px)}.bar1{padding-right:var(--pad)}.btxt{min-width:0}.tagline{font-size:13px}}
+@media(max-width:600px){.tagline,#updated{padding-left:14px}.logo{width:92px}.top h1{font-size:clamp(28px,9vw,40px)}.bar1{padding-right:var(--pad)}.btxt{min-width:0}.tagline{font-size:13px}}
 </style>
 <header class="top">
 <div class="hgrid">
@@ -139,7 +139,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
   <div class="bar1">
     <a class="brand notranslate" href="#global" aria-label="Global Scope home"><svg class="logo" viewBox="0 0 124 125" aria-hidden="true">
       <defs>
-        <clipPath id="lgLensClip"><circle r="25" transform="translate(87.2 56.1) rotate(112.0) scale(0.8 1)"/></clipPath>
+        <clipPath id="lgLensClip"><circle r="25" transform="translate(87.2 56.1) rotate(68.0) scale(0.8 1)"/></clipPath>
         <radialGradient id="lgGlass" cx="32%" cy="26%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset=".35" stop-color="#dff1ff" stop-opacity=".07"/><stop offset=".8" stop-color="#9fd0ff" stop-opacity=".04"/><stop offset="1" stop-color="#cfe8ff" stop-opacity=".3"/></radialGradient>
         <linearGradient id="lgChrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".22" stop-color="#b9c0cc"/><stop offset=".45" stop-color="#f4f6fa"/><stop offset=".62" stop-color="#7d8593"/><stop offset=".82" stop-color="#e3e7ee"/><stop offset="1" stop-color="#5d6472"/></linearGradient>
         <linearGradient id="lgChrome2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e9edf3"/><stop offset=".5" stop-color="#6d7482"/><stop offset="1" stop-color="#c9ced8"/></linearGradient>
@@ -147,7 +147,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
         <linearGradient id="lgCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f8fb"/><stop offset=".45" stop-color="#a7afbb"/><stop offset=".7" stop-color="#e2e6ec"/><stop offset="1" stop-color="#4a505c"/></linearGradient>
       </defs>
       <image href="earth-logo.png" x="0" y="0" width="120" height="120"/>
-      <g transform="translate(87.2 56.1) rotate(112.0)">
+      <g transform="translate(87.2 56.1) rotate(68.0)">
         <rect x="22.6" y="-5.2" width="10" height="10.4" rx="1.5" fill="url(#lgCollar)"/>
         <path d="M25.1 -5.2v10.4M27.6 -5.2v10.4M30.1 -5.2v10.4" stroke="#3b404a" stroke-width=".7" opacity=".6"/>
         <rect x="32.4" y="-6.6" width="30" height="13.2" rx="6.6" fill="url(#lgGrip)" stroke="#3a0009" stroke-width=".8"/>
@@ -159,10 +159,10 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
         <rect x="0" y="0" width="124" height="125" fill="#030814" opacity=".6"/>
         <image href="earth-logo.png" x="-69.78" y="-44.88" width="216.0" height="216.0"/>
       </g>
-      <g transform="translate(87.2 56.1) rotate(112.0) scale(0.8 1)">
+      <g transform="translate(87.2 56.1) rotate(68.0) scale(0.8 1)">
         <circle r="25" fill="url(#lgGlass)"/>
-        <path d="M2.4 19.9A20 20 0 0 1 -14.9 13.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
-        <path d="M-0.8 15.5A15.5 15.5 0 0 1 -7.3 13.7" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".45"/>
+        <path d="M-12.0 16.0A20 20 0 0 1 -20.0 -0.7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+        <path d="M-11.3 10.6A15.5 15.5 0 0 1 -14.7 4.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".45"/>
         <circle r="27.6" fill="none" stroke="url(#lgChrome)" stroke-width="5.4"/>
         <circle r="30.3" fill="none" stroke="#2c313b" stroke-width=".9" opacity=".8"/>
         <circle r="24.9" fill="none" stroke="url(#lgChrome2)" stroke-width="1.2"/>
@@ -187,7 +187,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 <div class="hlow">
   <div class="tabbar">
   <nav class="tabs" role="tablist" aria-label="News sections">
-    <button role="tab" id="tab-global" data-view="global" aria-selected="true"><b>Global</b><span>Biggest economies, by GDP</span></button>
+    <button role="tab" id="tab-global" data-view="global" aria-selected="true"><b>Global</b><span>Most talked-about countries</span></button>
     <button role="tab" id="tab-national" data-view="national" aria-selected="false"><b>National</b><span>Pick a country</span></button>
     <button role="tab" id="tab-local" data-view="local" aria-selected="false"><b>Local</b><span>Your city or state</span></button>
   </nav>
@@ -376,7 +376,7 @@ main{padding:4px 0 48px;min-height:50vh}
 <style>
 .foot{padding:20px var(--pad) 40px;color:var(--grey);font-size:13px;max-width:900px;text-shadow:0 1px 3px #000}
 </style>
-<footer class="foot">Background: Earth photographed from the International Space Station, courtesy of NASA. Global ranks countries by GDP (IMF, October 2026). Outlets are ranked by website traffic using the Tranco list, a research ranking built from Cloudflare Radar, Google's Chrome UX Report and other traffic sources, refreshed daily. Where Similarweb has published visit estimates, the average daily visits are shown too. Videos play from each outlet's official YouTube or Dailymotion channel; tap a card again to watch the full story there. When an outlet has few videos, cards marked Article show its own headline, summary and photo and link to the full story. <a href="privacy.html">Privacy policy</a></footer>
+<footer class="foot">Background: Earth photographed from the International Space Station, courtesy of NASA. Global ranks countries by how many news stories from outlets in other countries mention them over the last 48 hours, updated every 15 minutes. Outlets are ranked by website traffic using the Tranco list, a research ranking built from Cloudflare Radar, Google's Chrome UX Report and other traffic sources, refreshed daily. Where Similarweb has published visit estimates, the average daily visits are shown too. Videos play from each outlet's official YouTube or Dailymotion channel; tap a card again to watch the full story there. When an outlet has few videos, cards marked Article show its own headline, summary and photo and link to the full story. <a href="privacy.html">Privacy policy</a></footer>
 
 <script>
 {
@@ -436,6 +436,7 @@ function ago(iso) {
   return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd';
 }
 function stat(o) {
+  if (o.code && o.mentions != null) return `In <b>${o.mentions.toLocaleString()}</b> news stories worldwide in the last ${o.hours || 48} hours · videos about ${esc(o.name)} from outlets around the world${o.hasOutlets ? ' and its own newsrooms' : ''}`;
   if (o.code) return `GDP <b>$${o.gdp >= 1000 ? (o.gdp / 1000).toFixed(1) + ' trillion' : Math.round(o.gdp) + ' billion'}</b> · ${esc(cfg.gdpSource || 'IMF')} · stories ordered by outlet traffic`;
   const parts = [];
   if (o.rank) parts.push(`Traffic rank <b>#${o.rank.toLocaleString()}</b> worldwide`);
@@ -551,7 +552,7 @@ function render() {
     const area = view === 'national' ? (cfg.countries[country]?.name || '') : (localSel?.label || '');
     const picks = rows.filter(o => g ? o.code : !o.added).map(o => o.stories[0] && { ...o.stories[0], where: o.name }).filter(Boolean);
     const h = g ? 'Top stories around the world' : `Latest from ${area}`;
-    const sub = g ? "The newest story from each country's most-visited outlet, in order of GDP" : 'The newest story from each top outlet, ranked by traffic';
+    const sub = g ? 'The newest story about each of the most talked-about countries, most talked-about first' : 'The newest story from each top outlet, ranked by traffic';
     if (picks.length) top = `
     <section class="row toprow" aria-label="${esc(h)}">
       <header><div><h2>${esc(h)}</h2><p>${sub}</p></div></header>
@@ -565,8 +566,8 @@ function render() {
   $('rows').innerHTML = rows.map(o => `
     <section class="row" aria-label="${esc(o.name)}">
       <header><span class="rank">${o.rankNo}</span>
-        <div>${o.added ? `<p class="addedtag">Added by you · ${esc(o.where || '')}</p>` : ''}<h2>${o.code ? `<a href="#national" data-country="${esc(o.code)}">${esc(o.name)}</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${esc(o.name)}</a>`}</h2><p>${stat(o)}</p></div>
-        ${o.code ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">Visit site ›</a>`}</header>
+        <div>${o.added ? `<p class="addedtag">Added by you · ${esc(o.where || '')}</p>` : ''}<h2>${o.code && cfg.countries[o.code] ? `<a href="#national" data-country="${esc(o.code)}">${esc(o.name)}</a>` : o.code ? esc(o.name) : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${esc(o.name)}</a>`}</h2><p>${stat(o)}</p></div>
+        ${o.code && cfg.countries[o.code] ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : o.code ? '' : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">Visit site ›</a>`}</header>
       ${o.stories.length ? `<div class="wrap">
         <button class="nav prev" aria-label="Previous stories" hidden>‹</button>
         <div class="track wide" tabindex="0">${withAds(o.stories.map(card), o.name, 9)}</div>

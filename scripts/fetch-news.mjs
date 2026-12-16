@@ -3,6 +3,7 @@
 // Run: node scripts/fetch-news.mjs   (Node 18+, no packages, no API key)
 // Ranking: if /tmp/tranco.csv exists (the daily Tranco top-1M list), each
 // outlet gets its Tranco popularity rank. The GitHub workflow downloads it.
+import { talkedAbout } from './talked-about.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const ROOT = new URL('../', import.meta.url);
@@ -253,7 +254,7 @@ for (const [code, c] of Object.entries(cfg.countries)) {
   await write(`data/national/${code}.json`, { updated, rankSource, outlets: national[code] });
 }
 
-// Global: the biggest economies by GDP, each with its own top stories.
+// Global rows are built further down from every country's stories.
 // Within a country, stories go round-robin through its outlets in rank order
 // (most-visited outlet's newest story first, then the next outlet's, and so on).
 function mix(outlets, max) {
@@ -268,15 +269,9 @@ function mix(outlets, max) {
   }
   return out;
 }
-const globalRows = cfg.gdp.filter(([code]) => national[code]).map(([code, gdp], i) => ({
-  id: 'country-' + code, code, name: cfg.countries[code].name, gdp, order: i,
-  outlets: national[code].filter(o => !o.topical).map(o => o.name),
-  stories: [...mix(national[code].filter(o => !o.topical), 80),
-    // every topic channel contributes up to 30 of its newest videos to its topic tabs
-    ...national[code].filter(o => o.topical).flatMap(o => o.stories.filter(s => s.src !== 'article').slice(0, 30)
-      .map(s => ({ ...s, outlet: o.name, topics: o.topical })))]
-}));
-await write('data/global.json', { updated, rankSource, gdpSource: cfg.gdpSource, outlets: globalRows });
+// Global: the countries the world's news is talking about most (see talked-about.mjs)
+const globalRows = talkedAbout(national, cfg.countries);
+await write('data/global.json', { updated, rankSource, rankedBy: 'stories mentioning each country in the last 48 hours, from outlets in other countries', outlets: globalRows });
 
 // Local TV: a quarter of the areas each run (each area refreshes about hourly)
 const turn = Math.floor(Date.now() / (15 * 60 * 1000)) % 4;
