@@ -1412,10 +1412,10 @@ if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
 
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
-let waitTimer, pendingMs = 0, previewStarted = false, previewMuted = true;
+let waitTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0;
 const LOAD_LIMIT = 8000;
 function armTimer(ms) {
-  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true;
+  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true; previewState = -1;
   const f = current?.querySelector('iframe');
   if (!f || current.dataset.src !== 'yt') { timer = setTimeout(previewNext, ms + (f ? 1500 : 0)); return; }   // story shorts and Dailymotion
   pendingMs = ms;
@@ -1438,16 +1438,21 @@ addEventListener('message', e => {
   const f = current?.querySelector('iframe');
   if (!f || e.source !== f.contentWindow) return;
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
-  const state = d?.info?.playerState ?? (d?.event === 'onStateChange' ? d.info : undefined);
+  let state = d?.info?.playerState ?? (d?.event === 'onStateChange' ? d.info : undefined);
   if (d?.event === 'onError') { previewNext(); return; }   // YouTube won't play this one here: next
+  // YouTube reports state, sound and time in separate messages: remember the last of each
+  if (typeof state === 'number') previewState = state; else state = previewState;
   // The preview is the video's own first 10 seconds: it moves on when the video's clock
   // reaches 10 s (or the video ends), however long it took to load or buffer.
-  const t = d?.info?.currentTime;
+  let t = d?.info?.currentTime;
   if (typeof d?.info?.muted === 'boolean') previewMuted = d.info.muted;
   // a hovered preview (with sound) only starts its clock once its sound is actually on
   const needSound = mode === 'row' && sound.active;
-  if (state === 1 && !previewStarted && needSound && previewMuted) { sound.unmuteVideo(f); return; }
-  if (state === 1 && !previewStarted && needSound && typeof t === 'number' && t > 0.4) sound.cmd(f, 'seekTo', [0, true]);   // sound came late: restart from 0
+  if (state === 1 && !previewStarted && needSound && previewMuted) {
+    if (Date.now() - lastUnmute > 700) { lastUnmute = Date.now(); sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); }
+    return;
+  }
+  if (state === 1 && !previewStarted && needSound && typeof t === 'number' && t > 0.6) { sound.cmd(f, 'seekTo', [0, true]); t = 0; }   // sound came late: restart from 0
   if (state === 1 && !previewStarted) {
     previewStarted = true; clearTimeout(waitTimer); setTimeout(warmNext, 1500);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 8000);   // safety net if messages stop
