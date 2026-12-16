@@ -42,6 +42,9 @@ button{cursor:pointer}
 .pick:hover{background:var(--ink);color:var(--bg)}
 .snd{width:40px;height:40px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--soft);padding:0;flex:none}
 .snd:hover{border-color:var(--ink)}
+.tapsound{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:pulse 1.6s ease-in-out infinite}
+.tapsound[hidden]{display:none}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
 .snd .on{display:none}.snd[aria-pressed=true] .on{display:inline}.snd[aria-pressed=true] .off{display:none}
 .tabbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:0 var(--pad)}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -95,6 +98,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
   </label>
   </div>
   <div id="gt" hidden></div>
+  <button type="button" class="tapsound" id="tapSound">Tap anywhere for sound</button>
   <nav class="topics" id="topics" aria-label="News topics"></nav>
   <p class="note" id="note" hidden>Preview: sample cards stand in for real videos, and outlets are in their expected order. Once the site is online, each card shows the outlet's latest official video, stories refresh every 15 minutes and rankings daily.</p>
 </header>
@@ -675,7 +679,7 @@ const sound = {
   on: store.get('globalscope-music') !== false,   // music on unless turned off
   active: false,   // becomes true after the first click/tap (browsers require one before any sound)
   ctx: null, gain: null, src: null, buf: null, ducked: false,
-  FULL: 0.5, MID: 0.28, LOW: 0.1,   // music: nothing playing / random preview / chosen video
+  FULL: 0.7, MID: 0.45, LOW: 0.22,   // music: nothing playing / random preview / chosen video
   VIDEO_RANDOM: 40, VIDEO_CHOSEN: 100,   // preview sound levels (0-100)
   async start() {
     try {
@@ -717,7 +721,7 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
 {
   // The first click or tap anywhere switches sound on: music (if on) and preview audio
   const first = () => {
-    sound.active = true;
+    sound.active = true; $('tapSound').hidden = true;
     if (sound.on) sound.start();
     if (current) { const f = current.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
     removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
