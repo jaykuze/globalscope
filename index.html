@@ -44,7 +44,16 @@ button{cursor:pointer}
 .snd .on{display:none}.snd[aria-pressed=true] .on{display:inline}.snd[aria-pressed=true] .off{display:none}
 .snd[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 @media(max-width:600px){.snd span{display:none}.snd{padding:0 12px}}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 var(--pad)}
+.tabbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:0 var(--pad)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.xlate{display:flex;flex-direction:column;font-size:13px;color:var(--grey);gap:2px}
+.xlate b{font-size:clamp(14px,1.6vw,18px);color:var(--ink);font-stretch:112%}
+.xlate select{min-height:40px;max-width:170px;font-size:16px;padding:0 10px;border-radius:999px;border:2px solid var(--ink);background:var(--glass);color:var(--ink)}
+.xlate select option{background:var(--bg)}
+@media(max-width:600px){.tabbar{grid-template-columns:1fr}.xlate{flex-direction:row;align-items:center;gap:10px;padding-bottom:8px}.xlate select{max-width:none;flex:1}}
+/* Hide Google Translate's own bar and highlights; the menu above controls it */
+.goog-te-banner-frame,iframe.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
+body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
 .tabs button{border:0;background:none;padding:10px 8px 12px;text-align:start;border-bottom:4px solid transparent;min-height:56px}
 .tabs b{display:block;font-size:clamp(18px,2.2vw,24px);font-weight:800;font-stretch:112%;line-height:1.1}
 .tabs span{display:block;font-size:13px;color:var(--grey)}
@@ -62,16 +71,31 @@ button{cursor:pointer}
 </style>
 <header class="top">
   <div class="bar1">
-    <h1>Global Scope</h1>
+    <h1 class="notranslate">Global Scope</h1>
     <small id="updated">Top stories, in video, from the biggest newsrooms</small>
     <button class="pick snd" id="soundBtn" aria-pressed="false" title="Background music and video sound"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg><span>Sound off</span></button>
     <button class="pick" id="pickBtn" aria-haspopup="dialog">Choose outlets</button>
   </div>
+  <div class="tabbar">
   <nav class="tabs" role="tablist" aria-label="News sections">
     <button role="tab" id="tab-global" data-view="global" aria-selected="true"><b>Global</b><span>Biggest economies, by GDP</span></button>
     <button role="tab" id="tab-national" data-view="national" aria-selected="false"><b>National</b><span>Pick a country</span></button>
     <button role="tab" id="tab-local" data-view="local" aria-selected="false"><b>Local</b><span>Your city or state</span></button>
   </nav>
+  <label class="xlate notranslate"><b>Translate</b>
+    <select id="lang" aria-label="Translate the page into">
+      <option value="orig">Original languages</option>
+      <option value="en">English</option><option value="es">Español</option><option value="fr">Français</option>
+      <option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option>
+      <option value="zh-CN">中文 (简体)</option><option value="ja">日本語</option><option value="ko">한국어</option>
+      <option value="hi">हिन्दी</option><option value="ar">العربية</option><option value="ru">Русский</option>
+      <option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="nl">Nederlands</option>
+      <option value="pl">Polski</option><option value="vi">Tiếng Việt</option><option value="th">ไทย</option>
+      <option value="tl">Filipino</option><option value="sw">Kiswahili</option><option value="uk">Українська</option>
+    </select>
+  </label>
+  </div>
+  <div id="gt" hidden></div>
   <nav class="topics" id="topics" aria-label="News topics"></nav>
   <p class="note" id="note" hidden>Preview: sample cards stand in for real videos, and outlets are in their expected order. Once the site is online, each card shows the outlet's latest official video, stories refresh every 15 minutes and rankings daily.</p>
 </header>
@@ -153,6 +177,12 @@ main{padding:4px 0 48px;min-height:50vh}
 .ph{background:linear-gradient(160deg,hsl(var(--h) 45% 32%),hsl(calc(var(--h) + 40) 50% 14%));transition:transform 8s linear}
 .card.on .ph{transform:scale(1.25)}
 .card.art .ph{z-index:0}
+.adcard{background:linear-gradient(160deg,#2a2f45,#101320);border:1px dashed rgba(255,255,255,.35)}
+.adcard::after{display:none}
+.adcard .house{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:12px;text-decoration:none;color:#fff}
+.adcard .house b{font-size:15px;line-height:1.2}
+.adcard .house span{font-size:13px;opacity:.85}
+.adcard .house em{font-style:normal;font-size:13px;font-weight:700;color:#ffd34d}
 .card.art img{z-index:1;transition:transform 8s linear}
 .card.art.on img{transform:scale(1.18)}
 .card .tag{position:absolute;top:8px;right:8px;z-index:3;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:lowercase;background:rgba(255,255,255,.92);color:#111;padding:1px 7px;border-radius:999px}
@@ -259,6 +289,26 @@ function stat(o) {
   if (!parts.length) parts.push(preview ? 'Traffic rank fills in once the site is online' : 'Not yet in the traffic ranking');
   return parts.join(' · ');
 }
+// Ads: one ad card in every 10 cards of a row (so one per arrow swipe), at a random spot.
+// Once Google AdSense approves the site, put the publisher ID and ad unit ID here and the
+// slots fill with paying advertisers. Until then they invite companies to advertise.
+const ADSENSE = { client: '', slot: '' };   // e.g. { client: 'ca-pub-1234567890123456', slot: '1234567890' }
+function adCard(rowName) {
+  const inner = ADSENSE.client
+    ? `<ins class="adsbygoogle" style="display:block;width:100%;height:100%" data-ad-client="${esc(ADSENSE.client)}" data-ad-slot="${esc(ADSENSE.slot)}" data-ad-format="auto" data-full-width-responsive="false"></ins>`
+    : `<a class="house" href="advertise.html"><b>Advertise on Global Scope</b><span>Put your brand here, beside ${esc(rowName)} news.</span><em>Learn more ›</em></a>`;
+  return `<div class="card adcard" data-src="ad">${inner}<span class="tag ad" title="Advertisement">ad</span></div>`;
+}
+function withAds(cards, rowName) {
+  const out = [];
+  for (let i = 0; i < cards.length; i += 9) {
+    const page = cards.slice(i, i + 9);
+    if (page.length >= 5) page.splice(Math.floor(Math.random() * (page.length + 1)), 0, adCard(rowName));
+    out.push(...page);
+  }
+  return out.join('');
+}
+
 // Story short: the outlet's own headline, summary and photo, linked to the full article
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 function articleCard(s) {
@@ -319,7 +369,7 @@ function render() {
         ${o.code ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">Visit site ›</a>`}</header>
       ${o.stories.length ? `<div class="wrap">
         <button class="nav prev" aria-label="Previous 10 stories" hidden>‹</button>
-        <div class="track" tabindex="0">${o.stories.map(card).join('')}</div>
+        <div class="track" tabindex="0">${withAds(o.stories.map(card), o.name)}</div>
         <button class="nav next" aria-label="Next 10 stories">›</button></div>`
       : `<p class="empty" style="padding-top:0">No official videos with a description right now.</p>`}
     </section>`).join('') || (!outlets.length ? ''
@@ -329,6 +379,23 @@ function render() {
   $('list').innerHTML = outlets.map((o, i) => `<label><input type="checkbox" value="${esc(o.id)}" ${hidden.has(o.id) ? '' : 'checked'}>
     <span>${i + 1}. ${esc(o.name)}</span></label>`).join('') || '<p style="padding:8px">Nothing to choose yet.</p>';
   restartPreviews();
+  fillAds();
+}
+let adObserver;
+function fillAds() {
+  if (!ADSENSE.client) return;
+  if (!document.getElementById('adsjs')) {
+    const sc = document.createElement('script'); sc.id = 'adsjs'; sc.async = true; sc.crossOrigin = 'anonymous';
+    sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADSENSE.client);
+    document.head.appendChild(sc);
+  }
+  adObserver?.disconnect();
+  adObserver = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || e.target.dataset.filled) return;
+    e.target.dataset.filled = 1; adObserver.unobserve(e.target);
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+  }), { rootMargin: '200px' });
+  document.querySelectorAll('ins.adsbygoogle').forEach(i => adObserver.observe(i));
 }
 function arrows(t) {
   const w = t.parentElement;
@@ -430,7 +497,7 @@ $('rows').addEventListener('click', e => {
   const b = e.target.closest('.nav');
   if (b) { const t = b.parentElement.querySelector('.track'); t.scrollBy({left: (b.classList.contains('next') ? 1 : -1) * (t.clientWidth + 10), behavior: 'smooth'}); return; }
   const c = e.target.closest('.card');
-  if (!c) return;
+  if (!c || c.classList.contains('adcard')) return;
   if (c.getAttribute('href') === '#') { e.preventDefault(); if (current !== c) startRow(c); return; }
   if (matchMedia('(hover: none)').matches && current !== c) { e.preventDefault(); startRow(c); }
 });
@@ -440,6 +507,35 @@ $('rows').addEventListener('keydown', e => {
   e.preventDefault();
   t.scrollBy({left: (e.key === 'ArrowRight' ? 1 : -1) * (t.clientWidth + 10), behavior: 'smooth'});
 });
+
+// Translation: the menu next to Local translates everything on the page, headlines included.
+// First visit: the visitor's own browser language, so foreign-language stories arrive translated.
+{
+  const sel = $('lang');
+  const codes = [...sel.options].map(o => o.value);
+  const browser = (navigator.language || 'en');
+  const guess = codes.includes(browser) ? browser : codes.includes(browser.split('-')[0]) ? browser.split('-')[0] : 'en';
+  let lang = store.get('globalscope-lang') || guess;
+  if (!codes.includes(lang)) lang = 'en';
+  sel.value = lang;
+  const setCookie = v => {
+    const host = location.hostname;
+    for (const d of ['', '; domain=' + host, '; domain=.' + host])
+      document.cookie = v ? `googtrans=${v}; path=/${d}` : `googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT${d}`;
+  };
+  if (lang !== 'orig') {
+    setCookie('/auto/' + lang);
+    window.gtInit = () => { try { new google.translate.TranslateElement({ pageLanguage: 'auto', autoDisplay: false }, 'gt'); } catch {} };
+    const sc = document.createElement('script');
+    sc.src = 'https://translate.google.com/translate_a/element.js?cb=gtInit'; sc.async = true;
+    document.head.appendChild(sc);
+  } else setCookie('');
+  sel.addEventListener('change', () => {
+    store.set('globalscope-lang', sel.value);
+    setCookie(sel.value === 'orig' ? '' : '/auto/' + sel.value);
+    location.reload();
+  });
+}
 
 // Background music: Global Scope's own jingle, looped without gaps (Web Audio).
 // Browsers only allow sound after a click or tap, so it starts on the first one
@@ -527,7 +623,7 @@ function stop() { if (!current) return; current.classList.remove('on'); current.
 // Cards that can actually be seen: inside the window, below the header, inside their row
 function visibleCards(track) {
   const top = document.querySelector('.top').getBoundingClientRect().bottom;
-  const cards = track ? [...track.querySelectorAll('.card')] : [...document.querySelectorAll('#rows .card')];
+  const cards = track ? [...track.querySelectorAll('.card:not(.adcard)')] : [...document.querySelectorAll('#rows .card:not(.adcard)')];
   return cards.filter(c => {
     const r = c.getBoundingClientRect(), t = c.parentElement.getBoundingClientRect();
     return r.width > 0 && r.top >= top - r.height * 0.25 && r.bottom <= innerHeight + r.height * 0.25
@@ -560,13 +656,13 @@ function startRow(c) {
 function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; timer = setTimeout(previewNext, delay); }
 
 $('rows').addEventListener('pointerover', e => {
-  const c = e.target.closest('.card'); if (!c || e.pointerType !== 'mouse' || (c === current && mode === 'row')) return;
+  const c = e.target.closest('.card'); if (!c || c.classList.contains('adcard') || e.pointerType !== 'mouse' || (c === current && mode === 'row')) return;
   clearTimeout(hoverTimer); hoverTimer = setTimeout(() => startRow(c), 150);
 });
 $('rows').addEventListener('pointerout', e => {
   const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) clearTimeout(hoverTimer);
 });
-$('rows').addEventListener('focusin', e => { const c = e.target.closest('.card'); if (c && !(c === current && mode === 'row')) startRow(c); });
+$('rows').addEventListener('focusin', e => { const c = e.target.closest('.card'); if (c && !c.classList.contains('adcard') && !(c === current && mode === 'row')) startRow(c); });
 document.addEventListener('visibilitychange', () => document.hidden ? (clearTimeout(timer), stop(), sound.pause()) : (sound.resume(), restartPreviews()));
 
 
