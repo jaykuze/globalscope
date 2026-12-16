@@ -615,8 +615,16 @@ function render() {
         }
       pool.push(...more);
     }
-    // what's going viral leads the Social media tab
-    rows.sort((a, b) => (b.viral ? 1 : 0) - (a.viral ? 1 : 0));
+    // On a topic tab (National and Local pages): what's going viral first, then the channels that
+    // specialise in the subject, then newsrooms. A newsroom row only shows when it has at least two
+    // videos of its own on the subject, so a row never carries mostly another outlet's videos.
+    if (topic !== 'top' && view !== 'global') {
+      const own = o => o.stories.filter(x => x.src !== 'article').length;
+      const keep = rows.filter(o => o.viral || o.topical || o.added || own(o) >= 2);
+      rows.splice(0, rows.length, ...keep);
+    }
+    const rank = o => o.viral ? 0 : (o.topical && topic !== 'top') ? 1 : 2;
+    rows.sort((a, b) => rank(a) - rank(b));
     // As few repeats as possible: the Shorts row picks one story per row first, then each row
     // takes its own stories nobody above has shown, then unused videos on the same subject.
     // Only a row that would still have fewer than MIN_ROW videos may repeat one.
@@ -641,6 +649,9 @@ function render() {
     });
   }
   rows.splice(0, rows.length, ...rows.filter(o => o.stories.length));
+  // on National/Local topic tabs, a row left with none of its own videos (after removing repeats) is dropped
+  if (topic !== 'top' && view !== 'global')
+    rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.stories.some(x => !x.outlet || x.outlet === o.name)));
   // Global: a Shorts-style row first, with each country's newest story from its top outlet
   let top = '';
   if (rows.length) {
