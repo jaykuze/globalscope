@@ -92,7 +92,7 @@ button{cursor:pointer}
 .pbox{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .pbox iframe,#mainPlayer{position:absolute;inset:0;width:100%;height:100%;border:0;transition:opacity .7s}
 .pbox.fading iframe{opacity:0}
-.hero[hidden]{display:none}
+.trio[hidden]{display:none}
 .panes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#000}
 .pane{position:relative;min-width:0}
 .pane .pbox{border-radius:0;box-shadow:none}
@@ -100,8 +100,8 @@ button{cursor:pointer}
 .pane.speaking .pbox::after{border-color:var(--red)}
 .ponair{position:absolute;left:10px;bottom:10px;z-index:4;display:none;pointer-events:none;font-size:12px;font-weight:800;color:#fff;background:var(--red);padding:3px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .pane.speaking .ponair{display:block}
-.hero .pctl{border-radius:0}
-@media(max-width:700px){.panes{grid-template-columns:repeat(3,86%);overflow-x:auto;scroll-snap-type:x mandatory}.pane{scroll-snap-align:start}}
+.trio .pctl{border-radius:0}
+@media(max-width:700px){.trio .panes{grid-template-columns:repeat(3,86%);overflow-x:auto;scroll-snap-type:x mandatory}.pane{scroll-snap-align:start}}
 .padslot{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#2a2f45,#0b0e1a);display:grid;place-items:center;text-align:center;padding:20px}
 .padslot[hidden]{display:none}
 .padslot a{color:#fff;text-decoration:none;display:grid;gap:8px;max-width:420px}
@@ -218,7 +218,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
       </g>
     </svg><span class="btxt"><h1>Global Scope</h1><span class="tagline">Top stories, in video, from the biggest newsrooms</span><small id="updated"></small></span></a>
   </div>
-<div class="hero" id="hero" hidden aria-label="Top videos">
+<div class="trio" id="hero" hidden aria-label="Top videos">
   <div class="panes" id="panes"></div>
   <div class="pctl" aria-label="Player controls">
     <button type="button" id="pPrev" aria-label="Previous video">‹ Prev</button>
@@ -1112,7 +1112,8 @@ function placeIss() {
   // the open space to the right of the title, above the three videos
   const x0 = t.right + 24, x1 = innerWidth - 16, room = Math.max(x1 - x0, 200);
   const w = Math.min(room * 0.95, Math.max(b.height * 2.4, 360)), h = w * 1891 / 3001;
-  const cx = (x0 + x1) / 2, cy = (b.top + b.bottom) / 2 + scrollY;
+  const tall = w * 0.41 + h * 0.91;   // height once tilted
+  const cx = (x0 + x1) / 2, cy = Math.max((b.top + b.bottom) / 2, tall / 2 + 6) + scrollY;
   Object.assign(el.style, { position: 'fixed', width: w + 'px', left: (cx - w / 2) + 'px', top: (cy - h / 2) + 'px' });
 }
 addEventListener('resize', placeIss); addEventListener('load', placeIss); setTimeout(placeIss, 300);
