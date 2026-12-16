@@ -73,7 +73,7 @@ const MATCHERS = COUNTRIES.map(([code, name, words]) => {
  * countries: cfg.countries, so rows know which countries have their own outlets
  * Returns the Global rows, most talked-about first.
  */
-export function talkedAbout(national, countries, { rows = 20, hours = 48, perRow = 80, now = Date.now() } = {}) {
+export function talkedAbout(national, countries, { rows = 20, hours = 48, perRow = 600, now = Date.now() } = {}) {
   const since = now - hours * 3600e3;
   // every recent story from every outlet we follow, once each
   const pool = [], seen = new Set();
@@ -81,15 +81,16 @@ export function talkedAbout(national, countries, { rows = 20, hours = 48, perRow
     outs.forEach((o, rank) => {
       for (const s of o.stories || []) {
         if (!s.id || seen.has(s.id) || s.ad || s.ai) continue;
-        const t = Date.parse(s.published); if (!(t >= since)) continue;
+        const t = Date.parse(s.published) || 0;
         seen.add(s.id);
         pool.push({ s: { ...s, outlet: o.name }, home, rank: o.topical ? 99 : rank, t, text: `${s.title} ${s.desc || ''}` });
       }
     });
   }
   const scored = MATCHERS.map(m => {
+    // the score counts the last 48 hours; the row shows every story about it we have
     const about = pool.filter(p => p.home !== m.code && m.test(p.text));
-    return { ...m, score: about.length, about };
+    return { ...m, score: about.filter(p => p.t >= since).length, about };
   }).filter(m => m.score >= 3).sort((a, b) => b.score - a.score).slice(0, rows);
 
   return scored.map((m, i) => {

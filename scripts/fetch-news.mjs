@@ -200,19 +200,24 @@ async function articleStories(domain) {
   } catch { return []; }
 }
 
-async function build([name, domain, handle, daily, src], max, order) {
+// Which run this is (one every 15 minutes). Big newsrooms are fetched every run, the rest
+// every other run and topic channels every fourth run, so everything fits in the time we have.
+// Between fetches an outlet keeps the videos it already had.
+const TURN = Math.floor(Date.now() / (15 * 60 * 1000));
+async function build([name, domain, handle, daily, src], max, order, every = 1) {
   const o = { id: slug(domain + '-' + name), name, domain, rank: rankOf(domain), order,
     daily: daily ?? null, dailySource: daily ? cfg.sources[src] : null, stories: [] };
   const key = handle || domain;
+  const resting = every > 1 && (order % every) !== (TURN % every) && previous.get(domain)?.length;
   if (!cache.has(key)) cache.set(key, (async () => {
-    if (overBudget()) return [];
+    if (overBudget() || resting) return [];
     const found = [];
     try { found.push(...await ytStories(await channelId(name, domain, handle))); } catch (e) { console.warn(`  ✗ ${name} (YouTube): ${e.message}`); }
     try { const u = await dmUser(name, domain); if (u) found.push(...await dmStories(u)); } catch {}
     return found;
   })());
   const fresh = (await cache.get(key)).filter(v => v.id && v.title && v.desc);
-  if (!fresh.length) failedNames.push(name);
+  if (!fresh.length && !resting) failedNames.push(name);
   // Add to what we already had, so rows keep filling up between updates
   const all = new Map();
   for (const v of [...(previous.get(domain) || []), ...fresh]) all.set((v.src || 'yt') + ':' + v.id, { ...v, desc: short(v.desc) });
@@ -244,12 +249,15 @@ const updated = new Date().toISOString();
 const rankSource = tranco.size ? 'Tranco list (Cloudflare Radar, Chrome UX Report and others), refreshed daily' : null;
 
 const national = {};
-for (const [code, c] of Object.entries(cfg.countries)) {
+// countries we have no videos for yet go first, so a newly added country fills in on its first run
+const hasData = code => (cfg.countries[code].outlets || []).some(o => previous.get(o[1])?.length);
+for (const [code, c] of Object.entries(cfg.countries).sort((a, b) => hasData(a[0]) - hasData(b[0]))) {
   console.log('National:', c.name);
-  const general = sortRank(await pool(c.outlets, 1, (o, i) => build(o, 50, i)));
+  // the three biggest newsrooms every run, the others every other run
+  const general = sortRank(await pool(c.outlets, 1, (o, i) => build(o, 100, i, i < 3 ? 1 : 2)));
   // Topic channels (sports, markets, tech...) only show in their topic tabs
   const topical = sortRank(await pool(c.topical || [], 1, async ([name, domain, handle, topics], i) =>
-    ({ ...(await build([name, domain, handle], 50, 100 + i)), topical: topics.split(' ') })));
+    ({ ...(await build([name, domain, handle], 100, 100 + i, 4)), topical: topics.split(' ') })));
   national[code] = [...general, ...topical];
   await write(`data/national/${code}.json`, { updated, rankSource, outlets: national[code] });
 }

@@ -206,6 +206,32 @@
      "globaltimes.cn",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "CGTN Sports Scene",
+     "sports.cgtn.com",
+     "CGTNSportsScene",
+     "sports"
+    ],
+    [
+     "CGTN Global Business",
+     "business.cgtn.com",
+     "CGTNGlobalBusiness",
+     "stocks finance"
+    ],
+    [
+     "CGTN Europe",
+     "cgtn.com/europe",
+     "CGTNEurope",
+     "tech"
+    ],
+    [
+     "China Science",
+     "chinascience.cn",
+     "ChinaScience",
+     "tech health"
+    ]
    ]
   },
   "DE": {
@@ -265,6 +291,36 @@
      "handelsblatt.com",
      "",
      "stocks finance"
+    ],
+    [
+     "Sky Sport Deutschland",
+     "skysport.de",
+     "SkySportDE",
+     "sports"
+    ],
+    [
+     "Finanzfluss",
+     "finanzfluss.de",
+     "Finanzfluss",
+     "stocks finance"
+    ],
+    [
+     "c't 3003",
+     "heise.de/ct",
+     "ct3003",
+     "tech"
+    ],
+    [
+     "Die Sendung mit der Maus",
+     "wdrmaus.de",
+     "DieSendungmitderMaus",
+     "children"
+    ],
+    [
+     "Quarks",
+     "quarks.de",
+     "quarks",
+     "health"
     ]
    ]
   },
@@ -305,6 +361,38 @@
      "Asahi Shimbun",
      "asahi.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "DAZN Japan",
+     "dazn.com/ja-JP",
+     "DAZNJapan",
+     "sports"
+    ],
+    [
+     "テレ東BIZ",
+     "txbiz.tv-tokyo.co.jp",
+     "tvtokyobiz",
+     "stocks finance"
+    ],
+    [
+     "クラシル",
+     "kurashiru.com",
+     "kurashiru",
+     "diy"
+    ],
+    [
+     "NHK for School",
+     "nhk.or.jp/school",
+     "nhkforschool",
+     "children teens"
+    ],
+    [
+     "ITmedia",
+     "itmedia.co.jp",
+     "itmedia",
+     "tech"
     ]
    ]
   },
@@ -382,6 +470,36 @@
      "ft.com",
      "FinancialTimes",
      "stocks finance"
+    ],
+    [
+     "BBC Sport",
+     "bbc.co.uk/sport",
+     "BBCSport",
+     "sports"
+    ],
+    [
+     "BBC Food",
+     "bbcgoodfood.com",
+     "bbcgoodfood",
+     "diy"
+    ],
+    [
+     "CBBC",
+     "bbc.co.uk/cbbc",
+     "CBBC",
+     "children"
+    ],
+    [
+     "TechRadar",
+     "techradar.com",
+     "TechRadar",
+     "tech"
+    ],
+    [
+     "MoneySavingExpert",
+     "moneysavingexpert.com",
+     "MoneySavingExpert",
+     "finance"
     ]
    ]
   },
@@ -464,6 +582,42 @@
      "gadgets360.com",
      "",
      "tech"
+    ],
+    [
+     "Star Sports",
+     "starsports.com",
+     "StarSportsIndia",
+     "sports"
+    ],
+    [
+     "Zee Business",
+     "zeebiz.com",
+     "ZeeBusiness",
+     "stocks finance"
+    ],
+    [
+     "Technical Guruji",
+     "technicalguruji.com",
+     "TechnicalGuruji",
+     "tech"
+    ],
+    [
+     "Nisha Madhulika",
+     "nishamadhulika.com",
+     "NishaMadhulika",
+     "diy"
+    ],
+    [
+     "ChuChu TV",
+     "chuchutv.com",
+     "ChuChuTV",
+     "children"
+    ],
+    [
+     "Doctorpedia India",
+     "doctorpedia.in",
+     "DoctorpediaIndia",
+     "health"
     ]
    ]
   },
@@ -522,6 +676,36 @@
      "lesechos.fr",
      "",
      "stocks finance"
+    ],
+    [
+     "RMC Sport",
+     "rmcsport.bfmtv.com",
+     "RMCSport",
+     "sports"
+    ],
+    [
+     "BFM Business",
+     "bfmtv.com/economie",
+     "BFMBusiness",
+     "stocks finance"
+    ],
+    [
+     "Frandroid",
+     "frandroid.com",
+     "frandroid",
+     "tech"
+    ],
+    [
+     "Marmiton",
+     "marmiton.org",
+     "Marmiton",
+     "diy"
+    ],
+    [
+     "Le Monde Santé",
+     "lemonde.fr/sante",
+     "",
+     "health"
     ]
    ]
   },
@@ -572,6 +756,26 @@
      "Dozhd (TV Rain)",
      "tvrain.tv",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Матч ТВ",
+     "matchtv.ru",
+     "matchtv",
+     "sports"
+    ],
+    [
+     "РБК Инвестиции",
+     "quote.rbc.ru",
+     "rbcinvestments",
+     "stocks finance"
+    ],
+    [
+     "Wylsacom",
+     "wylsa.com",
+     "Wylsacom",
+     "tech"
     ]
    ]
   },
@@ -636,6 +840,30 @@
      "ilsole24ore.com",
      "",
      "stocks finance"
+    ],
+    [
+     "Sky Sport Italia",
+     "sport.sky.it",
+     "SkySportItalia",
+     "sports"
+    ],
+    [
+     "GialloZafferano",
+     "giallozafferano.it",
+     "GialloZafferano",
+     "diy"
+    ],
+    [
+     "HDblog",
+     "hdblog.it",
+     "HDblog",
+     "tech"
+    ],
+    [
+     "DAZN Italia",
+     "dazn.com/it-IT",
+     "DAZNItalia",
+     "sports"
     ]
    ]
   },
@@ -687,6 +915,36 @@
      "infomoney.com.br",
      "",
      "stocks finance"
+    ],
+    [
+     "ESPN Brasil",
+     "espn.com.br",
+     "ESPNBrasil",
+     "sports"
+    ],
+    [
+     "TecMundo",
+     "tecmundo.com.br",
+     "TecMundo",
+     "tech"
+    ],
+    [
+     "Mundo Bita",
+     "mundobita.com.br",
+     "MundoBita",
+     "children"
+    ],
+    [
+     "Tudo Gostoso",
+     "tudogostoso.com.br",
+     "TudoGostoso",
+     "diy"
+    ],
+    [
+     "Drauzio Varella",
+     "drauziovarella.uol.com.br",
+     "DrauzioVarella",
+     "health"
     ]
    ]
   },
@@ -736,6 +994,24 @@
      "bnnbloomberg.ca",
      "",
      "stocks finance"
+    ],
+    [
+     "Sportsnet",
+     "sportsnet.ca",
+     "Sportsnet",
+     "sports"
+    ],
+    [
+     "CBC Kids",
+     "cbc.ca/kids",
+     "CBCKids",
+     "children"
+    ],
+    [
+     "MobileSyrup",
+     "mobilesyrup.com",
+     "MobileSyrup",
+     "tech"
     ]
    ]
   },
@@ -796,6 +1072,38 @@
      "Yonhap News TV",
      "yonhapnewstv.co.kr",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "SPOTV",
+     "spotv.net",
+     "SPOTV",
+     "sports"
+    ],
+    [
+     "한국경제TV",
+     "wowtv.co.kr",
+     "wowtv",
+     "stocks finance"
+    ],
+    [
+     "Pinkfong",
+     "pinkfong.com",
+     "Pinkfong",
+     "children"
+    ],
+    [
+     "ITSub잇섭",
+     "itsub.kr",
+     "ITSUB",
+     "tech"
+    ],
+    [
+     "백종원",
+     "paikscuisine.com",
+     "paikscuisine",
+     "diy"
     ]
    ]
   },
@@ -865,6 +1173,24 @@
      "eleconomista.com.mx",
      "",
      "stocks finance"
+    ],
+    [
+     "ESPN Deportes",
+     "espndeportes.com",
+     "ESPNDeportes",
+     "sports"
+    ],
+    [
+     "Fox Sports México",
+     "foxsports.com.mx",
+     "FOXSportsMX",
+     "sports"
+    ],
+    [
+     "Expansión MX",
+     "expansion.mx",
+     "ExpansionMX",
+     "stocks finance"
     ]
    ]
   },
@@ -913,6 +1239,24 @@
      "Australian Financial Review",
      "afr.com",
      "",
+     "stocks finance"
+    ],
+    [
+     "ABC Kids",
+     "abc.net.au/abckids",
+     "ABCKidsAU",
+     "children"
+    ],
+    [
+     "Kayo Sports",
+     "kayosports.com.au",
+     "KayoSports",
+     "sports"
+    ],
+    [
+     "Rask Australia",
+     "rask.com.au",
+     "RaskAustralia",
      "stocks finance"
     ]
    ]
@@ -989,6 +1333,24 @@
      "expansion.com",
      "",
      "stocks finance"
+    ],
+    [
+     "Xataka",
+     "xataka.com",
+     "XatakaTV",
+     "tech"
+    ],
+    [
+     "El Mundo Salud",
+     "elmundo.es/ciencia-y-salud",
+     "",
+     "health"
+    ],
+    [
+     "Movistar Plus+ Deportes",
+     "movistarplus.es/deportes",
+     "MovistarDeportes",
+     "sports"
     ]
    ]
   },
@@ -1040,6 +1402,26 @@
      "halktv.com.tr",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "beIN SPORTS Türkiye",
+     "beinsports.com.tr",
+     "beINSPORTSTR",
+     "sports"
+    ],
+    [
+     "Webtekno",
+     "webtekno.com",
+     "webtekno",
+     "tech"
+    ],
+    [
+     "Bloomberg HT",
+     "bloomberght.com",
+     "BloombergHT",
+     "stocks finance"
+    ]
    ]
   },
   "ID": {
@@ -1090,6 +1472,26 @@
      "inews.id",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "CNBC Indonesia",
+     "cnbcindonesia.com",
+     "CNBCIndonesia",
+     "stocks finance"
+    ],
+    [
+     "GadgetIn",
+     "gadgetin.id",
+     "GadgetIn",
+     "tech"
+    ],
+    [
+     "Vidio Sport",
+     "vidio.com/sports",
+     "VidioSport",
+     "sports"
+    ]
    ]
   },
   "NL": {
@@ -1135,6 +1537,26 @@
      "wnl.tv",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "ESPN Nederland",
+     "espn.nl",
+     "ESPNNL",
+     "sports"
+    ],
+    [
+     "Tweakers",
+     "tweakers.net",
+     "tweakers",
+     "tech"
+    ],
+    [
+     "RTL Z",
+     "rtl.nl/rtlz",
+     "RTLZ",
+     "stocks finance"
+    ]
    ]
   },
   "SA": {
@@ -1174,6 +1596,20 @@
      "Asharq News",
      "asharq.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "SSC Sports",
+     "ssc.sa",
+     "SSCSports",
+     "sports"
+    ],
+    [
+     "Al Arabiya Business",
+     "alarabiya.net/aswaq",
+     "AlArabiyaBusiness",
+     "stocks finance"
     ]
    ]
   },
@@ -1220,6 +1656,20 @@
      "keystone-sda.ch",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "blue Sport",
+     "sport.blue.ch",
+     "bluesport",
+     "sports"
+    ],
+    [
+     "Handelszeitung",
+     "handelszeitung.ch",
+     "",
+     "stocks finance"
+    ]
    ]
   },
   "IE": {
@@ -1244,6 +1694,20 @@
      "TheJournal.ie",
      "thejournal.ie",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "RTÉ Sport",
+     "rte.ie/sport",
+     "RTESport",
+     "sports"
+    ],
+    [
+     "Off The Ball",
+     "offtheball.com",
+     "OffTheBall",
+     "sports"
     ]
    ]
   },
@@ -1275,6 +1739,20 @@
      "timeslive.co.za",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "SuperSport",
+     "supersport.com",
+     "SuperSportTV",
+     "sports"
+    ],
+    [
+     "Moneyweb",
+     "moneyweb.co.za",
+     "Moneyweb",
+     "stocks finance"
+    ]
    ]
   },
   "NG": {
@@ -1305,6 +1783,20 @@
      "arise.tv",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Arise Sports",
+     "arise.tv/sports",
+     "",
+     "sports"
+    ],
+    [
+     "Nairametrics",
+     "nairametrics.com",
+     "Nairametrics",
+     "stocks finance"
+    ]
    ]
   },
   "PH": {
@@ -1334,6 +1826,145 @@
      "Philstar",
      "philstar.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "One Sports",
+     "onesports.ph",
+     "OneSportsPH",
+     "sports"
+    ],
+    [
+     "Bilyonaryo",
+     "bilyonaryo.com",
+     "BilyonaryoChannel",
+     "stocks finance"
+    ]
+   ]
+  },
+  "UA": {
+   "name": "Ukraine",
+   "outlets": [
+    [
+     "Ukrainska Pravda",
+     "pravda.com.ua",
+     "UkrainskaPravda"
+    ],
+    [
+     "TSN",
+     "tsn.ua",
+     "tsnua"
+    ],
+    [
+     "The Kyiv Independent",
+     "kyivindependent.com",
+     "KyivIndependent"
+    ],
+    [
+     "Hromadske",
+     "hromadske.ua",
+     "HromadskeTV"
+    ],
+    [
+     "United24 Media",
+     "united24media.com",
+     "United24media"
+    ]
+   ]
+  },
+  "IL": {
+   "name": "Israel",
+   "outlets": [
+    [
+     "Ynet",
+     "ynet.co.il",
+     "ynet"
+    ],
+    [
+     "N12 News",
+     "mako.co.il",
+     "N12News"
+    ],
+    [
+     "The Times of Israel",
+     "timesofisrael.com",
+     "TimesofIsrael"
+    ],
+    [
+     "i24NEWS English",
+     "i24news.tv",
+     "i24NEWSEnglish"
+    ],
+    [
+     "Kan News",
+     "kan.org.il",
+     "kannews"
+    ]
+   ]
+  },
+  "IR": {
+   "name": "Iran",
+   "outlets": [
+    [
+     "Iran International",
+     "iranintl.com",
+     "IranIntl"
+    ],
+    [
+     "BBC News Persian",
+     "bbc.com/persian",
+     "BBCPersian"
+    ],
+    [
+     "Manoto",
+     "manototv.com",
+     "manototv"
+    ]
+   ]
+  },
+  "VE": {
+   "name": "Venezuela",
+   "outlets": [
+    [
+     "El Pitazo",
+     "elpitazo.net",
+     "ElPitazoTV"
+    ],
+    [
+     "Efecto Cocuyo",
+     "efectococuyo.com",
+     "efectococuyo"
+    ],
+    [
+     "Globovisión",
+     "globovision.com",
+     "Globovision"
+    ]
+   ]
+  },
+  "CO": {
+   "name": "Colombia",
+   "outlets": [
+    [
+     "Noticias Caracol",
+     "noticias.caracoltv.com",
+     "NoticiasCaracol"
+    ],
+    [
+     "Semana",
+     "semana.com",
+     "RevistaSemana"
+    ],
+    [
+     "El Tiempo",
+     "eltiempo.com",
+     "eltiempo"
+    ],
+    [
+     "Noticias RCN",
+     "noticiasrcn.com",
+     "NoticiasRCN"
     ]
    ]
   }
