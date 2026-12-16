@@ -41,9 +41,9 @@ class StoriesWidget : AppWidgetProvider() {
         private const val NOW = "widget-refresh-now"
         private val net = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-        /** Keeps the widget updating every 30 minutes, even when the app is closed. */
+        /** Keeps the widget updating every 15 minutes (the shortest Android allows), even when the app is closed. */
         fun schedule(ctx: Context) {
-            val req = PeriodicWorkRequestBuilder<WidgetUpdateWorker>(30, TimeUnit.MINUTES).setConstraints(net).build()
+            val req = PeriodicWorkRequestBuilder<WidgetUpdateWorker>(15, TimeUnit.MINUTES).setConstraints(net).build()
             WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, req)
         }
 

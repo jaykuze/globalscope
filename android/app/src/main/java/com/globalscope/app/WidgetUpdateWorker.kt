@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 
-/** Runs every 30 minutes: checks the subscription, fetches new stories, redraws the widget. */
+/** Runs every 15 minutes: checks the subscription, fetches new stories, redraws the widget. */
 class WidgetUpdateWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
     override fun doWork(): Result {
         val ctx = applicationContext

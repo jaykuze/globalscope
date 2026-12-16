@@ -156,7 +156,7 @@ class WidgetActivity : AppCompatActivity() {
 
         // ---- Unlock ----
         col.addView(heading("Unlock the widget", 20f))
-        col.addView(body("The app and website are free. The home-screen widget is free for your first ${Prefs.TRIAL_DAYS} days, then choose a plan to keep it. It refreshes with the newest stories every 30 minutes."))
+        col.addView(body("The app and website are free. The home-screen widget is free for your first ${Prefs.TRIAL_DAYS} days, then choose a plan to keep it. It refreshes with the newest stories every 15 minutes."))
         monthlyBtn = bigButton("Monthly", true).also { col.addView(it) }
         yearlyBtn = bigButton("Yearly", true).also { col.addView(it) }
         lifetimeBtn = bigButton("Lifetime", true).also { col.addView(it) }

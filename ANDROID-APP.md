@@ -6,7 +6,7 @@
   "Get the widget" button.
 - **The home-screen widget is the paid part.** It shows a scrolling list of top
   video headlines with thumbnails for Global, a chosen country or a chosen local
-  area. Tapping a story opens the full video. It refreshes every 30 minutes on
+  area. Tapping a story opens the full video. It refreshes every 15 minutes on
   its own, even when the app is closed.
 - **Pricing:** the widget is free for the first 30 days after install, then:
   - $5 a month (subscription)

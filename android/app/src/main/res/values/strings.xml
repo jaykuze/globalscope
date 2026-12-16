@@ -2,7 +2,7 @@
     <string name="app_name">Global Scope</string>
     <string name="widget_name">Global Scope widget</string>
     <string name="widget_settings">Widget settings</string>
-    <string name="widget_description">Top video headlines from the biggest newsrooms, updated every 30 minutes</string>
+    <string name="widget_description">Top video headlines from the biggest newsrooms, updated every 15 minutes</string>
     <string name="get_widget">Get the widget</string>
     <string name="loading">Loading the latest stories…</string>
     <string name="locked">Your free 30 days are over.\nTap to keep the widget: from $5/month.</string>

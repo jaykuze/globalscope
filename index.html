@@ -49,6 +49,11 @@ button{cursor:pointer}
 .tabs button:hover b{color:var(--red)}
 @media(max-width:600px){.tabs span{display:none}}
 .note{margin:0;padding:8px var(--pad);background:var(--red);color:#fff;font-size:14px}
+.topics{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px var(--pad) 12px;border-top:1px solid var(--line)}
+.topics::-webkit-scrollbar{display:none}
+.topics button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:15px;font-weight:600;white-space:nowrap}
+.topics button:hover{border-color:var(--ink)}
+.topics button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .note[hidden]{display:none}
 </style>
 <header class="top">
@@ -62,7 +67,8 @@ button{cursor:pointer}
     <button role="tab" id="tab-national" data-view="national" aria-selected="false"><b>National</b><span>Pick a country</span></button>
     <button role="tab" id="tab-local" data-view="local" aria-selected="false"><b>Local</b><span>Your city or state</span></button>
   </nav>
-  <p class="note" id="note" hidden>Preview: sample cards stand in for real videos, and outlets are in their expected order. Once the site is online, each card shows the outlet's latest official video, and rankings refresh daily.</p>
+  <nav class="topics" id="topics" aria-label="News topics"></nav>
+  <p class="note" id="note" hidden>Preview: sample cards stand in for real videos, and outlets are in their expected order. Once the site is online, each card shows the outlet's latest official video, stories refresh every 15 minutes and rankings daily.</p>
 </header>
 
 <style>
@@ -200,7 +206,7 @@ function sample(list, seed, n) {
     daily: daily ?? null, dailySource: daily ? cfg.sources[src] : null,
     stories: Array.from({length:n}, (_, k) => ({
       id: '', hue: (seed * 53 + i * 37 + k * 11) % 360,
-      title: `${name} headline ${k + 1} appears here, exactly as the outlet wrote it`,
+      title: `${name} ${['politics','business','stocks','tech','science','health','sports','movie','weather','election'][(k + i) % 10]} headline ${k + 1}, exactly as the outlet wrote it`,
       desc: 'A short description of the story from the outlet sits at the bottom of the video.',
       published: new Date(Date.now() - (k * 47 + i * 9 + 3) * 60000).toISOString()
     }))
@@ -249,12 +255,40 @@ function card(s) {
     ${media}<time>${ago(s.published)}</time><span class="play" aria-hidden="true"></span>
     <div class="info">${s.outlet ? `<b class="src">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
+// Topic tabs. A story belongs to a topic when its headline or description
+// mentions one of these words (English plus common words in other languages).
+const TOPICS = [
+  ['top', 'Top news', null],
+  ['politics', 'Politics', /\b(election|elect(ed|ion)s?|vote[sd]?|voters?|ballot|president|prime minister|parliament|congress|senate|senator|governor|white house|democrat|republican|campaign|minister|lawmakers?|legislat\w*|policy\w*|supreme court|impeach|trump|biden|harris|starmer|macron|merz|modi|putin|xi jinping|zelensky|nato|un security council|wahl|élection\w*|elecci\w*|eleição\w*|politi\w*|bundestag\w*|kongres\w*|regierung\w*|gobierno\w*|governo\w*|gouvernement\w*)\b/i],
+  ['business', 'Business', /\b(economy|economic\w*|business|compan(y|ies)\w*|ceo|jobs?|unemployment|inflation|interest rates?|fed|federal reserve|central bank|trade|tariffs?|exports?|imports?|retail|prices?|layoffs?|merger|acquisition|startup|industry\w*|manufactur\w*|gdp|recession|budget|tax(es)?|wirtschaft\w*|économie\w*|economía\w*|economia\w*|empresa\w*|unternehmen\w*|entreprise\w*|ekonomi\w*)\b/i],
+  ['stocks', 'Stocks', /\b(stocks?|shares?|markets?|wall street|dow|s&p|nasdaq|ftse|dax|nikkei|sensex|nifty|hang seng|investors?\w*|earnings\w*|ipo|bonds?|yields?|crypto|bitcoin|ethereum|oil prices?|gold prices?|trading\w*|traders?\w*|börse\w*|aktien\w*|bourse\w*|bolsa\w*|borsa\w*|saham\w*)\b/i],
+  ['tech', 'Tech', /\b(tech|technology|a\.?i\.?|artificial intelligence|chatgpt|openai|anthropic|google|apple|iphone|microsoft|amazon|meta|facebook|instagram|tiktok|x\.com|twitter|musk|tesla|nvidia|chips?|semiconductor\w*|software|app|apps|cyber\w*|hack(ers?|ed)?|data breach|robot|smartphone\w*|internet|startup|silicon valley|teknologi\w*|technologie\w*|tecnolog\w*|künstliche intelligenz\w*|ki|ia)\b/i],
+  ['science', 'Science', /\b(science|scientists?|research(ers)?|study finds|nasa|space|spacex|rocket|launch|moon|mars|astronaut|telescope|planet|asteroid|physics|biology|discovery\w*|fossil|dinosaur|species|wissenschaft\w*|science|ciencia\w*|ciência\w*|scienza\w*|weltraum\w*|espace\w*|espacio\w*)\b/i],
+  ['health', 'Health', /\b(health|hospital\w*|doctors?|nurses?|patients?|disease|virus|outbreak|covid|flu|measles|vaccine\w*|cancer|heart|medic(al|ine)|drugs?|fda|cdc|world health organization|mental health|obesity|diet|surgery|gesundheit\w*|santé\w*|salud\w*|saúde\w*|salute\w*|kesehatan\w*)\b/i],
+  ['sports', 'Sports', /\b(sports?|football|soccer|nfl|nba|mlb|nhl|wnba|ncaa|premier league|champions league|world cup|olympic|tennis|golf|f1|formula 1|grand prix|boxing|ufc|cricket|rugby|baseball|basketball|hockey|athlete\w*|coach|quarterback|touchdown|goal|match|tournament\w*|championship\w*|super bowl|fifa|uefa|fußball\w*|bundesliga|fútbol\w*|futebol\w*|calcio\w*|liga|sepak bola|olymp\w*)\b/i],
+  ['entertainment', 'Entertainment', /\b(movie|film|hollywood|box office|oscar|grammy|emmy|golden globe|netflix|disney|streaming\w*|tv show|series|actor|actress|celebrity|singer|album|concert|tour|music|rapper|pop star|taylor swift|beyonc\w*|festival\w*|royal|kardashian|kino\w*|cinéma\w*|cine|cinema|música\w*|musik\w*|musique\w*)\b/i],
+  ['weather', 'Weather & climate', /\b(weather|storm|hurricane|typhoon|cyclone|tornado|flood(s|ing)?|wildfires?|fires?|heat ?wave|snow|blizzard|rain|drought|earthquake|tsunami|volcano|climate|temperature\w*|forecast\w*|el niño|la niña|wetter\w*|météo\w*|clima\w*|tiempo\w*|cuaca\w*|unwetter\w*|hochwasser\w*|inondation\w*|incendio\w*)\b/i]
+];
+let topic = store.get('globalscope-topic') || 'top';
+if (!TOPICS.some(t => t[0] === topic)) topic = 'top';
+const inTopic = s => { const t = TOPICS.find(t => t[0] === topic); return !t[2] || t[2].test(`${s.title} ${s.desc}`); };
+$('topics').innerHTML = TOPICS.map(([id, label]) => `<button type="button" data-topic="${id}" aria-pressed="${id === topic}">${label}</button>`).join('');
+$('topics').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  topic = b.dataset.topic; store.set('globalscope-topic', topic);
+  $('topics').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+
 function render() {
   stop();
-  const shown = outlets.filter(o => !hidden.has(o.id));
-  $('rows').innerHTML = shown.map((o, i) => `
+  const label = TOPICS.find(t => t[0] === topic)[1];
+  const rows = outlets.filter(o => !hidden.has(o.id))
+    .map((o, i) => ({ ...o, rankNo: i + 1, stories: o.stories.filter(inTopic) }))
+    .filter(o => topic === 'top' || o.stories.length);
+  $('rows').innerHTML = rows.map(o => `
     <section class="row" aria-label="${esc(o.name)}">
-      <header><span class="rank">${i + 1}</span>
+      <header><span class="rank">${o.rankNo}</span>
         <div><h2>${esc(o.name)}</h2><p>${stat(o)}</p></div>
         ${o.code ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">Visit site ›</a>`}</header>
       ${o.stories.length ? `<div class="wrap">
@@ -262,8 +296,9 @@ function render() {
         <div class="track" tabindex="0">${o.stories.map(card).join('')}</div>
         <button class="nav next" aria-label="Next 10 stories">›</button></div>`
       : `<p class="empty" style="padding-top:0">No official videos with a description right now.</p>`}
-    </section>`).join('') || (outlets.length
-      ? `<p class="empty">Every outlet here is switched off. Use “Choose outlets” to turn some back on.</p>` : '');
+    </section>`).join('') || (!outlets.length ? ''
+      : topic !== 'top' && outlets.some(o => !hidden.has(o.id)) ? `<p class="empty">No ${esc(label.toLowerCase())} stories here right now. Try another topic or check back soon.</p>`
+      : `<p class="empty">Every outlet here is switched off. Use “Choose outlets” to turn some back on.</p>`);
   document.querySelectorAll('.track').forEach(t => { t.addEventListener('scroll', () => arrows(t), {passive:true}); arrows(t); });
   $('list').innerHTML = outlets.map((o, i) => `<label><input type="checkbox" value="${esc(o.id)}" ${hidden.has(o.id) ? '' : 'checked'}>
     <span>${i + 1}. ${esc(o.name)}</span></label>`).join('') || '<p style="padding:8px">Nothing to choose yet.</p>';
@@ -429,7 +464,7 @@ $('none').onclick = () => { outlets.forEach(o => hidden.add(o.id)); store.set('g
     .map(p => `<option value="${esc(p)}">`).join('');
   const h = location.hash.slice(1);
   await show(['global','national','local'].includes(h) ? h : 'global');
-  setInterval(() => { if (!preview && !current && sheet.hidden) show(view); }, 15 * 60 * 1000);
+  setInterval(() => { if (!preview && !current && sheet.hidden) show(view); }, 5 * 60 * 1000);
   addEventListener('resize', () => document.querySelectorAll('.track').forEach(arrows));
 })();
 }
