@@ -94,7 +94,9 @@ export function talkedAbout(national, countries, { rows = 20, hours = 48, perRow
 
   return scored.map((m, i) => {
     // stories about it from around the world, newest first, videos before written stories
-    const about = m.about.sort((a, b) => b.t - a.t).sort((a, b) => (a.s.src === 'article') - (b.s.src === 'article')).map(p => p.s);
+    // named in the headline first, then named only in the summary; newest first; videos before written stories
+    const inTitle = p => m.test(p.s.title) ? 0 : 1;
+    const about = m.about.sort((a, b) => (a.s.src === 'article') - (b.s.src === 'article') || inTitle(a) - inTitle(b) || b.t - a.t).map(p => p.s);
     // and the newest from its own outlets (round-robin through them in traffic order)
     const own = (national[m.code] || []).filter(o => !o.topical);
     const home = [];
