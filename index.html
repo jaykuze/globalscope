@@ -206,7 +206,6 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
   <div id="gt" hidden></div>
   <nav class="topics" id="topics" aria-label="News topics"></nav>
   <div id="topstories"></div>
-  <p class="note" id="note" hidden>Preview: sample cards stand in for real videos, and outlets are in their expected order. Once the site is online, each card shows the outlet's latest official video, stories refresh every 15 minutes and rankings daily.</p>
 </div>
 </header>
 
@@ -1106,7 +1105,7 @@ $('none').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').f
     for (const c of Object.values(cfg.countries)) for (const [n, d] of c.outlets) if (!SITES.has(n)) SITES.set(n, d);
     for (const m of cfg.local) for (const [n, d] of m.outlets) if (!SITES.has(n)) SITES.set(n, d); }
   catch { $('rows').innerHTML = '<p class="empty">The outlet list couldn’t load. Refresh to try again.</p>'; return; }
-  try { await getJSON('data/updated.json'); } catch { preview = true; $('note').hidden = false; }
+  try { await getJSON('data/updated.json'); } catch { preview = true; }
   const codes = Object.keys(cfg.countries);
   $('country').innerHTML = codes.map(c => `<option value="${c}">${esc(cfg.countries[c].name)}</option>`).join('');
   const guess = (navigator.language.split('-')[1] || '').toUpperCase().replace('UK', 'GB');
