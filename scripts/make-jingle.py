@@ -145,7 +145,7 @@ for bar in range(BARS):
     add(note(VLA, root + 12 + iv[1], hold, 0.8, attack=0.45, release=1.2), at(bar), gain=0.40 * soft, pan=0.25)
     add(note(VLA, root + 12 + iv[2], hold, 0.8, attack=0.45, release=1.2), at(bar), gain=0.34 * soft, pan=0.1)
     if s >= 1:
-        add(note(VLN, root + 24 + iv[1], hold, 0.7, attack=0.6, release=1.4), at(bar), gain=0.30 * soft, pan=-0.15)
+        add(note(VLN, root + 24 + iv[1], hold, 0.7, attack=0.6, release=1.4), at(bar), gain=0.18 * soft, pan=-0.15)
         add(note(CB, root - 12, hold, 0.9, attack=0.3, release=1.0), at(bar), gain=0.45)
 
 # ---------- pulse: real violins playing short bouncing notes (8ths), cellos on the beat ----------
@@ -155,7 +155,7 @@ for bar in range(BARS):
     if s == 3 or (s == 0 and bar < 4): continue
     root, iv = chord(bar)
     for k, idx in enumerate(PULSE):
-        add(note(SPIC, root + 24 + iv[idx], 0.22, 0.9 if k % 2 == 0 else 0.65, attack=0.0, release=0.15), at(bar, k / 2), gain=0.22, pan=0.4)
+        add(note(SPIC, root + 24 + iv[idx], 0.22, 0.9 if k % 2 == 0 else 0.65, attack=0.0, release=0.15), at(bar, k / 2), gain=0.14, pan=0.4)
     for b in (0, 1.5, 2.5):
         add(note(VCSPIC, root, 0.25, 0.9, attack=0.0, release=0.2), at(bar, b), gain=0.32, pan=-0.3)
 
@@ -191,13 +191,13 @@ def melody(start_bar, up=0, vel=1.0, gain=0.5, section_double=False):
         add(note(SOLO, m + up, dur, vel, attack=0.18, release=0.7), at(start_bar, off), gain=gain, pan=0.05)
         if section_double:
             add(note(VLN, m + up - 12, dur, 0.7, attack=0.25, release=0.9), at(start_bar, off), gain=gain * 0.45, pan=-0.2)
-melody(16, 0, 0.9, 0.55)
-melody(32, 12, 1.0, 0.50, section_double=True)
+melody(16, 0, 0.9, 0.33)
+melody(32, 0, 1.0, 0.30, section_double=True)
 for off, m, ln in [(0, 74, 6), (6, 72, 2), (8, 70, 4), (12, 69, 4), (16, 67, 6), (22, 69, 2), (24, 73, 8)]:
-    add(note(SOLO, m, ln * BEAT + 0.15, 0.7, attack=0.4, release=1.0), at(24, off), gain=0.42, pan=-0.05)
+    add(note(SOLO, m, ln * BEAT + 0.15, 0.7, attack=0.4, release=1.0), at(24, off), gain=0.25, pan=-0.05)
 for start in (8, 40):
     for off, m, ln in [(0, 81, 8), (8, 79, 8), (16, 77, 8), (24, 76, 8)]:
-        add(note(VLN, m, ln * BEAT + 0.2, 0.6, attack=0.8, release=1.2), at(start, off), gain=0.16, pan=0.3)
+        add(note(VLN, m, ln * BEAT + 0.2, 0.6, attack=0.8, release=1.2), at(start, off), gain=0.09, pan=0.3)
 
 # ---------- loop seam, room, level ----------
 mix = MIX[:, :LEN].copy()
