@@ -95,7 +95,6 @@ SOLO = load('Strings/Solo Violin/Arco Vib', '_p')          # soft, singing solo 
 VLA = load('Strings/Viola Section/susvib', '_v1')
 VC = load('Strings/Cello Section/susvib', '_v1')
 CB = load('Strings/Solo Contrabass/SusVib', '_v1')
-VCSPIC = load('Strings/Cello Section/spic', '_v1')
 
 # timpani: find each drum's pitch so hits can be tuned to the chord
 TIMP = {}
@@ -146,16 +145,7 @@ for bar in range(BARS):
     if s >= 1:
         add(note(CB, root - 12, hold, 0.9, attack=0.3, release=1.0), at(bar), gain=0.45)
 
-# ---------- pulse: real violins playing short bouncing notes (8ths), cellos on the beat ----------
-PULSE = [0, 2, 1, 2, 0, 2, 1, 2]
-for bar in range(BARS):
-    s = section(bar)
-    if s == 3 or (s == 0 and bar < 4): continue
-    root, iv = chord(bar)
-    for k, idx in enumerate(PULSE):
-        add(note(VLA, root + 12 + iv[idx], 0.2, 0.8 if k % 2 == 0 else 0.55, attack=0.01, release=0.12), at(bar, k / 2), gain=0.12, pan=0.4)
-    for b in (0, 1.5, 2.5):
-        add(note(VCSPIC, root, 0.25, 0.9, attack=0.0, release=0.2), at(bar, b), gain=0.32, pan=-0.3)
+# (no fast, choppy string notes: the ticking chime keeps the beat)
 
 # ---------- timpani ----------
 def timp(midi, vel=1.0):
@@ -186,7 +176,7 @@ THEME = [   # (beat offset within 8 bars, MIDI note, length in beats)
 def melody(start_bar, up=0, vel=1.0, gain=0.5, section_double=False):
     for off, m, ln in THEME:
         dur = ln * BEAT + 0.12                       # notes overlap slightly: legato
-        add(note(SOLO, m + up, dur, vel, attack=0.18, release=0.7), at(start_bar, off), gain=gain, pan=0.05)
+        add(note(SOLO, m + up, dur, vel, attack=0.3, release=1.0), at(start_bar, off), gain=gain, pan=0.05)
 melody(16, 0, 0.9, 0.33)
 melody(32, 0, 1.0, 0.30)
 for off, m, ln in [(0, 74, 6), (6, 72, 2), (8, 70, 4), (12, 69, 4), (16, 67, 6), (22, 69, 2), (24, 73, 8)]:

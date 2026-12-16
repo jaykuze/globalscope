@@ -1061,7 +1061,7 @@ const sound = {
         this.gain = this.ctx.createGain(); this.gain.gain.value = 0; this.gain.connect(this.ctx.destination);
       }
       if (this.ctx.state === 'suspended') await this.ctx.resume();
-      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=7')).arrayBuffer());
+      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=8')).arrayBuffer());
       if (!this.src) {
         this.src = this.ctx.createBufferSource(); this.src.buffer = this.buf; this.src.loop = true;
         this.src.connect(this.gain); this.src.start();
@@ -1433,8 +1433,23 @@ function previewNext() {
   armTimer(mode === 'row' ? PREVIEW_MS : RANDOM_MS);
 }
 // The big video has sound only while at least 95% of it is on screen
+// The mouse decides who has sound: pointing at the big video gives it sound right away
+// (previews go silent but keep playing); pointing at a preview gives that preview sound.
+let mainRatio = 1, mainHovered = false;
+const mainVis = () => (mainRatio >= 0.95 || mainHovered) ? main.unhush('offscreen') : main.hush('offscreen');
+const hero = $('hero');
+hero.addEventListener('pointerenter', e => {
+  if (e.pointerType !== 'mouse') return;
+  mainHovered = true; clearTimeout(hoverTimer);
+  if (mode === 'row') {
+    const f = current?.querySelector('iframe'); if (f && current.dataset.src === 'yt') sound.cmd(f, 'mute');
+    mode = 'random'; rowTrack = null; sound.duck(false);
+  }
+  main.unhush('row'); mainVis();
+});
+hero.addEventListener('pointerleave', () => { mainHovered = false; mainVis(); });
 if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
-  e.intersectionRatio >= 0.95 ? main.unhush('offscreen') : main.hush('offscreen');
+  mainRatio = e.intersectionRatio; mainVis();
 }, { threshold: [0, 0.25, 0.5, 0.9, 0.95, 1] }).observe(document.querySelector('.pbox'));
 
 // A preview's time starts when its video actually starts playing, not while it loads.
