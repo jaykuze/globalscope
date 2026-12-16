@@ -5,6 +5,7 @@
 // outlet gets its Tranco popularity rank. The GitHub workflow downloads it.
 import { talkedAbout, COUNTRIES } from './talked-about.mjs';
 import { trends, viralRow, youtubePopular } from './viral.mjs';
+import { topViral } from './top-viral.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const ROOT = new URL('../', import.meta.url);
@@ -90,7 +91,8 @@ async function feed(url) {
       id: tag(e, 'yt:videoId'),
       title: tag(e, 'title'),
       desc: firstLine(tag(e, 'media:description')),
-      published: tag(e, 'published')
+      published: tag(e, 'published'),
+      views: +((e.match(/<media:statistics[^>]*views="(\d+)"/) || [])[1] || 0)
     })).filter(v => v.id && v.title);
   } catch { return []; }
 }
@@ -397,6 +399,11 @@ for (const [n, m] of cfg.local.entries()) {
   await write(file, { updated, rankSource, outlets: outs });
 }
 
+// the most viral videos worldwide, for the three big videos at the top of the site
+{
+  const top = await topViral(allStories);
+  if (top.length) await write('data/top-viral.json', { updated, rankedBy: 'views per day: kworb.net YouTube 24-hour charts and YouTube view counts', videos: top });
+}
 console.log('Feed errors this run:', JSON.stringify(feedErrors));
 await write('data/updated.json', { updated, rankSource, feedErrors, fetched: SHARDED ? cache.size : Object.keys(feedOk).length, collectors: SHARDED ? 'parallel' : 'single', failed: failedNames });
 await writeFile(IDS_FILE, JSON.stringify(ids, null, 2));

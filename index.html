@@ -45,7 +45,7 @@ button{cursor:pointer}
 .bar1{display:flex;align-items:center;padding:12px 0 12px var(--pad)}
 .btxt{display:flex;flex-direction:column;position:relative;z-index:1;margin-left:clamp(-22px,-1.3vw,-10px)}
 .tagline,#updated{padding-left:clamp(60px,6vw,110px)}
-.tagline{font-size:clamp(14px,1.25vw,18px);color:#d6dbe6;font-weight:600;text-shadow:0 1px 6px #000;margin-top:2px}
+.tagline{font-size:clamp(16px,1.75vw,27px);color:#d6dbe6;font-weight:600;text-shadow:0 1px 6px #000;margin-top:2px}
 #updated{font-size:13px;color:var(--grey);margin-top:2px}
 .hgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:start;border-bottom:1px solid var(--line)}
 .hleft{display:flex;flex-direction:column}
@@ -67,7 +67,7 @@ button{cursor:pointer}
 .pinfo{display:none}
 .pbox.quiet .pinfo{opacity:0}.pbox:hover .pinfo{opacity:1}
 .pinfo .npout{margin:0;color:#ddd;font-size:14px}.nptitle{margin:2px 0 0;font-weight:800;font-size:clamp(15px,1.3vw,18px);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.top h1{margin:0;font-size:clamp(36px,5.2vw,72px);line-height:1.05;font-stretch:112%;font-weight:800;letter-spacing:-.02em}
+.top h1{margin:0;font-size:clamp(44px,7.4vw,118px);line-height:1.05;font-stretch:112%;font-weight:800;letter-spacing:-.02em}
 .top small{color:var(--grey);font-size:14px;flex:1}
 @media(max-width:600px){.top small{order:3;flex-basis:100%}.top h1{flex:1}}
 .pick{min-height:28px;padding:0 10px;border-radius:999px;border:1.5px solid var(--ink);background:rgba(10,12,20,.55);font-weight:700;font-size:12px;white-space:nowrap}
@@ -91,7 +91,17 @@ button{cursor:pointer}
 @media(max-width:900px){.upnext li:nth-child(n+3){display:none}}
 .pbox{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .pbox iframe,#mainPlayer{position:absolute;inset:0;width:100%;height:100%;border:0;transition:opacity .7s}
-.pbox.fading #mainPlayer{opacity:0}
+.pbox.fading iframe{opacity:0}
+.hero[hidden]{display:none}
+.panes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#000}
+.pane{position:relative;min-width:0}
+.pane .pbox{border-radius:0;box-shadow:none}
+.pane .pbox::after{content:"";position:absolute;inset:0;z-index:3;border:3px solid transparent;pointer-events:none;transition:border-color .4s}
+.pane.speaking .pbox::after{border-color:var(--red)}
+.ponair{position:absolute;left:10px;bottom:10px;z-index:4;display:none;pointer-events:none;font-size:12px;font-weight:800;color:#fff;background:var(--red);padding:3px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.pane.speaking .ponair{display:block}
+.hero .pctl{border-radius:0}
+@media(max-width:700px){.panes{grid-template-columns:repeat(3,86%);overflow-x:auto;scroll-snap-type:x mandatory}.pane{scroll-snap-align:start}}
 .padslot{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#2a2f45,#0b0e1a);display:grid;place-items:center;text-align:center;padding:20px}
 .padslot[hidden]{display:none}
 .padslot a{color:#fff;text-decoration:none;display:grid;gap:8px;max-width:420px}
@@ -158,8 +168,6 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 </style>
 <div class="dd" id="ddMenu" hidden role="menu"></div>
 <header class="top">
-<div class="hgrid">
-<div class="hleft">
   <div class="bar1">
     <a class="brand notranslate" href="#global" aria-label="Global Scope home"><svg class="logo" viewBox="0 0 124 130" aria-hidden="true">
       <defs>
@@ -210,19 +218,12 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
       </g>
     </svg><span class="btxt"><h1>Global Scope</h1><span class="tagline">Top stories, in video, from the biggest newsrooms</span><small id="updated"></small></span></a>
   </div>
-</div>
-<div class="hright" id="hero" hidden aria-label="Main video player">
-    <div class="pbox">
-      <div id="mainPlayer"></div>
-      <div class="padslot" id="pAd" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i id="pAdCount"></i></div>
-    <div class="pinfo" id="pInfo"><p class="kicker">Now playing · <span id="npCountry">United States</span></p><p class="nptitle" id="npTitle">Loading the latest videos…</p><p id="npOutlet" class="npout"></p></div>
-    </div>
-    <div class="pctl" aria-label="Player controls">
-      <button type="button" id="pPrev" aria-label="Previous video">‹ Prev</button>
-      <button type="button" id="pMute" aria-pressed="false">Unmute video</button>
-      <button type="button" id="pNext" aria-label="Next video">Next ›</button>
-    </div>
-    <ol class="upnext" id="upNext" hidden></ol>
+<div class="hero" id="hero" hidden aria-label="Top videos">
+  <div class="panes" id="panes"></div>
+  <div class="pctl" aria-label="Player controls">
+    <button type="button" id="pPrev" aria-label="Previous video">‹ Prev</button>
+    <button type="button" id="pMute" aria-pressed="false">Unmute video</button>
+    <button type="button" id="pNext" aria-label="Next video">Next ›</button>
   </div>
 </div>
 <div class="hlow">
@@ -1107,17 +1108,12 @@ function placeIss() {
   const el = document.querySelector('.bgiss'); if (!el) return;
   if (innerWidth <= 900) { el.removeAttribute('style'); return; }
   const b = document.querySelector('.bar1').getBoundingClientRect();
-  const t = document.querySelector('.tabbar').getBoundingClientRect();
-  const left = document.querySelector('.hleft').getBoundingClientRect();
-  // where the sun sits in the background picture (3200 x 1800, drawn "cover" from the top left)
-  const k = Math.max(innerWidth / 3200, innerHeight / 1800), sunX = 416 * k, sunY = 287 * k;
-  const gap = Math.max(t.top - b.bottom, 80);
-  const w = Math.min(left.width * 1.15, Math.max(gap * 3.4, 420)), h = w * 1891 / 3001;
-  // tilted, so its left end dips below the sun; keep the sun's centre clear
-  const cx = sunX + w * 0.42, cy = Math.max((b.bottom + t.top) / 2, sunY + h * 0.55) + scrollY;
-  const CM = 37.8;   // one centimetre on screen
-  const mid = cy - 1 * CM, leftPx = cx - w / 2 - 2 * CM;
-  Object.assign(el.style, { position: 'fixed', width: w + 'px', left: leftPx + 'px', top: (mid - h / 2) + 'px' });
+  const t = document.querySelector('.btxt').getBoundingClientRect();
+  // the open space to the right of the title, above the three videos
+  const x0 = t.right + 24, x1 = innerWidth - 16, room = Math.max(x1 - x0, 200);
+  const w = Math.min(room * 0.95, Math.max(b.height * 2.4, 360)), h = w * 1891 / 3001;
+  const cx = (x0 + x1) / 2, cy = (b.top + b.bottom) / 2 + scrollY;
+  Object.assign(el.style, { position: 'fixed', width: w + 'px', left: (cx - w / 2) + 'px', top: (cy - h / 2) + 'px' });
 }
 addEventListener('resize', placeIss); addEventListener('load', placeIss); setTimeout(placeIss, 300);
 if (window.ResizeObserver) new ResizeObserver(() => placeIss()).observe(document.querySelector('header.top'));
@@ -1136,12 +1132,19 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
 
 // Main player (top right): full videos, back to back, from one country's outlets.
 // United States by default; follows the nation picked on the National tab (Local stays US).
+// Three big videos side by side under the title. All three keep playing; the sound goes to one
+// at a time, left to right, 3 minutes each, then on to the next and round again. A video that
+// is longer than 3 minutes keeps playing silently after its turn. A pane gets a new video when
+// its video ends, or just before its next turn if it has already had one with this video.
+// English only (spoken or with English subtitles); an ad between some videos, 30 s at most.
 const main = {
-  yt: null, api: null, list: [], i: -1, played: 0, muted: true, held: false, adOn: false, adTimer: null, capTimer: null,
-  AD_EVERY: 3,        // an ad after every 3 videos
+  api: null, list: [], panes: [], active: 0, muted: true, held: false, hushed: false, hushFor: new Set(),
+  PANES: 3,
+  TURN_SECONDS: 180,  // each pane has the sound for 3 minutes
+  AD_EVERY: 3,        // an ad after every 3 videos in a pane
   AD_SECONDS: 15,     // ads never run longer than 30 seconds
-  MAX_SECONDS: 180,   // each video plays for up to 3 minutes, then fades to the next
-  audible() { return !!this.yt && !this.muted && !this.held && !this.hushed && !this.adOn; },
+  get yt() { return this.panes[this.active]?.yt; },
+  audible() { const p = this.panes[this.active]; return !!p?.yt && sound.active && !this.muted && !this.held && !this.hushed && !p.adOn; },
   ensureApi() {
     if (!this.api) this.api = new Promise(res => {
       window.onYouTubeIframeAPIReady = res;
@@ -1149,34 +1152,145 @@ const main = {
     });
     return this.api;
   },
-  // Every English-language YouTube video on the page (all rows, scrolled to or not) is fair game
-  fromPage() {
+  // The most viral videos worldwide, best first (data/top-viral.json, updated every 15 minutes:
+  // most-viewed in the past 24 hours by YouTube's view counts). English only. If that list
+  // can't be loaded, the English videos on the page are used instead.
+  async fromPage() {
     if (preview) return;
+    if (!this.viral || Date.now() - this.viralAt > 10 * 60e3) {
+      try { this.viral = ((await getJSON('data/top-viral.json')).videos || []); this.viralAt = Date.now(); } catch { this.viral = this.viral || []; }
+    }
     const seen = new Set(), list = [];
-    document.querySelectorAll('#topstories .card[data-src="yt"][data-en], #rows .card[data-src="yt"][data-en]').forEach(c => {
-      const id = c.dataset.id; if (!id || seen.has(id) || this.noEnglish.has(id)) return; seen.add(id);
-      list.push({ id, title: c.querySelector('h3')?.textContent || '', outlet: c.querySelector('.src')?.textContent || '' });
-    });
+    const add = v => { if (v.id && !seen.has(v.id) && !this.noEnglish.has(v.id) && isEnglish(v.title)) { seen.add(v.id); list.push(v); } };
+    this.viral.forEach(v => add({ id: v.id, title: v.title, outlet: v.outlet || '' }));
+    if (list.length < 12) document.querySelectorAll('#topstories .card[data-src="yt"][data-en], #rows .card[data-src="yt"][data-en]').forEach(c =>
+      add({ id: c.dataset.id, title: c.querySelector('h3')?.textContent || '', outlet: c.querySelector('.src')?.textContent || '' }));
     if (!list.length) { $('hero').hidden = true; return; }
     $('hero').hidden = false;
-    const cur = this.list[this.i]?.id;
     this.list = list;
-    if (!this.yt || !cur) this.advance(1);          // first time: start right away
-    else this.i = Math.max(0, list.findIndex(v => v.id === cur));   // keep the current video playing
+    if (!this.panes.length) this.build();
+  },
+  shown: new Set(),   // viral videos already played this visit, so the panes work down the list
+  build() {
+    const box = $('panes');
+    for (let n = 0; n < this.PANES; n++) {
+      const el = document.createElement('div'); el.className = 'pane';
+      el.innerHTML = `<div class="pbox"><div class="pp"></div><div class="padslot" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i></i></div><span class="ponair">Sound on</span></div>`;
+      box.appendChild(el);
+      const pane = { n, el, box: el.querySelector('.pbox'), yt: null, id: null, hist: [], hadTurn: false, adOn: false, switching: false, played: 0, waiting: 0, lastT: 0, turn: 0, checked: '' };
+      // pointing at a pane gives it the sound right away, with a fresh 3 minutes
+      el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') this.setActive(n, true); });
+      el.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && this.active !== n) this.setActive(n, true); });
+      this.panes.push(pane);
+      this.load(pane, this.pick(pane));
+    }
+    this.setActive(0, true);
+    clearInterval(this.tick); this.tick = setInterval(() => this.everySecond(), 1000);
+  },
+  pick(pane) {   // the next most viral video that isn't showing and hasn't been played yet
+    const busy = new Set(this.panes.map(p => p.id));
+    let v = this.list.find(x => !busy.has(x.id) && !this.shown.has(x.id));
+    if (!v) { this.shown.clear(); v = this.list.find(x => !busy.has(x.id)) || this.list[0]; }   // went through them all: from the top again
+    if (v) this.shown.add(v.id);
+    return v;
+  },
+  async load(pane, v, back = false) {
+    if (!v) return;
+    if (!back && pane.id) pane.hist = pane.hist.concat(pane.id).slice(-30);
+    Object.assign(pane, { id: v.id, hadTurn: false, waiting: 0, lastT: 0 });
+    pane.box.title = v.title + (v.outlet ? ' · ' + v.outlet : '');
+    await this.ensureApi();
+    if (!pane.yt) {
+      pane.yt = new YT.Player(pane.box.querySelector('.pp'), {
+        host: 'https://www.youtube-nocookie.com', videoId: v.id,
+        playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 1, cc_lang_pref: 'en', hl: 'en' },
+        events: {
+          onReady: e => { e.target.mute(); e.target.setVolume(sound.VIDEO_MAIN); e.target.playVideo(); this.applySound(); },
+          onStateChange: e => {
+            if (e.data === YT.PlayerState.ENDED) return this.ended(pane);
+            if (e.data === YT.PlayerState.PLAYING) { pane.box.classList.remove('fading'); this.checkEnglish(pane); this.applySound(); }
+          },
+          onError: () => setTimeout(() => this.change(pane, this.pick(pane)), 300)   // can't be embedded: another one
+        }
+      });
+    } else pane.yt.loadVideoById(v.id);
+  },
+  // fade out, change video, fade back in when it starts (sometimes an ad first)
+  change(pane, v) {
+    if (pane.switching || pane.adOn) return;
+    pane.switching = true; pane.box.classList.add('fading');
+    if (!v && ++pane.played % this.AD_EVERY === 0) return setTimeout(() => this.ad(pane), 700);
+    setTimeout(() => { pane.switching = false; this.load(pane, v || this.pick(pane)); }, 700);
+    setTimeout(() => pane.box.classList.remove('fading'), 4000);   // safety net
+  },
+  ad(pane) {
+    // Ad break between videos (filled by an ad network once the site is approved); never longer than 30 seconds
+    pane.adOn = true; try { pane.yt.pauseVideo(); } catch {}
+    const slot = pane.box.querySelector('.padslot'); slot.hidden = false;
+    this.applySound();
+    let left = Math.min(this.AD_SECONDS, 30);
+    const tick = () => {
+      slot.querySelector('i').textContent = `Video resumes in ${left}`;
+      if (left-- > 0) return;
+      clearInterval(pane.adTimer); slot.hidden = true; pane.adOn = false; pane.switching = false;
+      this.load(pane, this.pick(pane)); setTimeout(() => pane.box.classList.remove('fading'), 4000);
+    };
+    tick(); pane.adTimer = setInterval(tick, 1000);
+  },
+  ended(pane) {
+    if (pane.n === this.active) this.nextTurn();
+    this.change(pane);
+  },
+  nextTurn() { this.setActive((this.active + 1) % this.panes.length); },
+  setActive(n, byMouse = false) {
+    const p = this.panes[n]; if (!p) return;
+    const moved = n !== this.active;
+    this.active = n; p.turn = 0;
+    if (moved && p.hadTurn && !byMouse) this.change(p);   // each sound turn gets a fresh video
+    this.panes.forEach(q => q.el.classList.toggle('speaking', q.n === n));
+    this.applySound();
+  },
+  applySound() {
+    this.panes.forEach(p => {
+      if (!p.yt?.mute) return;
+      const on = p.n === this.active && !this.muted && !this.hushed && !this.held && !p.adOn && sound.active;
+      try {
+        if (on) { if (p.yt.isMuted()) p.yt.unMute(); if (p.yt.getVolume() !== sound.VIDEO_MAIN) p.yt.setVolume(sound.VIDEO_MAIN); }
+        else if (!p.yt.isMuted()) p.yt.mute();
+      } catch {}
+    });
+    sound.level();
+  },
+  everySecond() {
+    if (this.held) return;
+    for (const p of this.panes) {
+      if (p.adOn || p.switching || !p.yt?.getPlayerState) continue;
+      try {
+        const st = p.yt.getPlayerState();
+        if (st === YT.PlayerState.PLAYING) {
+          p.waiting = 0;
+          const t = p.yt.getCurrentTime(), d = p.yt.getDuration();
+          // the very end, or YouTube looping a Short back to the start, counts as the end
+          if ((d > 0 && t >= d - 1) || (d > 0 && p.lastT > d - 3 && t < p.lastT - 5)) { p.lastT = 0; this.ended(p); continue; }
+          p.lastT = t;
+          if (p.n === this.active && !this.hushed) { p.hadTurn = true; if (++p.turn >= this.TURN_SECONDS) this.nextTurn(); }
+        } else if (st !== YT.PlayerState.PAUSED && ++p.waiting >= 30) this.change(p, this.pick(p));   // YouTube's own long ad, or it won't start
+      } catch {}
+    }
+    this.applySound();   // keeps the right one talking while players settle
   },
   // English only: the video must have an English caption track. YouTube makes one automatically
   // for English speech; a video in another language qualifies only with English subtitles,
   // which are then shown. Anything else is skipped at once and not tried again.
   noEnglish: new Set(store.get('globalscope-noen2') || []),
-  checked: '',
-  checkEnglish() {
-    const p = this.yt, id = p?.getVideoData?.().video_id;
-    if (!id || this.checked === id || this.adOn) return;
-    this.checked = id;
+  checkEnglish(pane) {
+    const p = pane.yt, id = p?.getVideoData?.().video_id;
+    if (!id || pane.checked === id || pane.adOn) return;
+    pane.checked = id;
     try { p.loadModule('captions'); } catch {}
     let tries = 0;
     const look = () => {
-      if (this.yt.getVideoData().video_id !== id) return;
+      if (p.getVideoData().video_id !== id) return;
       let tracks = [];
       try { tracks = p.getOption('captions', 'tracklist') || []; } catch {}
       if (!tracks.length && ++tries < 12) { if (tries % 4 === 0) try { p.loadModule('captions'); } catch {} return setTimeout(look, 800); }
@@ -1186,8 +1300,7 @@ const main = {
       if (!en.length) {
         this.noEnglish.add(id); store.set('globalscope-noen2', [...this.noEnglish].slice(-3000));
         this.list = this.list.filter(v => v.id !== id);
-        console.log('Big player: skipped a video without English speech or subtitles');
-        return this.switchTo(this.pick());
+        return this.change(pane, this.pick(pane));
       }
       try {
         if (spokenEn) p.unloadModule('captions');                 // English speech: no subtitles needed
@@ -1196,115 +1309,28 @@ const main = {
     };
     setTimeout(look, 600);
   },
-  pick() {   // random, but never the same video twice in a row
-    const n = this.list.length; if (n < 2) return 0;
-    let k; do { k = Math.floor(Math.random() * n); } while (k === this.i); return k;
-  },
-  async play() {
-    const v = this.list[this.i]; if (!v) return;
-    $('npTitle').textContent = v.title;
-    $('npOutlet').textContent = v.outlet;
-    await this.ensureApi();
-    if (!this.yt) {
-      this.yt = new YT.Player('mainPlayer', {
-        host: 'https://www.youtube-nocookie.com', videoId: v.id,
-        playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 1, cc_lang_pref: 'en', hl: 'en' },
-        events: {
-          onReady: e => { e.target.mute(); e.target.setVolume(sound.VIDEO_MAIN); e.target.playVideo(); if (sound.active) this.setMuted(false); },
-          onStateChange: e => {
-            if (e.data === YT.PlayerState.ENDED) return this.next();
-            if (e.data === YT.PlayerState.PLAYING) { this.checkEnglish(); document.querySelector('.pbox').classList.remove('fading'); if (!this.muted && !this.hushed) { try { e.target.unMute(); e.target.setVolume(sound.VIDEO_MAIN); } catch {} } else if (this.hushed) { try { e.target.mute(); } catch {} } }
-          },
-          onError: () => setTimeout(() => this.switchTo(this.pick()), 300)   // can't be embedded: pick another
-        }
-      });
-    } else this.yt.loadVideoById(v.id);
-    // cut off at 3 minutes
-    clearInterval(this.capTimer);
-    // YouTube sometimes runs its own ads before a video; cap those at 30 seconds too
-    this.waiting = 0; this.lastT = 0;
-    this.capTimer = setInterval(() => {
-      if (this.adOn || this.held) return;
-      try {
-        const st = this.yt.getPlayerState();
-        if (st === YT.PlayerState.PLAYING) {
-          this.waiting = 0;
-          const t = this.yt.getCurrentTime(), d = this.yt.getDuration();
-          // move on at 3 minutes, at the very end, or if YouTube loops a Short back to the start
-          if (t >= this.MAX_SECONDS || (d > 0 && t >= d - 1) || (this.lastT > d - 3 && t < this.lastT - 5)) { this.lastT = 0; return this.next(); }
-          this.lastT = t;
-        }
-        else if (st !== YT.PlayerState.PAUSED && ++this.waiting >= 30) this.switchTo(this.pick());
-      } catch {}
-    }, 1000);
-  },
-  switchTo(k) {   // fade out, change video, fade back in when it starts
-    const pb = document.querySelector('.pbox');
-    this.switching = true;
-    pb.classList.add('fading');
-    clearInterval(this.capTimer);
-    setTimeout(() => { this.i = k; this.switching = false; this.play(); }, 700);
-    setTimeout(() => pb.classList.remove('fading'), 4000);   // safety net
-  },
-  upNext() {
-    const n = this.list.length;
-    $('upNext').innerHTML = [1, 2, 3, 4].filter(k => k < n).map(k => {
-      const v = this.list[(this.i + k) % n];
-      return `<li><button type="button" data-go="${(this.i + k) % n}"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy"><span><b>${esc(v.title)}</b><small>${esc(v.outlet)}</small></span></button></li>`;
-    }).join('');
-  },
-  next() {
-    if (this.switching) return;   // already moving on
-    this.played++;
-    if (this.played % this.AD_EVERY === 0) return this.ad();
-    this.advance(1);
-  },
-  advance(d) {
-    if (!this.list.length) return;
-    if (d > 0) { this.hist = (this.hist || []).concat(this.i).slice(-30); return this.switchTo(this.pick()); }
-    const back = (this.hist || []).pop();
-    this.switchTo(back >= 0 && back < this.list.length ? back : this.pick());
-  },
-  ad() {
-    // Ad break between videos (filled by an ad network once the site is approved); never longer than 30 seconds
-    clearInterval(this.capTimer); this.switching = true;
-    this.adOn = true; sound.level();
-    try { this.yt.pauseVideo(); } catch {}
-    $('pAd').hidden = false;
-    let left = Math.min(this.AD_SECONDS, 30);
-    const tick = () => { $('pAdCount').textContent = `Video resumes in ${left}`; if (left-- <= 0) { clearInterval(this.adTimer); $('pAd').hidden = true; this.adOn = false; this.switching = false; this.advance(1); } };
-    tick(); this.adTimer = setInterval(tick, 1000);
+  advance(d) {   // Prev / Next: the pane with the sound changes its video
+    const p = this.panes[this.active]; if (!p) return;
+    p.turn = 0;
+    if (d > 0) return this.change(p, this.pick(p));
+    const back = p.hist.pop(), v = back && (this.list.find(x => x.id === back) || { id: back, title: '' });
+    if (!v) return this.change(p, this.pick(p));
+    p.box.classList.add('fading'); setTimeout(() => this.load(p, v, true), 700);
   },
   setMuted(m) {
     this.muted = m;
-    try {
-      if (m) this.yt.mute();
-      else {
-        // unmute a few times while the player settles, and keep it playing
-        for (const ms of [0, 400, 1200, 2500]) setTimeout(() => { if (this.muted || this.hushed) return; try { this.yt.unMute(); this.yt.setVolume(sound.VIDEO_MAIN); if (this.yt.getPlayerState() === YT.PlayerState.PAUSED && !this.held && !this.adOn) this.yt.playVideo(); } catch {} }, ms);
-      }
-    } catch {}
     $('pMute').textContent = m ? 'Unmute video' : 'Mute video';
     $('pMute').setAttribute('aria-pressed', !m);
-    // quiet any random preview while the main player has sound
+    // quiet any random preview while the big videos have sound
     if (!m && current && mode !== 'row') { const f = current.querySelector('iframe'); if (f) sound.cmd(f, 'mute'); }
-    sound.level();
+    this.applySound();
   },
-  onActivate() { if (this.yt && this.muted) this.setMuted(false); },
-  // while a hovered preview plays with sound, the big video keeps playing but goes silent
-  // The big video goes silent for a reason ('row': a hovered preview row is playing with sound,
-  // 'offscreen': it's scrolled out of view) and gets its sound back when no reason is left.
-  hushFor: new Set(),
-  hush(why = 'row') { this.hushFor.add(why); this.hushed = true; try { this.yt?.mute(); } catch {} sound.level(); },
-  unhush(why = 'row') {
-    this.hushFor.delete(why);
-    if (!this.hushed || this.hushFor.size) return;
-    this.hushed = false;
-    if (!this.muted && !this.adOn) { try { this.yt.unMute(); this.yt.setVolume(sound.VIDEO_MAIN); } catch {} }
-    sound.level();
-  },
-  pause() { if (!this.yt || this.adOn) return; this.held = true; try { this.yt.pauseVideo(); } catch {} sound.level(); },
-  resume() { if (!this.held) return; this.held = false; try { this.yt.playVideo(); } catch {} sound.level(); }
+  onActivate() { if (this.muted) this.setMuted(false); else this.applySound(); },
+  // The big videos go silent for a reason ('row': a hovered preview has the sound) and get it back when no reason is left
+  hush(why = 'row') { this.hushFor.add(why); this.hushed = true; this.applySound(); },
+  unhush(why = 'row') { this.hushFor.delete(why); this.hushed = this.hushFor.size > 0; this.applySound(); },
+  pause() { this.held = true; this.panes.forEach(p => { try { p.yt.pauseVideo(); } catch {} }); this.applySound(); },
+  resume() { if (!this.held) return; this.held = false; this.panes.forEach(p => { if (!p.adOn) try { p.yt.playVideo(); } catch {} }); this.applySound(); }
 };
 $('pNext').onclick = () => main.advance(1);
 $('pPrev').onclick = () => main.advance(-1);

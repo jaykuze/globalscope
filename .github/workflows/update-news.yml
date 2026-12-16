@@ -5,7 +5,7 @@ on:
   workflow_dispatch:          # lets you press "Run workflow" by hand
   push:                       # and right away when the news-collecting code or outlet list changes
     branches: [main]
-    paths: ['scripts/fetch-news.mjs', 'scripts/viral.mjs', 'scripts/talked-about.mjs', 'outlets.json']
+    paths: ['scripts/fetch-news.mjs', 'scripts/top-viral.mjs', 'scripts/viral.mjs', 'scripts/talked-about.mjs', 'outlets.json']
 permissions:
   contents: write
 concurrency: update-news
