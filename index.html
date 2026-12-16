@@ -925,12 +925,18 @@ const main = {
     // cut off at 3 minutes
     clearInterval(this.capTimer);
     // YouTube sometimes runs its own ads before a video; cap those at 30 seconds too
-    this.waiting = 0;
+    this.waiting = 0; this.lastT = 0;
     this.capTimer = setInterval(() => {
       if (this.adOn || this.held) return;
       try {
         const st = this.yt.getPlayerState();
-        if (st === YT.PlayerState.PLAYING) { this.waiting = 0; if (this.yt.getCurrentTime() >= this.MAX_SECONDS) this.next(); }
+        if (st === YT.PlayerState.PLAYING) {
+          this.waiting = 0;
+          const t = this.yt.getCurrentTime(), d = this.yt.getDuration();
+          // move on at 3 minutes, at the very end, or if YouTube loops a Short back to the start
+          if (t >= this.MAX_SECONDS || (d > 0 && t >= d - 1) || (this.lastT > d - 3 && t < this.lastT - 5)) { this.lastT = 0; return this.next(); }
+          this.lastT = t;
+        }
         else if (st !== YT.PlayerState.PAUSED && ++this.waiting >= 30) this.switchTo(this.pick());
       } catch {}
     }, 1000);
