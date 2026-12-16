@@ -625,7 +625,8 @@ function render() {
       rows.splice(0, rows.length, ...keep);
     }
     const rank = o => o.viral ? 0 : (o.topical && topic !== 'top') ? 1 : 2;
-    rows.sort((a, b) => rank(a) - rank(b));
+    // specialist channels keep their listed order (for Podcasts, YouTube's own watch-time ranking)
+    rows.sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.order ?? 0) - (b.order ?? 0) : 0));
     // As few repeats as possible: the Shorts row picks one story per row first, then each row
     // takes its own stories nobody above has shown, then unused videos on the same subject.
     // Only a row that would still have fewer than MIN_ROW videos may repeat one.
