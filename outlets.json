@@ -288,6 +288,186 @@
      "tmz.com",
      "TMZ",
      "entertainment"
+    ],
+    [
+     "The MeidasTouch Podcast",
+     "meidastouch.com",
+     "MeidasTouch",
+     "podcasts"
+    ],
+    [
+     "The Joe Rogan Experience",
+     "joerogan.com",
+     "joerogan",
+     "podcasts"
+    ],
+    [
+     "Dr. Insanity Podcasts",
+     "drinsanity.com",
+     "DrInsanity",
+     "podcasts"
+    ],
+    [
+     "KILL TONY",
+     "killtony.com",
+     "KillTony",
+     "podcasts"
+    ],
+    [
+     "Rotten Mango",
+     "rottenmango.com",
+     "RottenMango",
+     "podcasts"
+    ],
+    [
+     "Financial Audit",
+     "financialaudit.show",
+     "FinancialAudit",
+     "podcasts"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "podcasts"
+    ],
+    [
+     "Shawn Ryan Show",
+     "shawnryanshow.com",
+     "ShawnRyanShow",
+     "podcasts"
+    ],
+    [
+     "The Diary Of A CEO",
+     "stevenbartlett.com",
+     "TheDiaryOfACEO",
+     "podcasts"
+    ],
+    [
+     "Smosh Pit",
+     "smosh.com/pit",
+     "SmoshPit",
+     "podcasts"
+    ],
+    [
+     "H3 Podcast",
+     "h3h3productions.com",
+     "h3podcast",
+     "podcasts"
+    ],
+    [
+     "Club Shay Shay",
+     "clubshayshay.com",
+     "ClubShayShay",
+     "podcasts"
+    ],
+    [
+     "This Past Weekend w/ Theo Von",
+     "theovon.com",
+     "TheoVon",
+     "podcasts"
+    ],
+    [
+     "The Pat McAfee Show",
+     "patmcafeeshow.com",
+     "ThePatMcAfeeShow",
+     "podcasts"
+    ],
+    [
+     "Timcast IRL",
+     "timcast.com",
+     "TimcastIRL",
+     "podcasts"
+    ],
+    [
+     "Murder, Mystery & Makeup",
+     "baileysarian.com",
+     "baileysarian",
+     "podcasts"
+    ],
+    [
+     "The Tucker Carlson Show",
+     "tuckercarlson.com",
+     "TuckerCarlson",
+     "podcasts"
+    ],
+    [
+     "The Megyn Kelly Show",
+     "megynkelly.com",
+     "MegynKelly",
+     "podcasts"
+    ],
+    [
+     "Gil's Arena",
+     "gilsarena.com",
+     "GilsArenaShow",
+     "podcasts"
+    ],
+    [
+     "Lex Fridman Podcast",
+     "lexfridman.com",
+     "lexfridman",
+     "podcasts"
+    ],
+    [
+     "Bad Friends",
+     "badfriendspod.com",
+     "BadFriends",
+     "podcasts"
+    ],
+    [
+     "PBD Podcast",
+     "valuetainment.com",
+     "PBDPodcast",
+     "podcasts"
+    ],
+    [
+     "Unsubscribe Podcast",
+     "unsubscribepodcast.com",
+     "UnsubscribePodcast",
+     "podcasts"
+    ],
+    [
+     "The Bulwark",
+     "thebulwark.com",
+     "thebulwark",
+     "podcasts"
+    ],
+    [
+     "The Philip DeFranco Show",
+     "defranco.com",
+     "PhilipDeFranco",
+     "podcasts"
+    ],
+    [
+     "Breaking Points",
+     "breakingpoints.com",
+     "breakingpoints",
+     "podcasts"
+    ],
+    [
+     "True Crime with Kendall Rae",
+     "kendallrae.com",
+     "KendallRae",
+     "podcasts"
+    ],
+    [
+     "StarTalk",
+     "startalkmedia.com",
+     "StarTalk",
+     "podcasts"
+    ],
+    [
+     "Distractible",
+     "distractible.show",
+     "Distractible",
+     "podcasts"
+    ],
+    [
+     "TigerBelly",
+     "tigerbelly.com",
+     "TigerBelly",
+     "podcasts"
     ]
    ]
   },
@@ -463,6 +643,12 @@
      "promiflash.de",
      "promiflash",
      "entertainment"
+    ],
+    [
+     "Hotel Matze",
+     "hotelmatze.de",
+     "HotelMatze",
+     "podcasts"
     ]
    ]
   },
@@ -690,6 +876,24 @@
      "empireonline.com",
      "EmpireMagazine",
      "entertainment"
+    ],
+    [
+     "The Rest Is Politics",
+     "goalhanger.com/politics",
+     "restispolitics",
+     "podcasts"
+    ],
+    [
+     "High Performance",
+     "thehighperformancepodcast.com",
+     "HighPerformancePodcast",
+     "podcasts"
+    ],
+    [
+     "The Overlap",
+     "theoverlap.tv",
+     "TheOverlap",
+     "podcasts"
     ]
    ]
   },
@@ -826,6 +1030,18 @@
      "tseries.com",
      "tseries",
      "entertainment"
+    ],
+    [
+     "The Ranveer Show",
+     "beerbiceps.com",
+     "BeerBiceps",
+     "podcasts"
+    ],
+    [
+     "Figuring Out with Raj Shamani",
+     "rajshamani.com",
+     "RajShamani",
+     "podcasts"
     ]
    ]
   },
@@ -1183,6 +1399,18 @@
      "multishow.globo.com",
      "multishow",
      "entertainment"
+    ],
+    [
+     "Flow Podcast",
+     "flowpodcast.com.br",
+     "FlowPodcast",
+     "podcasts"
+    ],
+    [
+     "Podpah",
+     "podpah.com.br",
+     "Podpah",
+     "podcasts"
     ]
    ]
   },
@@ -1268,6 +1496,18 @@
      "etcanada.com",
      "ETCanada",
      "entertainment"
+    ],
+    [
+     "Pod Meets World",
+     "podmeetsworld.ca",
+     "",
+     "podcasts"
+    ],
+    [
+     "Hockey Night Podcast",
+     "spittinchiclets.com",
+     "SpittinChiclets",
+     "podcasts"
     ]
    ]
   },
@@ -1483,6 +1723,12 @@
      "lasestrellas.tv",
      "LasEstrellasTV",
      "entertainment"
+    ],
+    [
+     "Escorpión Dorado",
+     "escorpiondorado.mx",
+     "ElEscorpionDorado",
+     "podcasts"
     ]
    ]
   },
@@ -1568,6 +1814,12 @@
      "abc.net.au/triplej",
      "triplej",
      "entertainment"
+    ],
+    [
+     "Shameless",
+     "shamelesspod.com",
+     "ShamelessPodcast",
+     "podcasts"
     ]
    ]
   },
@@ -1673,6 +1925,12 @@
      "los40.com",
      "LOS40",
      "entertainment"
+    ],
+    [
+     "La Pija y la Quinqui",
+     "lapijaylaquinqui.com",
+     "LaPijayLaQuinqui",
+     "podcasts"
     ]
    ]
   },
