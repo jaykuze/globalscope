@@ -35,7 +35,7 @@ button{cursor:pointer}
 <body>
 
 <style>
-.top{position:relative;z-index:5;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:6px solid var(--red);border-bottom:1px solid var(--line)}
+.top{position:relative;z-index:5;background:none;border-top:6px solid var(--red);border-bottom:1px solid var(--line);text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .bar1{display:flex;align-items:center;padding:12px 0 12px var(--pad)}
 .btxt{display:flex;flex-direction:column;position:relative;z-index:1;margin-left:clamp(-22px,-1.3vw,-10px)}
 .tagline,#updated{padding-left:clamp(14px,1.6vw,24px)}
@@ -64,9 +64,9 @@ button{cursor:pointer}
 .top h1{margin:0;font-size:clamp(36px,5.2vw,72px);line-height:1.05;font-stretch:112%;font-weight:800;letter-spacing:-.02em}
 .top small{color:var(--grey);font-size:14px;flex:1}
 @media(max-width:600px){.top small{order:3;flex-basis:100%}.top h1{flex:1}}
-.pick{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:none;font-weight:700;font-size:14px}
+.pick{min-height:28px;padding:0 10px;border-radius:999px;border:1.5px solid var(--ink);background:rgba(10,12,20,.55);font-weight:700;font-size:12px;white-space:nowrap}
 .pick:hover{background:var(--ink);color:var(--bg)}
-.snd{width:40px;height:40px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--soft);padding:0;flex:none}
+.snd{width:28px;height:28px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--soft);padding:0;flex:none}
 .snd:hover{border-color:var(--ink)}
 .hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(16px,2.5vw,32px);padding:22px var(--pad) 10px;align-items:start}
 .hero[hidden]{display:none}
@@ -102,13 +102,14 @@ button{cursor:pointer}
 @keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
 .snd .on{display:none}.snd[aria-pressed=true] .on{display:inline}.snd[aria-pressed=true] .off{display:none}
 .tabbar{display:flex;align-items:center;gap:clamp(14px,2vw,28px);padding:4px var(--pad) 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.tabbar .tools{padding:0;align-self:center}
+.tabbar .tools{padding:0;align-self:center;gap:6px}
+.snd svg{width:15px;height:15px}
 .tabs{display:flex;gap:clamp(8px,1.6vw,28px)}
-.xlate{display:flex;flex-direction:row;align-items:center;font-size:13px;color:var(--grey);gap:10px}
-.xlate b{font-size:clamp(14px,1.6vw,18px);color:var(--ink);font-stretch:112%}
-.xlate select{min-height:40px;max-width:170px;font-size:16px;padding:0 10px;border-radius:999px;border:2px solid var(--ink);background:var(--glass);color:var(--ink)}
+.xlate{display:flex;flex-direction:row;align-items:center;font-size:13px;color:var(--grey);gap:6px;margin-left:auto}
+.xlate b{font-size:13px;color:var(--ink);font-weight:700}
+.xlate select{min-height:28px;max-width:120px;font-size:13px;padding:0 6px;border-radius:999px;border:1.5px solid var(--ink);background:rgba(10,12,20,.55);color:var(--ink)}
 .xlate select option{background:var(--bg)}
-@media(max-width:700px){.tabbar{padding-bottom:10px;gap:10px}.tabbar .tabs{flex-basis:100%;justify-content:space-between}.xlate select{max-width:150px}}
+@media(max-width:700px){.tabbar{padding-bottom:10px;gap:8px}.tabbar .tabs{flex-basis:100%;justify-content:space-between}.xlate{margin-left:auto}}
 /* Hide Google Translate's own bar and highlights; the menu above controls it */
 .goog-te-banner-frame,iframe.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
 body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
@@ -131,9 +132,9 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 <div class="hgrid">
 <div class="hleft">
   <div class="bar1">
-    <a class="brand notranslate" href="#global" aria-label="Global Scope home"><svg class="logo" viewBox="0 0 170 122" aria-hidden="true">
+    <a class="brand notranslate" href="#global" aria-label="Global Scope home"><svg class="logo" viewBox="0 0 183 130" aria-hidden="true">
       <defs>
-        <clipPath id="lgLensClip"><circle cx="128" cy="40" r="24"/></clipPath>
+        <clipPath id="lgLensClip"><circle cx="118.2" cy="91.2" r="24"/></clipPath>
         <radialGradient id="lgGlass" cx="32%" cy="26%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset=".35" stop-color="#dff1ff" stop-opacity=".07"/><stop offset=".8" stop-color="#9fd0ff" stop-opacity=".04"/><stop offset="1" stop-color="#cfe8ff" stop-opacity=".3"/></radialGradient>
         <linearGradient id="lgChrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".22" stop-color="#b9c0cc"/><stop offset=".45" stop-color="#f4f6fa"/><stop offset=".62" stop-color="#7d8593"/><stop offset=".82" stop-color="#e3e7ee"/><stop offset="1" stop-color="#5d6472"/></linearGradient>
         <linearGradient id="lgChrome2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e9edf3"/><stop offset=".5" stop-color="#6d7482"/><stop offset="1" stop-color="#c9ced8"/></linearGradient>
@@ -141,26 +142,26 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
         <linearGradient id="lgCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f8fb"/><stop offset=".45" stop-color="#a7afbb"/><stop offset=".7" stop-color="#e2e6ec"/><stop offset="1" stop-color="#4a505c"/></linearGradient>
       </defs>
       <image href="earth-logo.png" x="0" y="0" width="120" height="120"/>
-      <g transform="rotate(55 128 40)">
-        <rect x="155.4" y="34.8" width="10" height="10.4" rx="1.5" fill="url(#lgCollar)"/>
-        <path d="M157.9 34.8v10.4M160.4 34.8v10.4M162.9 34.8v10.4" stroke="#3b404a" stroke-width=".7" opacity=".6"/>
-        <rect x="165" y="33.4" width="27" height="13.2" rx="6.6" fill="url(#lgGrip)" stroke="#3a0009" stroke-width=".8"/>
-        <path d="M169 36.4h18" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M171 44.4h15" stroke="#000" stroke-opacity=".3" stroke-width="1" stroke-linecap="round"/>
-        <circle cx="187.5" cy="40" r="1.7" fill="#2a0007" opacity=".7"/>
+      <g transform="rotate(28 118.2 91.2)">
+        <rect x="145.6" y="86.0" width="10" height="10.4" rx="1.5" fill="url(#lgCollar)"/>
+        <path d="M148.1 86.0v10.4M150.6 86.0v10.4M153.1 86.0v10.4" stroke="#3b404a" stroke-width=".7" opacity=".6"/>
+        <rect x="155.2" y="84.6" width="27" height="13.2" rx="6.6" fill="url(#lgGrip)" stroke="#3a0009" stroke-width=".8"/>
+        <path d="M159.2 87.6h18" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M161.2 95.6h15" stroke="#000" stroke-opacity=".3" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="177.7" cy="91.2" r="1.7" fill="#2a0007" opacity=".7"/>
       </g>
-      <circle cx="128" cy="40" r="24" fill="#030814" opacity=".75"/>
+      <circle cx="118.2" cy="91.2" r="24" fill="#030814" opacity=".75"/>
       <g clip-path="url(#lgLensClip)">
-        <image href="earth-logo.png" x="-99.58" y="-60.32" width="264.0" height="264.0"/>
-        <circle cx="128" cy="40" r="24" fill="url(#lgGlass)"/>
-        <path d="M109.6 35.1A19 19 0 0 1 121.5 22.1" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
-        <path d="M114.4 35.0A14.5 14.5 0 0 1 117.7 29.7" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
-        <path d="M145.9 46.5A19 19 0 0 1 137.5 56.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".35"/>
+        <image href="earth-logo.png" x="-110.07" y="-92.56" width="264.0" height="264.0"/>
+        <circle cx="118.2" cy="91.2" r="24" fill="url(#lgGlass)"/>
+        <path d="M99.9 86.3A19 19 0 0 1 111.7 73.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+        <path d="M104.6 86.3A14.5 14.5 0 0 1 108.0 81.0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+        <path d="M136.1 97.7A19 19 0 0 1 127.7 107.7" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".35"/>
       </g>
-      <circle cx="128" cy="40" r="26.6" fill="none" stroke="url(#lgChrome)" stroke-width="5.4"/>
-      <circle cx="128" cy="40" r="29.3" fill="none" stroke="#2c313b" stroke-width=".9" opacity=".8"/>
-      <circle cx="128" cy="40" r="23.9" fill="none" stroke="url(#lgChrome2)" stroke-width="1.2"/>
-      <path d="M102.3 30.6A27.4 27.4 0 0 1 124.2 12.9" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+      <circle cx="118.2" cy="91.2" r="26.6" fill="none" stroke="url(#lgChrome)" stroke-width="5.4"/>
+      <circle cx="118.2" cy="91.2" r="29.3" fill="none" stroke="#2c313b" stroke-width=".9" opacity=".8"/>
+      <circle cx="118.2" cy="91.2" r="23.9" fill="none" stroke="url(#lgChrome2)" stroke-width="1.2"/>
+      <path d="M92.5 81.8A27.4 27.4 0 0 1 114.4 64.1" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
     </svg><span class="btxt"><h1>Global Scope</h1><span class="tagline">Top stories, in video, from the biggest newsrooms</span><small id="updated"></small></span></a>
   </div>
 </div>
@@ -943,9 +944,10 @@ const main = {
   },
   switchTo(k) {   // fade out, change video, fade back in when it starts
     const pb = document.querySelector('.pbox');
+    this.switching = true;
     pb.classList.add('fading');
     clearInterval(this.capTimer);
-    setTimeout(() => { this.i = k; this.play(); }, 700);
+    setTimeout(() => { this.i = k; this.switching = false; this.play(); }, 700);
     setTimeout(() => pb.classList.remove('fading'), 4000);   // safety net
   },
   upNext() {
@@ -956,6 +958,7 @@ const main = {
     }).join('');
   },
   next() {
+    if (this.switching) return;   // already moving on
     this.played++;
     if (this.played % this.AD_EVERY === 0) return this.ad();
     this.advance(1);
@@ -968,12 +971,12 @@ const main = {
   },
   ad() {
     // Ad break between videos (filled by an ad network once the site is approved); never longer than 30 seconds
-    clearInterval(this.capTimer);
+    clearInterval(this.capTimer); this.switching = true;
     this.adOn = true; sound.level();
     try { this.yt.pauseVideo(); } catch {}
     $('pAd').hidden = false;
     let left = Math.min(this.AD_SECONDS, 30);
-    const tick = () => { $('pAdCount').textContent = `Video resumes in ${left}`; if (left-- <= 0) { clearInterval(this.adTimer); $('pAd').hidden = true; this.adOn = false; this.advance(1); } };
+    const tick = () => { $('pAdCount').textContent = `Video resumes in ${left}`; if (left-- <= 0) { clearInterval(this.adTimer); $('pAd').hidden = true; this.adOn = false; this.switching = false; this.advance(1); } };
     tick(); this.adTimer = setInterval(tick, 1000);
   },
   setMuted(m) {
