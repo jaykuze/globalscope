@@ -1522,10 +1522,10 @@ hero.addEventListener('pointerover', takeSound);
 
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
-let waitTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0;
+let waitTimer, blockTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0, soundBlocked = false;
 const LOAD_LIMIT = 8000;
 function armTimer(ms) {
-  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true; previewState = -1;
+  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true; previewState = -1; soundBlocked = false; clearTimeout(blockTimer);
   const f = current?.querySelector('iframe');
   if (!f || current.dataset.src !== 'yt') { timer = setTimeout(previewNext, ms + (f ? 1500 : 0)); return; }   // story shorts and Dailymotion
   pendingMs = ms;
@@ -1533,6 +1533,8 @@ function armTimer(ms) {
   // keep saying hello until the player answers (it starts listening at different moments)
   const knock = setInterval(() => { if (!pendingMs || previewStarted || !f.isConnected) return clearInterval(knock); hello(); }, 500);
   hello();
+  // the browser may refuse to start a video with sound (no click on the page yet): then start it silently
+  blockTimer = setTimeout(() => { if (pendingMs && !previewStarted && previewState !== 1 && f.isConnected) { soundBlocked = true; sound.cmd(f, 'mute'); sound.cmd(f, 'playVideo'); } }, 1500);
   waitTimer = setTimeout(() => { clearInterval(knock); if (pendingMs) { window.__gsWhy = 'never started (' + previewState + ',' + previewMuted + ')'; previewNext(); } }, LOAD_LIMIT);
 }
 addEventListener('message', e => {
@@ -1557,7 +1559,7 @@ addEventListener('message', e => {
   let t = d?.info?.currentTime;
   if (typeof d?.info?.muted === 'boolean') previewMuted = d.info.muted;
   // a hovered preview (with sound) only starts its clock once its sound is actually on
-  const needSound = mode === 'row' && sound.active && fullyVisible(current);
+  const needSound = mode === 'row' && sound.active && !soundBlocked && fullyVisible(current);
   if (state === 1 && !previewStarted && needSound && previewMuted) {
     if (Date.now() - lastUnmute > 700) { lastUnmute = Date.now(); sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); }
     return;
