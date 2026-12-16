@@ -868,11 +868,13 @@ function placeIss() {
   const b = document.querySelector('.bar1').getBoundingClientRect();
   const t = document.querySelector('.tabbar').getBoundingClientRect();
   const left = document.querySelector('.hleft').getBoundingClientRect();
-  const w = Math.max(left.width * 0.92, 360), h = w * 1891 / 3001;
+  const gap = Math.max(t.top - b.bottom, 80);
+  const w = Math.min(left.width * 0.95, gap * 3001 / 1891 * 1.7), h = w * 1891 / 3001;
   const mid = (b.bottom + t.top) / 2 + scrollY;
   Object.assign(el.style, { position: 'absolute', width: w + 'px', left: (left.left + (left.width - w) / 2) + 'px', top: (mid - h / 2) + 'px' });
 }
 addEventListener('resize', placeIss); addEventListener('load', placeIss); setTimeout(placeIss, 300);
+if (window.ResizeObserver) new ResizeObserver(() => placeIss()).observe(document.querySelector('header.top'));
 window.globalScope = { sound, get main() { return main; }, get mode() { return mode; } };   // handy for checking from the console
 $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute('aria-label', sound.on ? 'Music on' : 'Music off');
 {
