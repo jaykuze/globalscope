@@ -843,7 +843,7 @@ const sound = {
     // The player may still be starting up: ask a few times
     for (const ms of [100, 500, 1200, 2500]) setTimeout(() => {
       if (!this.active || !f.isConnected) return;
-      if (mode !== 'row' && main.audible()) return;   // main player is talking: keep random previews quiet
+      if (mode !== 'row') return;   // random previews are always silent
       try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*'); } catch {}
       this.cmd(f, 'unMute'); this.cmd(f, 'setVolume', [mode === 'row' ? this.VIDEO_CHOSEN : this.VIDEO_RANDOM]);
     }, ms);
@@ -868,7 +868,7 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
   const first = () => {
     sound.active = true; $('tapSound').hidden = true; main.onActivate();
     if (sound.on) sound.start();
-    if (current) { const f = current.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
+    if (current && mode === 'row') { const f = current.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
     removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
   };
   addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
@@ -1012,7 +1012,8 @@ $('pMute').onclick = () => main.setMuted(!main.muted);
 //  - Hover (or tap on a phone): that card plays, then each next card in that row that's
 //    on screen, 8 seconds each, until the last one in view. Then back to random.
 //  - A second tap on a phone, or a click, opens the full video.
-const PREVIEW_MS = 8000;
+const PREVIEW_MS = 8000;        // a hovered preview, with sound
+const RANDOM_MS = 3000;         // a random preview, silent, while the big player talks
 let mode = 'random', rowTrack = null, hoverTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -1025,14 +1026,14 @@ function play(c) {
   } else if (id && !preview && c.dataset.src === 'dm') {
     // Dailymotion's player can't set a volume, so with sound on it simply plays unmuted
     const f = document.createElement('iframe');
-    f.src = `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=${sound.active ? 'false' : 'true'}&controls=false&loop=true`;
+    f.src = `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=${sound.active && mode === 'row' ? 'false' : 'true'}&controls=false&loop=true`;
     f.allow = 'autoplay; fullscreen'; f.title = 'Preview'; f.tabIndex = -1;
     c.prepend(f);
   } else if (id && !preview) {
     const f = document.createElement('iframe');
     f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=8&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     // Random previews play at medium volume and chosen ones at full (after the first click/tap)
-    if (sound.active) f.addEventListener('load', () => sound.unmuteVideo(f));
+    if (sound.active && mode === 'row') f.addEventListener('load', () => sound.unmuteVideo(f));   // random previews stay silent
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
     c.prepend(f);
   }
@@ -1045,7 +1046,7 @@ function visibleCards(track) {
   const cards = track ? [...track.querySelectorAll('.card:not(.adcard)')] : [...document.querySelectorAll('#rows .card:not(.adcard), #topstories .card:not(.adcard)')];
   return cards.filter(c => {
     const r = c.getBoundingClientRect(), t = c.parentElement.getBoundingClientRect();
-    return r.width > 0 && r.top >= top - r.height * 0.25 && r.bottom <= innerHeight + r.height * 0.25
+    return r.width > 0 && r.top >= top - r.height * 0.35 && r.bottom <= innerHeight + r.height * 0.35   // mostly on screen
       && r.left >= t.left - 4 && r.right <= t.right + 4;
   });
 }
@@ -1064,7 +1065,7 @@ function previewNext() {
     next = list[Math.floor(Math.random() * list.length)];
   }
   if (next) play(next); else stop();
-  timer = setTimeout(previewNext, PREVIEW_MS);
+  timer = setTimeout(previewNext, mode === 'row' ? PREVIEW_MS : RANDOM_MS);
 }
 function startRow(c) {
   mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true); main.pause();
