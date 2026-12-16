@@ -5,7 +5,7 @@
 // outlet gets its Tranco popularity rank. The GitHub workflow downloads it.
 import { talkedAbout, COUNTRIES } from './talked-about.mjs';
 import { trends, viralRow, youtubePopular } from './viral.mjs';
-import { topViral } from './top-viral.mjs';
+import { topNews } from './top-viral.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const ROOT = new URL('../', import.meta.url);
@@ -399,10 +399,17 @@ for (const [n, m] of cfg.local.entries()) {
   await write(file, { updated, rankSource, outlets: outs });
 }
 
-// the most viral videos worldwide, for the three big videos at the top of the site
+// the most-watched news videos worldwide (top 200; the page plays the top 50 in English), for the three big videos at the top of the site
 {
-  const top = await topViral(allStories);
-  if (top.length) await write('data/top-viral.json', { updated, rankedBy: 'views per day: kworb.net YouTube 24-hour charts and YouTube view counts', videos: top });
+  const NEWSY = new Set(['stocks', 'finance']);
+  const news = [];
+  for (const [code, outs] of Object.entries(national)) for (const o of outs) {
+    if (o.viral || (o.topical || []).some(t => !NEWSY.has(t))) continue;
+    for (const st of o.stories || []) news.push({ ...st, outlet: st.outlet || o.name, country: code });
+  }
+  const top = topNews(news, 200);   // the page plays the top 50 in English
+  if (top.length) await write('data/top-viral.json', { updated, rankedBy: 'views per day since posted (YouTube view counts), news outlets only, last 48 hours', videos: top });
+  console.log(`Top news: ${top.length} videos from ${news.length} news stories`);
 }
 console.log('Feed errors this run:', JSON.stringify(feedErrors));
 await write('data/updated.json', { updated, rankSource, feedErrors, fetched: SHARDED ? cache.size : Object.keys(feedOk).length, collectors: SHARDED ? 'parallel' : 'single', failed: failedNames });

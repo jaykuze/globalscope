@@ -1133,16 +1133,17 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
 
 // Main player (top right): full videos, back to back, from one country's outlets.
 // United States by default; follows the nation picked on the National tab (Local stays US).
-// Three big videos side by side under the title. All three keep playing; the sound goes to one
-// at a time, left to right, 3 minutes each, then on to the next and round again. A video that
-// is longer than 3 minutes keeps playing silently after its turn. A pane gets a new video when
-// its video ends, or just before its next turn if it has already had one with this video.
-// English only (spoken or with English subtitles); an ad between some videos, 30 s at most.
+// Three big videos side by side under the title, picked at random from the 50 most-watched
+// English news videos worldwide (spoken English or English subtitles). Every 3 minutes all
+// three change together; the sound goes to one of them, moving left to right each time.
+// The top-50 list is reloaded every hour. An ad in one silent pane every few rounds, 30 s at most.
 const main = {
   api: null, list: [], panes: [], active: 0, muted: true, held: false, hushed: false, hushFor: new Set(),
   PANES: 3,
-  TURN_SECONDS: 180,  // each pane has the sound for 3 minutes
-  AD_EVERY: 3,        // an ad after every 3 videos in a pane
+  ROUND_SECONDS: 180, // all three change together every 3 minutes
+  TOP: 50,           // the 50 most-watched news videos
+  AD_EVERY: 3,        // an ad in one silent pane every 3 rounds
+  round: 0, roundT: 0, recent: [],
   AD_SECONDS: 15,     // ads never run longer than 30 seconds
   get yt() { return this.panes[this.active]?.yt; },
   audible() { const p = this.panes[this.active]; return !!p?.yt && sound.active && !this.muted && !this.held && !this.hushed && !p.adOn; },
@@ -1153,12 +1154,12 @@ const main = {
     });
     return this.api;
   },
-  // The most viral videos worldwide, best first (data/top-viral.json, updated every 15 minutes:
-  // most-viewed in the past 24 hours by YouTube's view counts). English only. If that list
-  // can't be loaded, the English videos on the page are used instead.
+  // The 50 most-watched news videos worldwide in English (data/top-viral.json: the newsrooms'
+  // videos ranked by views per day, updated on the server every 15 minutes, reloaded here hourly).
+  // If that list can't be loaded, the English videos on the page are used instead.
   async fromPage() {
     if (preview) return;
-    if (!this.viral || Date.now() - this.viralAt > 10 * 60e3) {
+    if (!this.viral || Date.now() - this.viralAt > 60 * 60e3) {
       try { this.viral = ((await getJSON('data/top-viral.json')).videos || []); this.viralAt = Date.now(); } catch { this.viral = this.viral || []; }
     }
     const seen = new Set(), list = [];
@@ -1168,37 +1169,43 @@ const main = {
       add({ id: c.dataset.id, title: c.querySelector('h3')?.textContent || '', outlet: c.querySelector('.src')?.textContent || '' }));
     if (!list.length) { $('hero').hidden = true; return; }
     $('hero').hidden = false;
-    this.list = list;
+    this.list = list.slice(0, Math.max(this.TOP, 12));
     if (!this.panes.length) this.build();
   },
-  shown: new Set(),   // viral videos already played this visit, so the panes work down the list
   build() {
     const box = $('panes');
     for (let n = 0; n < this.PANES; n++) {
       const el = document.createElement('div'); el.className = 'pane';
       el.innerHTML = `<div class="pbox"><div class="pp"></div><div class="padslot" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i></i></div><span class="ponair">Sound on</span></div>`;
       box.appendChild(el);
-      const pane = { n, el, box: el.querySelector('.pbox'), yt: null, id: null, hist: [], hadTurn: false, adOn: false, switching: false, played: 0, waiting: 0, lastT: 0, turn: 0, checked: '' };
-      // pointing at a pane gives it the sound right away, with a fresh 3 minutes
-      el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') this.setActive(n, true); });
-      el.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && this.active !== n) this.setActive(n, true); });
+      const pane = { n, el, box: el.querySelector('.pbox'), yt: null, id: null, hist: [], adOn: false, switching: false, played: 0, waiting: 0, lastT: 0, checked: '' };
+      // pointing at a pane gives it the sound right away
+      el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') this.setActive(n); });
+      el.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && this.active !== n) this.setActive(n); });
       this.panes.push(pane);
       this.load(pane, this.pick(pane));
     }
-    this.setActive(0, true);
+    this.setActive(0);
     clearInterval(this.tick); this.tick = setInterval(() => this.everySecond(), 1000);
   },
-  pick(pane) {   // the next most viral video that isn't showing and hasn't been played yet
-    const busy = new Set(this.panes.map(p => p.id));
-    let v = this.list.find(x => !busy.has(x.id) && !this.shown.has(x.id));
-    if (!v) { this.shown.clear(); v = this.list.find(x => !busy.has(x.id)) || this.list[0]; }   // went through them all: from the top again
-    if (v) this.shown.add(v.id);
+  // What every other pane is playing or about to play: a pane may never take one of these
+  taken(pane) { return new Set(this.panes.filter(p => p !== pane).flatMap(p => [p.id, p.next]).filter(Boolean)); },
+  pick(pane) {   // random from the top 50: never what another pane has, and not one of the last few shown
+    const busy = this.taken(pane); busy.add(pane.id);
+    const recent = new Set(this.recent);
+    let pool = this.list.filter(v => !busy.has(v.id) && !recent.has(v.id));
+    if (!pool.length) pool = this.list.filter(v => !busy.has(v.id));
+    const v = pool[Math.floor(Math.random() * pool.length)];
+    if (!v) return null;   // nothing free: this pane keeps what it has
+    pane.next = v.id;      // reserved right away, so the other panes can't pick it too
+    this.recent = this.recent.concat(v.id).slice(-Math.min(15, Math.max(0, this.list.length - 6)));
     return v;
   },
   async load(pane, v, back = false) {
-    if (!v) return;
+    if (v && this.taken(pane).has(v.id)) v = this.pick(pane);   // last check: never the same video as another pane
+    if (!v) { pane.next = null; pane.box.classList.remove('fading'); return; }
     if (!back && pane.id) pane.hist = pane.hist.concat(pane.id).slice(-30);
-    Object.assign(pane, { id: v.id, hadTurn: false, waiting: 0, lastT: 0 });
+    Object.assign(pane, { id: v.id, next: null, waiting: 0, lastT: 0 });
     pane.box.title = v.title + (v.outlet ? ' · ' + v.outlet : '');
     await this.ensureApi();
     if (!pane.yt) {
@@ -1220,7 +1227,6 @@ const main = {
   change(pane, v) {
     if (pane.switching || pane.adOn) return;
     pane.switching = true; pane.box.classList.add('fading');
-    if (!v && ++pane.played % this.AD_EVERY === 0) return setTimeout(() => this.ad(pane), 700);
     setTimeout(() => { pane.switching = false; this.load(pane, v || this.pick(pane)); }, 700);
     setTimeout(() => pane.box.classList.remove('fading'), 4000);   // safety net
   },
@@ -1238,18 +1244,25 @@ const main = {
     };
     tick(); pane.adTimer = setInterval(tick, 1000);
   },
-  ended(pane) {
-    if (pane.n === this.active) this.nextTurn();
-    this.change(pane);
-  },
+  ended(pane) { this.change(pane, this.pick(pane)); },   // finished before the 3 minutes: another one in that pane
   nextTurn() { this.setActive((this.active + 1) % this.panes.length); },
-  setActive(n, byMouse = false) {
-    const p = this.panes[n]; if (!p) return;
-    const moved = n !== this.active;
-    this.active = n; p.turn = 0;
-    if (moved && p.hadTurn && !byMouse) this.change(p);   // each sound turn gets a fresh video
+  setActive(n) {
+    if (!this.panes[n]) return;
+    this.active = n;
     this.panes.forEach(q => q.el.classList.toggle('speaking', q.n === n));
     this.applySound();
+  },
+  // every 3 minutes: all three change together and the sound moves one pane to the right
+  newRound() {
+    this.round++; this.roundT = 0;
+    const next = (this.active + 1) % this.panes.length;
+    const adPane = this.round % this.AD_EVERY === 0 ? this.panes.find(p => p.n !== next) : null;
+    for (const p of this.panes) { p.switching = false; p.played = 0; }
+    for (const p of this.panes) {
+      if (p === adPane) { p.switching = true; p.box.classList.add('fading'); setTimeout(() => this.ad(p), 700); }
+      else this.change(p, this.pick(p));
+    }
+    this.setActive(next);
   },
   applySound() {
     this.panes.forEach(p => {
@@ -1264,6 +1277,8 @@ const main = {
   },
   everySecond() {
     if (this.held) return;
+    if (++this.roundT >= this.ROUND_SECONDS) this.newRound();
+    if (this.viralAt && Date.now() - this.viralAt > 60 * 60e3) this.fromPage();   // hourly: a fresh top 50
     for (const p of this.panes) {
       if (p.adOn || p.switching || !p.yt?.getPlayerState) continue;
       try {
@@ -1274,7 +1289,6 @@ const main = {
           // the very end, or YouTube looping a Short back to the start, counts as the end
           if ((d > 0 && t >= d - 1) || (d > 0 && p.lastT > d - 3 && t < p.lastT - 5)) { p.lastT = 0; this.ended(p); continue; }
           p.lastT = t;
-          if (p.n === this.active && !this.hushed) { p.hadTurn = true; if (++p.turn >= this.TURN_SECONDS) this.nextTurn(); }
         } else if (st !== YT.PlayerState.PAUSED) {
           ++p.waiting;
           if (p.waiting % 4 === 0) try { p.yt.playVideo(); } catch {}                     // nudge a video that hasn't started
@@ -1315,12 +1329,11 @@ const main = {
     };
     setTimeout(look, 600);
   },
-  advance(d) {   // Prev / Next: the pane with the sound changes its video
+  advance(d) {   // Next: all three change now. Prev: the pane with the sound goes back to its last video
+    if (d > 0) return this.newRound();
     const p = this.panes[this.active]; if (!p) return;
-    p.turn = 0;
-    if (d > 0) return this.change(p, this.pick(p));
     const back = p.hist.pop(), v = back && (this.list.find(x => x.id === back) || { id: back, title: '' });
-    if (!v) return this.change(p, this.pick(p));
+    if (!v) return;
     p.box.classList.add('fading'); setTimeout(() => this.load(p, v, true), 700);
   },
   setMuted(m) {
