@@ -36,25 +36,27 @@ button{cursor:pointer}
 
 <style>
 .top{position:relative;z-index:5;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:6px solid var(--red);border-bottom:1px solid var(--line)}
-.bar1{display:flex;align-items:center;gap:16px;padding:12px var(--pad) 6px;flex-wrap:wrap}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,40%);gap:clamp(14px,2vw,28px);align-items:stretch;padding-right:var(--pad);border-bottom:1px solid var(--line)}
-.hleft{display:flex;flex-direction:column;justify-content:space-between}
+.bar1{display:flex;align-items:center;padding:12px 0 12px var(--pad)}
+.btxt{display:flex;flex-direction:column;position:relative;z-index:1;margin-left:clamp(-30px,-2.2vw,-16px)}
+.tagline,#updated{padding-left:8px}
+.tagline{font-size:clamp(14px,1.25vw,18px);color:#d6dbe6;font-weight:600;text-shadow:0 1px 6px #000;margin-top:2px}
+#updated{font-size:13px;color:var(--grey);margin-top:2px}
+.hgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:start;border-bottom:1px solid var(--line)}
+.hleft{display:flex;flex-direction:column}
 .hgrid:has(.hright[hidden]){grid-template-columns:1fr;padding-right:0}
-.hleft{container-type:inline-size}
-@container (max-width:900px){.tabbar{grid-template-columns:minmax(0,1fr) auto}.tabbar .tabs{grid-column:1/-1}}
-@container (max-width:560px){.tabs span{display:none}.tabbar{grid-template-columns:1fr}.xlate{flex-direction:row;align-items:center;gap:10px}.xlate select{max-width:none;flex:1}}
-.hright{padding:14px 0;align-self:end}
+.hright{padding:0}
+.hright .pbox{border-radius:0 0 0 14px;max-height:62vh}
 #topstories .row{border-bottom:0;padding-top:12px}
 #topstories .adcard .house{padding:10px;gap:4px}#topstories .adcard .house b{font-size:13px}#topstories .adcard .house span,#topstories .adcard .house em{font-size:12px}
 #topstories .track{grid-auto-columns:calc((100% - 9 * var(--gap)) / 10)}
 @media (max-width:1300px){#topstories .track{grid-auto-columns:calc((100% - 7 * var(--gap)) / 8)}}
 @media (max-width:1000px){#topstories .track{grid-auto-columns:calc((100% - 5 * var(--gap)) / 6)}}
-#updated{min-width:150px}
+
 @media (max-width:700px){#topstories .track{grid-auto-columns:42%}}.hright[hidden]{display:none}
-@media(max-width:900px){.hgrid{grid-template-columns:1fr;padding-right:0}.hright{padding:4px var(--pad) 14px}.hleft{border-bottom:1px solid var(--line)}}
+@media(max-width:900px){.hgrid{grid-template-columns:1fr}.hright{padding:0 var(--pad) 14px}.hright .pbox{border-radius:14px}}
 .brand{display:flex;align-items:center;text-decoration:none;color:inherit}
 .logo{width:clamp(96px,10vw,150px);height:auto;flex:none;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7))}
-.brand h1{position:relative;z-index:1;margin-left:clamp(-30px,-2.2vw,-16px);text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.brand h1{text-shadow:0 2px 10px rgba(0,0,0,.9);white-space:nowrap}
 .tools{display:flex;align-items:center;gap:10px;align-self:end;padding-bottom:4px}
 .pinfo{position:absolute;left:0;right:0;top:0;z-index:3;padding:12px 16px 30px;background:linear-gradient(rgba(0,0,0,.78),transparent);pointer-events:none;transition:opacity .5s}
 .pbox.quiet .pinfo{opacity:0}.pbox:hover .pinfo{opacity:1}
@@ -97,14 +99,14 @@ button{cursor:pointer}
 .tapsound[hidden]{display:none}
 @keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
 .snd .on{display:none}.snd[aria-pressed=true] .on{display:inline}.snd[aria-pressed=true] .off{display:none}
-.tabbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:12px;padding:0 var(--pad)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.xlate{display:flex;flex-direction:column;font-size:13px;color:var(--grey);gap:2px}
+.tabbar{display:flex;align-items:center;gap:clamp(14px,2vw,28px);padding:4px var(--pad) 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabbar .tools{padding:0;align-self:center}
+.tabs{display:flex;gap:clamp(8px,1.6vw,28px)}
+.xlate{display:flex;flex-direction:row;align-items:center;font-size:13px;color:var(--grey);gap:10px}
 .xlate b{font-size:clamp(14px,1.6vw,18px);color:var(--ink);font-stretch:112%}
 .xlate select{min-height:40px;max-width:170px;font-size:16px;padding:0 10px;border-radius:999px;border:2px solid var(--ink);background:var(--glass);color:var(--ink)}
 .xlate select option{background:var(--bg)}
-@media(max-width:1100px){.tabbar{grid-template-columns:1fr auto}.tabbar .tabs{grid-column:1/-1}}
-@media(max-width:600px){.tabbar{grid-template-columns:1fr}.xlate{flex-direction:row;align-items:center;gap:10px;padding-bottom:8px}.xlate select{max-width:none;flex:1}}
+@media(max-width:700px){.tabbar{padding-bottom:10px;gap:10px}.tabbar .tabs{flex-basis:100%;justify-content:space-between}.xlate select{max-width:150px}}
 /* Hide Google Translate's own bar and highlights; the menu above controls it */
 .goog-te-banner-frame,iframe.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
 body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
@@ -162,9 +164,24 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
       <circle cx="76" cy="50" r="34.3" fill="none" stroke="#2c313b" stroke-width=".9" opacity=".8"/>
       <circle cx="76" cy="50" r="28.9" fill="none" stroke="url(#lgChrome2)" stroke-width="1.2"/>
       <path d="M45.6 38.9A32.4 32.4 0 0 1 71.5 17.9" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
-    </svg><h1>Global Scope</h1></a>
-    <small id="updated">Top stories, in video, from the biggest newsrooms</small>
+    </svg><span class="btxt"><h1>Global Scope</h1><span class="tagline">Top stories, in video, from the biggest newsrooms</span><small id="updated"></small></span></a>
   </div>
+</div>
+<div class="hright" id="hero" hidden aria-label="Main video player">
+    <div class="pbox">
+      <div id="mainPlayer"></div>
+      <div class="padslot" id="pAd" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i id="pAdCount"></i></div>
+    <div class="pinfo" id="pInfo"><p class="kicker">Now playing · <span id="npCountry">United States</span></p><p class="nptitle" id="npTitle">Loading the latest videos…</p><p id="npOutlet" class="npout"></p></div>
+    <div class="pctl" aria-label="Player controls">
+      <button type="button" id="pPrev" aria-label="Previous video">‹ Previous</button>
+      <button type="button" id="pMute" aria-pressed="false">Unmute video</button>
+      <button type="button" id="pNext" aria-label="Next video">Next ›</button>
+    </div>
+    </div>
+    <ol class="upnext" id="upNext" hidden></ol>
+  </div>
+</div>
+<div class="hlow">
   <div class="tabbar">
   <nav class="tabs" role="tablist" aria-label="News sections">
     <button role="tab" id="tab-global" data-view="global" aria-selected="true"><b>Global</b><span>Biggest economies, by GDP</span></button>
@@ -188,22 +205,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
     <button class="snd" id="soundBtn" aria-pressed="false" aria-label="Music" title="Music on/off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg></button>
   </div>
   </div>
-</div>
-  <div class="hright" id="hero" hidden aria-label="Main video player">
-    <div class="pbox">
-      <div id="mainPlayer"></div>
-      <div class="padslot" id="pAd" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i id="pAdCount"></i></div>
-    <div class="pinfo" id="pInfo"><p class="kicker">Now playing · <span id="npCountry">United States</span></p><p class="nptitle" id="npTitle">Loading the latest videos…</p><p id="npOutlet" class="npout"></p></div>
-    <div class="pctl" aria-label="Player controls">
-      <button type="button" id="pPrev" aria-label="Previous video">‹ Previous</button>
-      <button type="button" id="pMute" aria-pressed="false">Unmute video</button>
-      <button type="button" id="pNext" aria-label="Next video">Next ›</button>
-    </div>
-    </div>
-    <ol class="upnext" id="upNext" hidden></ol>
-  </div>
-</div>
-<div class="hlow">
+
   <div id="gt" hidden></div>
   <nav class="topics" id="topics" aria-label="News topics"></nav>
   <div id="topstories"></div>
