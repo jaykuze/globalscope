@@ -98,8 +98,9 @@ button{cursor:pointer}
 .pane .pbox{border-radius:0;box-shadow:none}
 .pane .pbox::after{content:"";position:absolute;inset:0;z-index:3;border:3px solid transparent;pointer-events:none;transition:border-color .4s}
 .pane.speaking .pbox::after{border-color:var(--red)}
-.ponair{position:absolute;left:10px;bottom:10px;z-index:4;display:none;pointer-events:none;font-size:12px;font-weight:800;color:#fff;background:var(--red);padding:3px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
-.pane.speaking .ponair{display:block}
+.ponair{position:absolute;left:10px;bottom:10px;z-index:4;font:inherit;font-size:12px;font-weight:800;color:#fff;background:var(--red);border:0;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.6);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.ponair.off{background:#333}
+.pane.badge .ponair{opacity:1;visibility:visible;transition:opacity .2s}
 .trio .pctl{border-radius:0}
 @media(max-width:700px){.trio .panes{grid-template-columns:repeat(3,86%);overflow-x:auto;scroll-snap-type:x mandatory}.pane{scroll-snap-align:start}}
 .padslot{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#2a2f45,#0b0e1a);display:grid;place-items:center;text-align:center;padding:20px}
@@ -1123,7 +1124,7 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
 {
   // The first click or tap anywhere switches sound on: music (if on) and preview audio
   const first = () => {
-    sound.active = true; $('tapSound').hidden = true; main.onActivate();
+    sound.active = true; sound.activatedAt = Date.now(); $('tapSound').hidden = true; main.onActivate(); main.showBadge(main.panes[main.active]);
     if (sound.on) sound.start();
     if (current && mode === 'row') { const f = current.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
     removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
@@ -1176,11 +1177,18 @@ const main = {
     const box = $('panes');
     for (let n = 0; n < this.PANES; n++) {
       const el = document.createElement('div'); el.className = 'pane';
-      el.innerHTML = `<div class="pbox"><div class="pp"></div><div class="padslot" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i></i></div><span class="ponair">Sound on</span></div>`;
+      el.innerHTML = `<div class="pbox"><div class="pp"></div><div class="padslot" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i></i></div><button type="button" class="ponair" aria-label="Mute or unmute this video">Sound on</button></div>`;
       box.appendChild(el);
       const pane = { n, el, box: el.querySelector('.pbox'), yt: null, id: null, hist: [], adOn: false, switching: false, played: 0, waiting: 0, lastT: 0, checked: '' };
       // pointing at a pane gives it the sound right away
       el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') this.setActive(n); });
+      // the little "Sound on" badge: shows for 3 seconds, and a click on it mutes / unmutes
+      el.querySelector('.ponair').addEventListener('click', e => {
+        e.stopPropagation();
+        if (Date.now() - (sound.activatedAt || 0) < 400) return this.showBadge(pane);   // that click just switched sound on
+        if (this.active !== n) this.setActive(n);
+        this.setMuted(!this.muted); this.showBadge(pane);
+      });
       el.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && this.active !== n) this.setActive(n); });
       this.panes.push(pane);
       this.load(pane, this.pick(pane));
@@ -1216,7 +1224,7 @@ const main = {
           onReady: e => { e.target.mute(); e.target.setVolume(sound.VIDEO_MAIN); e.target.playVideo(); this.applySound(); },
           onStateChange: e => {
             if (e.data === YT.PlayerState.ENDED) return this.ended(pane);
-            if (e.data === YT.PlayerState.PLAYING) { pane.box.classList.remove('fading'); this.checkEnglish(pane); this.applySound(); }
+            if (e.data === YT.PlayerState.PLAYING) { pane.box.classList.remove('fading'); this.checkEnglish(pane); this.applySound(); if (pane.n === this.active && pane.badgeFor !== pane.id) { pane.badgeFor = pane.id; this.showBadge(pane); } }
           },
           onError: () => setTimeout(() => this.change(pane, this.pick(pane)), 300)   // can't be embedded: another one
         }
@@ -1248,9 +1256,21 @@ const main = {
   nextTurn() { this.setActive((this.active + 1) % this.panes.length); },
   setActive(n) {
     if (!this.panes[n]) return;
+    const moved = n !== this.active;
     this.active = n;
     this.panes.forEach(q => q.el.classList.toggle('speaking', q.n === n));
     this.applySound();
+    if (moved) this.showBadge(this.panes[n]);
+  },
+  showBadge(pane) {   // "Sound on" (or "Sound off") on the pane with the sound, for 3 seconds
+    if (!pane) return;
+    const b = pane.el.querySelector('.ponair');
+    const off = this.muted || !sound.active;
+    b.textContent = off ? 'Sound off' : 'Sound on'; b.classList.toggle('off', off);
+    b.setAttribute('aria-label', off ? 'Unmute this video' : 'Mute this video');
+    this.panes.forEach(q => { if (q !== pane) q.el.classList.remove('badge'); });
+    pane.el.classList.add('badge');
+    clearTimeout(pane.badgeTimer); pane.badgeTimer = setTimeout(() => pane.el.classList.remove('badge'), 3000);
   },
   // every 3 minutes: all three change together and the sound moves one pane to the right
   newRound() {
