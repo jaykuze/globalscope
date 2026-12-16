@@ -87,23 +87,58 @@ async function feed(url) {
     return xml.split('<entry>').slice(1).map(e => ({
       id: tag(e, 'yt:videoId'),
       title: tag(e, 'title'),
-      desc: tag(e, 'media:description').split('\n').map(s => s.trim()).filter(Boolean)
-        .filter(s => !/^https?:\/\/|subscribe|follow us|download the|^#|watch more|►/i.test(s))[0] || '',
+      desc: firstLine(tag(e, 'media:description')),
       published: tag(e, 'published')
     })).filter(v => v.id && v.title);
   } catch { return []; }
 }
 
-async function stories(uc, max) {
-  const t = uc.slice(2);
-  // One request per channel: YouTube's feed of its newest 15 videos
-  const lists = [await feed(`https://www.youtube.com/feeds/videos.xml?channel_id=${uc}`)];
+const YT_KEY = process.env.YT_API_KEY || '';
+// With a YouTube API key, the first run of each hour fetches each channel's last 50 videos
+// (about 400 quota units an hour, well inside YouTube's free 10,000 a day).
+const DEEP = !!YT_KEY && new Date().getUTCMinutes() < 15;
+const firstLine = d => d.split('\n').map(s => s.trim()).filter(Boolean)
+  .filter(s => !/^https?:\/\/|subscribe|follow us|download the|^#|watch more|►/i.test(s))[0] || '';
+const short = d => d.length > 160 ? d.slice(0, 157).trimEnd() + '…' : d;
+
+async function ytStories(uc) {
+  if (DEEP) {
+    try {
+      const j = JSON.parse(await get(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=UU${uc.slice(2)}&key=${YT_KEY}`));
+      return (j.items || []).map(i => i.snippet).filter(sn => sn && !/^(Private|Deleted) video$/.test(sn.title))
+        .map(sn => ({ id: sn.resourceId.videoId, title: sn.title, desc: firstLine(sn.description || ''), published: sn.publishedAt }));
+    } catch (e) { console.warn('  YouTube API:', e.message); }
+  }
+  // Free feed of the newest 15 videos
+  const list = await feed(`https://www.youtube.com/feeds/videos.xml?channel_id=${uc}`);
   await sleep(2800);   // spread requests out: YouTube cuts off bursts
-  const seen = new Map();
-  for (const v of lists.flat()) if (!seen.has(v.id)) seen.set(v.id, v);
-  return [...seen.values()].filter(v => v.desc)
-    .sort((a, b) => b.published.localeCompare(a.published)).slice(0, max)
-    .map(v => ({ ...v, desc: v.desc.length > 160 ? v.desc.slice(0, 157).trimEnd() + '…' : v.desc }));
+  return list;
+}
+
+// Dailymotion: many outlets (especially outside the US) post official videos there.
+// Find the outlet's verified account once, then read its newest videos (public API, no key).
+const norm = x => x.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+async function dmUser(name, domain) {
+  const key = 'dm:' + domain;
+  if (key in ids) return ids[key];
+  let user = null;
+  try {
+    const q = name.replace(/\(.*?\)/g, '').trim();
+    const j = JSON.parse(await get(`https://api.dailymotion.com/users?search=${encodeURIComponent(q)}&fields=id,username,screenname,verified,videos_total&limit=10`));
+    const want = norm(q), site = norm(domain.split('.')[0]);
+    const hit = (j.list || []).find(u => u.verified && u.videos_total > 20 &&
+      (norm(u.screenname).includes(want) || want.includes(norm(u.screenname)) || norm(u.username).includes(site)));
+    user = hit ? hit.id : null;
+  } catch {}
+  ids[key] = user;
+  return user;
+}
+async function dmStories(user) {
+  try {
+    const j = JSON.parse(await get(`https://api.dailymotion.com/user/${user}/videos?fields=id,title,description,created_time&sort=recent&limit=50`));
+    return (j.list || []).map(v => ({ id: v.id, src: 'dm', title: v.title, desc: firstLine(v.description || ''),
+      published: new Date(v.created_time * 1000).toISOString() }));
+  } catch { return []; }
 }
 
 const START = Date.now(), BUDGET_MS = 12 * 60 * 1000;   // stop asking YouTube after 12 minutes
@@ -124,12 +159,19 @@ async function build([name, domain, handle, daily, src], max, order) {
   const o = { id: slug(domain + '-' + name), name, domain, rank: rankOf(domain), order,
     daily: daily ?? null, dailySource: daily ? cfg.sources[src] : null, stories: [] };
   const key = handle || domain;
-  try {
-    if (!cache.has(key)) cache.set(key, overBudget() ? Promise.resolve([]) : channelId(name, domain, handle).then(uc => stories(uc, max)));
-    o.stories = await cache.get(key);
-  } catch (e) { console.warn(`  ✗ ${name}: ${e.message}`); }
-  if (!o.stories.length) failedNames.push(name);
-  if (!o.stories.length && previous.has(domain)) { o.stories = previous.get(domain).slice(0, max); console.log(`  ↺ ${name}: kept last stories`); }
+  if (!cache.has(key)) cache.set(key, (async () => {
+    if (overBudget()) return [];
+    const found = [];
+    try { found.push(...await ytStories(await channelId(name, domain, handle))); } catch (e) { console.warn(`  ✗ ${name} (YouTube): ${e.message}`); }
+    try { const u = await dmUser(name, domain); if (u) found.push(...await dmStories(u)); } catch {}
+    return found;
+  })());
+  const fresh = (await cache.get(key)).filter(v => v.id && v.title && v.desc);
+  if (!fresh.length) failedNames.push(name);
+  // Add to what we already had, so rows keep filling up between updates
+  const all = new Map();
+  for (const v of [...(previous.get(domain) || []), ...fresh]) all.set((v.src || 'yt') + ':' + v.id, { ...v, desc: short(v.desc) });
+  o.stories = [...all.values()].sort((a, b) => b.published.localeCompare(a.published)).slice(0, max);
   return o;
 }
 // Rank: Tranco position first (lower = more traffic); unknown keeps listed order
@@ -152,7 +194,7 @@ const rankSource = tranco.size ? 'Tranco list (Cloudflare Radar, Chrome UX Repor
 const national = {};
 for (const [code, c] of Object.entries(cfg.countries)) {
   console.log('National:', c.name);
-  national[code] = sortRank(await pool(c.outlets, 1, (o, i) => build(o, 30, i)));
+  national[code] = sortRank(await pool(c.outlets, 1, (o, i) => build(o, 50, i)));
   await write(`data/national/${code}.json`, { updated, rankSource, outlets: national[code] });
 }
 
@@ -174,7 +216,7 @@ function mix(outlets, max) {
 const globalRows = cfg.gdp.filter(([code]) => national[code]).map(([code, gdp], i) => ({
   id: 'country-' + code, code, name: cfg.countries[code].name, gdp, order: i,
   outlets: national[code].map(o => o.name),
-  stories: mix(national[code], 30)
+  stories: mix(national[code], 80)
 }));
 await write('data/global.json', { updated, rankSource, gdpSource: cfg.gdpSource, outlets: globalRows });
 
@@ -185,7 +227,7 @@ for (const [n, m] of cfg.local.entries()) {
   let exists = true; try { await readFile(new URL(file, ROOT)); } catch { exists = false; }
   if (exists && n % 4 !== turn) continue;
   console.log('Local:', m.city, m.state);
-  await write(`data/local/${slug(m.city + '-' + m.state)}.json`, { updated, rankSource, outlets: sortRank(await pool(m.outlets, 1, (o, i) => build(o, 20, i))) });
+  await write(`data/local/${slug(m.city + '-' + m.state)}.json`, { updated, rankSource, outlets: sortRank(await pool(m.outlets, 1, (o, i) => build(o, 30, i))) });
 }
 
 console.log('Feed errors this run:', JSON.stringify(feedErrors));

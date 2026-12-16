@@ -185,7 +185,7 @@ main{padding:4px 0 48px;min-height:50vh}
 <style>
 .foot{padding:20px var(--pad) 40px;color:var(--grey);font-size:13px;max-width:900px;text-shadow:0 1px 3px #000}
 </style>
-<footer class="foot">Background: Earth photographed from the International Space Station, courtesy of NASA. Global ranks countries by GDP (IMF, October 2026). Outlets are ranked by website traffic using the Tranco list, a research ranking built from Cloudflare Radar, Google's Chrome UX Report and other traffic sources, refreshed daily. Where Similarweb has published visit estimates, the average daily visits are shown too. Videos play from each outlet's official YouTube channel; tap a card again to watch the full story there. <a href="privacy.html">Privacy policy</a></footer>
+<footer class="foot">Background: Earth photographed from the International Space Station, courtesy of NASA. Global ranks countries by GDP (IMF, October 2026). Outlets are ranked by website traffic using the Tranco list, a research ranking built from Cloudflare Radar, Google's Chrome UX Report and other traffic sources, refreshed daily. Where Similarweb has published visit estimates, the average daily visits are shown too. Videos play from each outlet's official YouTube or Dailymotion channel; tap a card again to watch the full story there. <a href="privacy.html">Privacy policy</a></footer>
 
 <script>
 {
@@ -253,10 +253,12 @@ function stat(o) {
 }
 function card(s) {
   const v = encodeURIComponent(s.id);
-  const media = s.id
-    ? `<img src="https://i.ytimg.com/vi/${v}/hq720.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v}/hqdefault.jpg'">`
-    : `<div class="ph" style="--h:${s.hue}"></div>`;
-  return `<a class="card" href="${s.id ? 'https://www.youtube.com/watch?v=' + v : '#'}" target="_blank" rel="noopener" data-id="${esc(s.id)}">
+  const dm = s.src === 'dm';   // Dailymotion video; everything else is YouTube
+  const media = !s.id ? `<div class="ph" style="--h:${s.hue}"></div>`
+    : dm ? `<img src="https://www.dailymotion.com/thumbnail/video/${v}" alt="" loading="lazy">`
+    : `<img src="https://i.ytimg.com/vi/${v}/hq720.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v}/hqdefault.jpg'">`;
+  const href = !s.id ? '#' : dm ? 'https://www.dailymotion.com/video/' + v : 'https://www.youtube.com/watch?v=' + v;
+  return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}">
     ${media}<time>${ago(s.published)}</time><span class="play" aria-hidden="true"></span>
     <div class="info">${s.outlet ? `<b class="src">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
@@ -485,7 +487,13 @@ function play(c) {
   if (current === c) return;
   stop(); current = c; c.classList.add('on'); sound.level();
   const id = c.dataset.id;
-  if (id && !preview) {
+  if (id && !preview && c.dataset.src === 'dm') {
+    // Dailymotion's player can't set a volume, so with sound on it simply plays unmuted
+    const f = document.createElement('iframe');
+    f.src = `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=${sound.on ? 'false' : 'true'}&controls=false&loop=true`;
+    f.allow = 'autoplay; fullscreen'; f.title = 'Preview'; f.tabIndex = -1;
+    c.prepend(f);
+  } else if (id && !preview) {
     const f = document.createElement('iframe');
     f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=8&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     // With sound on, random previews play at medium volume and chosen ones at full

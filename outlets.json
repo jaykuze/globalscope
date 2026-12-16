@@ -415,6 +415,21 @@
      "Meduza",
      "meduza.io",
      ""
+    ],
+    [
+     "NTV Russia",
+     "ntv.ru",
+     ""
+    ],
+    [
+     "Izvestia",
+     "iz.ru",
+     ""
+    ],
+    [
+     "Dozhd (TV Rain)",
+     "tvrain.tv",
+     ""
     ]
    ]
   },
@@ -449,6 +464,26 @@
     [
      "RaiNews",
      "rainews.it",
+     ""
+    ],
+    [
+     "TG La7",
+     "la7.it",
+     ""
+    ],
+    [
+     "TGCOM24",
+     "tgcom24.mediaset.it",
+     ""
+    ],
+    [
+     "Rai News 24",
+     "rainews.it",
+     "RaiNews24"
+    ],
+    [
+     "Il Fatto Quotidiano",
+     "ilfattoquotidiano.it",
      ""
     ]
    ]
@@ -562,6 +597,26 @@
      "Arirang News",
      "arirang.com",
      ""
+    ],
+    [
+     "YTN",
+     "ytn.co.kr",
+     "ytnnews24"
+    ],
+    [
+     "MBN News",
+     "mbn.co.kr",
+     ""
+    ],
+    [
+     "Channel A News",
+     "ichannela.com",
+     ""
+    ],
+    [
+     "Yonhap News TV",
+     "yonhapnewstv.co.kr",
+     ""
     ]
    ]
   },
@@ -596,6 +651,26 @@
     [
      "Latinus",
      "latinus.us",
+     ""
+    ],
+    [
+     "Imagen Noticias",
+     "imagentv.com",
+     ""
+    ],
+    [
+     "ADN40",
+     "adn40.mx",
+     ""
+    ],
+    [
+     "El Financiero",
+     "elfinanciero.com.mx",
+     ""
+    ],
+    [
+     "Proceso",
+     "proceso.com.mx",
      ""
     ]
    ]
@@ -667,6 +742,26 @@
      "Antena 3 Noticias",
      "antena3.com",
      ""
+    ],
+    [
+     "laSexta",
+     "lasexta.com",
+     ""
+    ],
+    [
+     "Telecinco Informativos",
+     "telecinco.es",
+     ""
+    ],
+    [
+     "El Confidencial",
+     "elconfidencial.com",
+     ""
+    ],
+    [
+     "EFE Noticias",
+     "efe.com",
+     ""
     ]
    ]
   },
@@ -707,6 +802,16 @@
      "TRT World",
      "trtworld.com",
      ""
+    ],
+    [
+     "TGRT Haber",
+     "tgrthaber.com",
+     ""
+    ],
+    [
+     "Halk TV",
+     "halktv.com.tr",
+     ""
     ]
    ]
   },
@@ -740,6 +845,26 @@
     ],
     [
      "KOMPAS TV",
+     "kompas.tv",
+     ""
+    ],
+    [
+     "tvOneNews",
+     "tvonenews.com",
+     ""
+    ],
+    [
+     "Metro TV",
+     "metrotvnews.com",
+     ""
+    ],
+    [
+     "iNews",
+     "inews.id",
+     ""
+    ],
+    [
+     "Kompas TV",
      "kompas.tv",
      ""
     ]
@@ -777,6 +902,16 @@
      "de Volkskrant",
      "volkskrant.nl",
      ""
+    ],
+    [
+     "Hart van Nederland",
+     "hartvannederland.nl",
+     ""
+    ],
+    [
+     "WNL",
+     "wnl.tv",
+     ""
     ]
    ]
   },
@@ -806,6 +941,16 @@
     [
      "Arab News",
      "arabnews.com",
+     ""
+    ],
+    [
+     "Al Ekhbariya",
+     "alekhbariya.net",
+     ""
+    ],
+    [
+     "Asharq News",
+     "asharq.com",
      ""
     ]
    ]
@@ -841,6 +986,26 @@
     [
      "swissinfo.ch",
      "swissinfo.ch",
+     ""
+    ],
+    [
+     "watson",
+     "watson.ch",
+     ""
+    ],
+    [
+     "Blick TV",
+     "blick.ch",
+     ""
+    ],
+    [
+     "SRF Tagesschau",
+     "srf.ch",
+     ""
+    ],
+    [
+     "Keystone-SDA",
+     "keystone-sda.ch",
      ""
     ]
    ]

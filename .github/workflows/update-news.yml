@@ -34,11 +34,20 @@ jobs:
           PY
           fi
       - run: node scripts/fetch-news.mjs
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
       - name: Save the new stories
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
           git add data scripts/channel-ids.json
           git add earth-iss.jpg earth-iss-small.jpg 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "Update news"
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "Update news"
+          # If code changed on GitHub during this run, merge it in and try again
+          for i in 1 2 3 4 5; do
+            git push && exit 0
+            git pull --rebase -X theirs origin main || git rebase --abort
+            sleep $((i * 5))
+          done
+          exit 1
