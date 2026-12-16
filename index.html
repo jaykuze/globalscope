@@ -1041,12 +1041,12 @@ $('pMute').onclick = () => main.setMuted(!main.muted);
 // the nation last picked on the National tab, on every tab (United States until one is picked)
 
 // Previews, always running:
-//  - Nobody hovering: a random card that's on screen plays for 8 seconds, then another.
+//  - Nobody hovering: a random card that's fully on screen plays silently for 5 seconds, then another.
 //  - Hover (or tap on a phone): that card plays, then each next card in that row that's
-//    on screen, 8 seconds each, until the last one in view. Then back to random.
+//    on screen, 5 seconds each, until the last one in view. Then back to random.
 //  - A second tap on a phone, or a click, opens the full video.
-const PREVIEW_MS = 8000;        // a hovered preview, with sound
-const RANDOM_MS = 3000;         // a random preview, silent, while the big player talks
+const PREVIEW_MS = 5000;        // a hovered preview, with sound
+const RANDOM_MS = 5000;         // a random preview, silent, while the big player talks
 let mode = 'random', rowTrack = null, hoverTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -1064,7 +1064,7 @@ function play(c) {
     c.prepend(f);
   } else if (id && !preview) {
     const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=8&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=5&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     // Random previews play at medium volume and chosen ones at full (after the first click/tap)
     if (sound.active && mode === 'row') f.addEventListener('load', () => sound.unmuteVideo(f));   // random previews stay silent
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
@@ -1078,9 +1078,9 @@ function visibleCards(track) {
   const top = 0;   // the header scrolls with the page now
   const cards = track ? [...track.querySelectorAll('.card:not(.adcard)')] : [...document.querySelectorAll('#rows .card:not(.adcard), #topstories .card:not(.adcard)')];
   return cards.filter(c => {
-    const r = c.getBoundingClientRect(), t = c.parentElement.getBoundingClientRect();
-    return r.width > 0 && r.top >= top - r.height * 0.35 && r.bottom <= innerHeight + r.height * 0.35   // mostly on screen
-      && r.left >= t.left - 4 && r.right <= t.right + 4;
+    const r = c.getBoundingClientRect(), t = (c.closest('.track') || c.parentElement).getBoundingClientRect();
+    return r.width > 0 && r.top >= top - 2 && r.bottom <= innerHeight + 2   // fully on screen
+      && r.left >= Math.max(t.left, 0) - 4 && r.right <= Math.min(t.right, innerWidth) + 4;
   });
 }
 function previewNext() {
