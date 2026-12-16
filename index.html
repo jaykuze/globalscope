@@ -889,7 +889,8 @@ function placeIss() {
   const w = Math.min(left.width * 1.15, Math.max(gap * 3.4, 420)), h = w * 1891 / 3001;
   // tilted, so its left end dips below the sun; keep the sun's centre clear
   const cx = sunX + w * 0.42, cy = Math.max((b.bottom + t.top) / 2, sunY + h * 0.55) + scrollY;
-  const mid = cy, leftPx = cx - w / 2;
+  const CM = 37.8;   // one centimetre on screen
+  const mid = cy - 1 * CM, leftPx = cx - w / 2 - 2 * CM;
   Object.assign(el.style, { position: 'absolute', width: w + 'px', left: leftPx + 'px', top: (mid - h / 2) + 'px' });
 }
 addEventListener('resize', placeIss); addEventListener('load', placeIss); setTimeout(placeIss, 300);
@@ -1079,8 +1080,11 @@ function visibleCards(track) {
   const cards = track ? [...track.querySelectorAll('.card:not(.adcard)')] : [...document.querySelectorAll('#rows .card:not(.adcard), #topstories .card:not(.adcard)')];
   return cards.filter(c => {
     const r = c.getBoundingClientRect(), t = (c.closest('.track') || c.parentElement).getBoundingClientRect();
-    return r.width > 0 && r.top >= top - 2 && r.bottom <= innerHeight + 2   // fully on screen
-      && r.left >= Math.max(t.left, 0) - 4 && r.right <= Math.min(t.right, innerWidth) + 4;
+    if (!r.width || !r.height) return false;
+    // at least 70% of the card showing, up-down and side to side (inside its row)
+    const vis = (Math.min(r.bottom, innerHeight) - Math.max(r.top, top)) / r.height;
+    const hor = (Math.min(r.right, t.right, innerWidth) - Math.max(r.left, t.left, 0)) / r.width;
+    return vis >= 0.7 && hor >= 0.95;
   });
 }
 function previewNext() {
