@@ -1269,7 +1269,7 @@ function visibleCards(track) {
   });
 }
 function previewNext() {
-  clearTimeout(timer);
+  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0;
   if (document.hidden || !sheet.hidden) { stop(); return; }
   let next = null;
   if (mode === 'row' && rowTrack && document.body.contains(rowTrack)) {
@@ -1283,13 +1283,39 @@ function previewNext() {
     next = list[Math.floor(Math.random() * list.length)];
   }
   if (next) play(next); else stop();
-  timer = setTimeout(previewNext, mode === 'row' ? PREVIEW_MS : RANDOM_MS);
+  armTimer(mode === 'row' ? PREVIEW_MS : RANDOM_MS);
 }
+// A preview's time starts when its video actually starts playing, not while it loads.
+// The video tells us through YouTube's player messages; one that never starts is skipped.
+let waitTimer, pendingMs = 0;
+const LOAD_LIMIT = 8000;
+function armTimer(ms) {
+  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0;
+  const f = current?.querySelector('iframe');
+  if (!f || current.dataset.src !== 'yt') { timer = setTimeout(previewNext, ms + (f ? 1500 : 0)); return; }   // story shorts and Dailymotion
+  pendingMs = ms;
+  const hello = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'gs', channel: 'widget' }), '*'); } catch {} };
+  f.addEventListener('load', () => { hello(); setTimeout(hello, 400); setTimeout(hello, 1200); }, { once: true });
+  hello();
+  waitTimer = setTimeout(() => { if (pendingMs) previewNext(); }, LOAD_LIMIT);
+}
+addEventListener('message', e => {
+  if (!pendingMs) return;
+  try { if (!/(^|\.)youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname)) return; } catch { return; }
+  const f = current?.querySelector('iframe');
+  if (!f || e.source !== f.contentWindow) return;
+  let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+  const state = d?.info?.playerState ?? (d?.event === 'onStateChange' ? d.info : undefined);
+  if (state === 1) {   // playing: now the clock starts
+    clearTimeout(waitTimer); const ms = pendingMs; pendingMs = 0;
+    clearTimeout(timer); timer = setTimeout(previewNext, ms);
+  }
+});
 function startRow(c) {
   mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true); main.hush();
   if (current === c && sound.active) { const f = c.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
   clearTimeout(timer); play(c);
-  timer = setTimeout(previewNext, PREVIEW_MS);
+  armTimer(PREVIEW_MS);
 }
 function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; main.unhush(); timer = setTimeout(previewNext, delay); }
 
