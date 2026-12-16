@@ -6,6 +6,7 @@
 import { talkedAbout, COUNTRIES } from './talked-about.mjs';
 import { trends, viralRow, youtubePopular } from './viral.mjs';
 import { topNews } from './top-viral.mjs';
+import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const ROOT = new URL('../', import.meta.url);
@@ -399,7 +400,7 @@ for (const [n, m] of cfg.local.entries()) {
   await write(file, { updated, rankSource, outlets: outs });
 }
 
-// the most-watched news videos worldwide (top 200; the page plays the top 50 in English), for the three big videos at the top of the site
+// the most-watched news videos worldwide (English, top 300; the page plays the top 200), for the three big videos at the top of the site
 {
   const NEWSY = new Set(['stocks', 'finance']);
   const news = [];
@@ -407,7 +408,7 @@ for (const [n, m] of cfg.local.entries()) {
     if (o.viral || (o.topical || []).some(t => !NEWSY.has(t))) continue;
     for (const st of o.stories || []) news.push({ ...st, outlet: st.outlet || o.name, country: code });
   }
-  const top = topNews(news, 200);   // the page plays the top 50 in English
+  const top = topNews(news.filter(x => isEnglish(x.title)), 300);   // the page plays the top 200 (the rest are spares)
   if (top.length) await write('data/top-viral.json', { updated, rankedBy: 'views per day since posted (YouTube view counts), news outlets only, last 48 hours', videos: top });
   console.log(`Top news: ${top.length} videos from ${news.length} news stories`);
 }

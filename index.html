@@ -1164,15 +1164,15 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
 
 // Main player (top right): full videos, back to back, from one country's outlets.
 // United States by default; follows the nation picked on the National tab (Local stays US).
-// Three big videos side by side under the title, picked at random from the 50 most-watched
+// Three big videos side by side under the title, picked at random from the 200 most-watched
 // English news videos worldwide (spoken English or English subtitles). Every 3 minutes all
 // three change together; the sound goes to one of them, moving left to right each time.
-// The top-50 list is reloaded every hour. An ad in one silent pane every few rounds, 30 s at most.
+// The top-200 list is reloaded every hour; all 200 play once (shuffled) before any repeats. An ad in one silent pane every few rounds, 30 s at most.
 const main = {
   api: null, list: [], panes: [], active: 0, muted: true, held: false, hushed: false, hushFor: new Set(),
   PANES: 3,
   ROUND_SECONDS: 180, // all three change together every 3 minutes
-  TOP: 50,           // the 50 most-watched news videos
+  TOP: 200,          // the 200 most-watched news videos
   AD_EVERY: 3,        // an ad in one silent pane every 3 rounds
   round: 0, roundT: 0, recent: [],
   AD_SECONDS: 15,     // ads never run longer than 30 seconds
@@ -1234,15 +1234,19 @@ const main = {
   },
   // What every other pane is playing or about to play: a pane may never take one of these
   taken(pane) { return new Set(this.panes.filter(p => p !== pane).flatMap(p => [p.id, p.next]).filter(Boolean)); },
-  pick(pane) {   // random from the top 50: never what another pane has, and not one of the last few shown
+  // Shuffled deck: every one of the top 200 plays once before any of them repeats
+  pick(pane) {
     const busy = this.taken(pane); busy.add(pane.id);
-    const recent = new Set(this.recent);
-    let pool = this.list.filter(v => !busy.has(v.id) && !recent.has(v.id));
-    if (!pool.length) pool = this.list.filter(v => !busy.has(v.id));
-    const v = pool[Math.floor(Math.random() * pool.length)];
+    const ids = new Set(this.list.map(v => v.id));
+    this.deck = (this.deck || []).filter(id => ids.has(id));          // drop ones no longer in the top 200
+    if (!this.deck.some(id => !busy.has(id))) {                         // used them all: shuffle a new round
+      this.deck = this.list.map(v => v.id);
+      for (let i = this.deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]]; }
+    }
+    const k = this.deck.findIndex(id => !busy.has(id));
+    const v = k >= 0 ? this.list.find(x => x.id === this.deck.splice(k, 1)[0]) : null;
     if (!v) return null;   // nothing free: this pane keeps what it has
     pane.next = v.id;      // reserved right away, so the other panes can't pick it too
-    this.recent = this.recent.concat(v.id).slice(-Math.min(15, Math.max(0, this.list.length - 6)));
     return v;
   },
   async load(pane, v, back = false) {
