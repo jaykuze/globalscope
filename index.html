@@ -1295,9 +1295,10 @@ function armTimer(ms) {
   if (!f || current.dataset.src !== 'yt') { timer = setTimeout(previewNext, ms + (f ? 1500 : 0)); return; }   // story shorts and Dailymotion
   pendingMs = ms;
   const hello = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'gs', channel: 'widget' }), '*'); } catch {} };
-  f.addEventListener('load', () => { hello(); setTimeout(hello, 400); setTimeout(hello, 1200); }, { once: true });
+  // keep saying hello until the player answers (it starts listening at different moments)
+  const knock = setInterval(() => { if (!pendingMs || !f.isConnected) return clearInterval(knock); hello(); }, 500);
   hello();
-  waitTimer = setTimeout(() => { if (pendingMs) previewNext(); }, LOAD_LIMIT);
+  waitTimer = setTimeout(() => { clearInterval(knock); if (pendingMs) previewNext(); }, LOAD_LIMIT);
 }
 addEventListener('message', e => {
   if (!pendingMs) return;
