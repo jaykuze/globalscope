@@ -1,0 +1,35 @@
+name: Update news
+on:
+  schedule:
+    - cron: '*/30 * * * *'   # every 30 minutes
+  workflow_dispatch:          # lets you press "Run workflow" by hand
+permissions:
+  contents: write
+concurrency: update-news
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Get today's Tranco traffic ranking
+        run: |
+          curl -sL -o /tmp/tranco.zip https://tranco-list.eu/top-1m.csv.zip && unzip -o -q /tmp/tranco.zip -d /tmp && mv /tmp/top-1m.csv /tmp/tranco.csv || echo "Tranco download failed; keeping listed order"
+      - name: Get the space station photo of Earth (first run only)
+        run: |
+          if [ ! -f earth-iss.jpg ]; then
+            curl -sL -o /tmp/earth.jpg https://images-assets.nasa.gov/image/iss066e152101/iss066e152101~orig.jpg
+            convert /tmp/earth.jpg -resize 2880x -quality 84 -interlace Plane earth-iss.jpg
+            convert /tmp/earth.jpg -resize 1280x -quality 80 -interlace Plane earth-iss-small.jpg
+          fi
+      - run: node scripts/fetch-news.mjs
+      - name: Save the new stories
+        run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add data scripts/channel-ids.json earth-iss.jpg earth-iss-small.jpg
+          git diff --cached --quiet || git commit -m "Update news"
+          git push

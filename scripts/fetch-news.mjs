@@ -1,0 +1,137 @@
+// Collects the latest official videos from every outlet in outlets.json
+// and writes the data/ folder the website reads.
+// Run: node scripts/fetch-news.mjs   (Node 18+, no packages, no API key)
+// Ranking: if /tmp/tranco.csv exists (the daily Tranco top-1M list), each
+// outlet gets its Tranco popularity rank. The GitHub workflow downloads it.
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+
+const ROOT = new URL('../', import.meta.url);
+const IDS_FILE = new URL('scripts/channel-ids.json', ROOT);
+const UA = { 'user-agent': 'Mozilla/5.0 (Global Scope updater)', 'accept-language': 'en-US,en;q=0.8' };
+const cfg = JSON.parse(await readFile(new URL('outlets.json', ROOT), 'utf8'));
+let ids = {};
+try { ids = JSON.parse(await readFile(IDS_FILE, 'utf8')); } catch {}
+
+// ---------- Tranco popularity ranks ----------
+const tranco = new Map();
+try {
+  for (const line of (await readFile('/tmp/tranco.csv', 'utf8')).split('\n')) {
+    const [r, d] = line.trim().split(',');
+    if (d) tranco.set(d, +r);
+  }
+  console.log(`Tranco list loaded: ${tranco.size} sites`);
+} catch { console.log('No Tranco list found; outlets keep their listed order.'); }
+function rankOf(domain) {
+  const parts = domain.split('.');
+  for (let i = 0; i < parts.length - 1; i++) {
+    const d = parts.slice(i).join('.');
+    if (tranco.has(d)) return tranco.get(d);
+  }
+  return null;
+}
+
+// ---------- helpers ----------
+const decode = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const tag = (xml, n) => { const m = xml.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`)); return m ? decode(m[1]).trim() : ''; };
+const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+async function get(url) {
+  const ctl = AbortSignal.timeout(15000);
+  const r = await fetch(url, { headers: UA, signal: ctl, redirect: 'follow' });
+  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  return r.text();
+}
+const ucFrom = html => (html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/)
+  || html.match(/"externalId":"(UC[\w-]{22})"/) || html.match(/"channelId":"(UC[\w-]{22})"/) || [])[1];
+
+// Find an outlet's official YouTube channel: 1) handle given in outlets.json,
+// 2) the YouTube link on the outlet's own homepage, 3) YouTube channel search.
+async function channelId(name, domain, handle) {
+  const key = handle ? '@' + handle : domain;
+  if (ids[key]) return ids[key];
+  let uc;
+  if (handle) uc = ucFrom(await get(`https://www.youtube.com/@${handle}`).catch(() => ''));
+  if (!uc) {
+    const home = await get(`https://${domain}/`).catch(() => '');
+    const link = (home.match(/https?:\/\/(?:www\.)?youtube\.com\/(channel\/UC[\w-]{22}|@[\w.\-]+|user\/[\w\-]+|c\/[\w\-]+)/) || [])[1];
+    if (link) uc = link.startsWith('channel/') ? link.slice(8) : ucFrom(await get(`https://www.youtube.com/${link}`).catch(() => ''));
+  }
+  if (!uc) {
+    const html = await get(`https://www.youtube.com/results?search_query=${encodeURIComponent(name)}&sp=EgIQAg%253D%253D`).catch(() => '');
+    uc = (html.match(/"channelId":"(UC[\w-]{22})"/) || [])[1];
+  }
+  if (!uc) throw new Error('no YouTube channel found');
+  return (ids[key] = uc);
+}
+
+async function feed(url) {
+  try {
+    const xml = await get(url);
+    return xml.split('<entry>').slice(1).map(e => ({
+      id: tag(e, 'yt:videoId'),
+      title: tag(e, 'title'),
+      desc: tag(e, 'media:description').split('\n').map(s => s.trim()).filter(Boolean)
+        .filter(s => !/^https?:\/\/|subscribe|follow us|download the|^#|watch more|►/i.test(s))[0] || '',
+      published: tag(e, 'published')
+    })).filter(v => v.id && v.title);
+  } catch { return []; }
+}
+
+async function stories(uc, max) {
+  const t = uc.slice(2);
+  const lists = await Promise.all([
+    feed(`https://www.youtube.com/feeds/videos.xml?channel_id=${uc}`),
+    feed(`https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH${t}`),
+    feed(`https://www.youtube.com/feeds/videos.xml?playlist_id=UULF${t}`)
+  ]);
+  const seen = new Map();
+  for (const v of lists.flat()) if (!seen.has(v.id)) seen.set(v.id, v);
+  return [...seen.values()].filter(v => v.desc)
+    .sort((a, b) => b.published.localeCompare(a.published)).slice(0, max)
+    .map(v => ({ ...v, desc: v.desc.length > 160 ? v.desc.slice(0, 157).trimEnd() + '…' : v.desc }));
+}
+
+const cache = new Map();   // same outlet in several lists is fetched once
+async function build([name, domain, handle, daily, src], max, order) {
+  const o = { id: slug(domain + '-' + name), name, domain, rank: rankOf(domain), order,
+    daily: daily ?? null, dailySource: daily ? cfg.sources[src] : null, stories: [] };
+  const key = (handle || domain) + max;
+  try {
+    if (!cache.has(key)) cache.set(key, channelId(name, domain, handle).then(uc => stories(uc, max)));
+    o.stories = await cache.get(key);
+  } catch (e) { console.warn(`  ✗ ${name}: ${e.message}`); }
+  return o;
+}
+// Rank: Tranco position first (lower = more traffic); unknown keeps listed order
+const sortRank = list => list.sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || a.order - b.order);
+
+async function pool(items, n, fn) {
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k], k); } }));
+  return out;
+}
+const write = async (path, obj) => {
+  const url = new URL(path, ROOT);
+  await mkdir(new URL('./', url), { recursive: true });
+  await writeFile(url, JSON.stringify(obj));
+};
+
+const updated = new Date().toISOString();
+const rankSource = tranco.size ? 'Tranco list (Cloudflare Radar, Chrome UX Report and others), refreshed daily' : null;
+
+console.log('Global');
+await write('data/global.json', { updated, rankSource, outlets: sortRank(await pool(cfg.global, 6, (o, i) => build(o, 30, i))) });
+
+for (const [code, c] of Object.entries(cfg.countries)) {
+  console.log('National:', c.name);
+  await write(`data/national/${code}.json`, { updated, rankSource, outlets: sortRank(await pool(c.outlets, 6, (o, i) => build(o, 30, i))) });
+}
+
+for (const m of cfg.local) {
+  console.log('Local:', m.city, m.state);
+  await write(`data/local/${slug(m.city + '-' + m.state)}.json`, { updated, rankSource, outlets: sortRank(await pool(m.outlets, 6, (o, i) => build(o, 20, i))) });
+}
+
+await write('data/updated.json', { updated, rankSource });
+await writeFile(IDS_FILE, JSON.stringify(ids, null, 2));
+console.log('Done.');
