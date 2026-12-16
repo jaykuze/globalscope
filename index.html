@@ -476,6 +476,19 @@ function articleCard(s) {
 }
 const SITES = new Map();   // outlet name -> website, from outlets.json
 const siteOf = name => SITES.get(name) || '';
+// Is this headline in English? (checked on the outlet's original words, before any page translation)
+const EN_WORDS = new Set('the a an of to in and is are was for on with as at by from after over says say how why what who new will has have its it this that than into about not more amid you your we our they their he she his her be been can could would should up out first video watch live news'.split(' '));
+const NOT_EN = new Set('de la el los las und der die das den le les des et il di che het een van och na je se para por con del une sur pour est ist nicht mit dem zu da do em um uma não du au aux im auf'.split(' '));
+function isEnglish(text) {
+  const t = (text || '').trim(); if (!t) return false;
+  const letters = t.match(/\p{L}/gu) || [];
+  const ascii = letters.filter(ch => /[A-Za-z]/.test(ch)).length;
+  if (!letters.length || ascii / letters.length < 0.97) return false;   // other alphabets or many accents
+  const words = t.toLowerCase().match(/[a-z']+/g) || [];
+  let en = 0, other = 0;
+  for (const w of words) { if (EN_WORDS.has(w)) en++; if (NOT_EN.has(w)) other++; }
+  return en >= 1 && en > other;
+}
 function card(s) {
   const v = encodeURIComponent(s.id);
   if (s.src === 'article') return articleCard(s);
@@ -484,7 +497,7 @@ function card(s) {
     : dm ? `<img src="https://www.dailymotion.com/thumbnail/video/${v}" alt="" loading="lazy">`
     : `<img src="https://i.ytimg.com/vi/${v}/hq720.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v}/hqdefault.jpg'">`;
   const href = !s.id ? '#' : dm ? 'https://www.dailymotion.com/video/' + v : 'https://www.youtube.com/watch?v=' + v;
-  return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}">
+  return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}"${isEnglish(s.title + ' ' + (s.desc || '').slice(0, 160)) ? ' data-en="1"' : ''}>
     ${media}<time>${ago(s.published)}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
     <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
@@ -906,11 +919,11 @@ const main = {
     });
     return this.api;
   },
-  // Every YouTube video on the page (all rows, scrolled to or not) is fair game
+  // Every English-language YouTube video on the page (all rows, scrolled to or not) is fair game
   fromPage() {
     if (preview) return;
     const seen = new Set(), list = [];
-    document.querySelectorAll('#topstories .card[data-src="yt"], #rows .card[data-src="yt"]').forEach(c => {
+    document.querySelectorAll('#topstories .card[data-src="yt"][data-en], #rows .card[data-src="yt"][data-en]').forEach(c => {
       const id = c.dataset.id; if (!id || seen.has(id)) return; seen.add(id);
       list.push({ id, title: c.querySelector('h3')?.textContent || '', outlet: c.querySelector('.src')?.textContent || '' });
     });
