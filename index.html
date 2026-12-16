@@ -856,7 +856,7 @@ $('soundBtn').addEventListener('click', () => sound.set(!sound.on));
     if (sound.ctx.state === 'running') { sound.active = true; $('tapSound').hidden = true; await sound.start(); }
   } catch {}
 })();
-window.globalScope = { sound, get mode() { return mode; } };   // handy for checking from the console
+window.globalScope = { sound, get main() { return main; }, get mode() { return mode; } };   // handy for checking from the console
 $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute('aria-label', sound.on ? 'Music on' : 'Music off');
 {
   // The first click or tap anywhere switches sound on: music (if on) and preview audio
