@@ -924,9 +924,15 @@ const main = {
     } else this.yt.loadVideoById(v.id);
     // cut off at 3 minutes
     clearInterval(this.capTimer);
+    // YouTube sometimes runs its own ads before a video; cap those at 30 seconds too
+    this.waiting = 0;
     this.capTimer = setInterval(() => {
       if (this.adOn || this.held) return;
-      try { if (this.yt.getCurrentTime() >= this.MAX_SECONDS) this.next(); } catch {}
+      try {
+        const st = this.yt.getPlayerState();
+        if (st === YT.PlayerState.PLAYING) { this.waiting = 0; if (this.yt.getCurrentTime() >= this.MAX_SECONDS) this.next(); }
+        else if (st !== YT.PlayerState.PAUSED && ++this.waiting >= 30) this.switchTo(this.pick());
+      } catch {}
     }, 1000);
   },
   switchTo(k) {   // fade out, change video, fade back in when it starts
