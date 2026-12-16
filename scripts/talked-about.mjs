@@ -115,7 +115,7 @@ export function talkedAbout(national, countries, { rows = 20, hours = 48, perRow
     }
     // topic-channel videos stay on their topic tabs, as before
     const topical = (national[m.code] || []).filter(o => o.topical).flatMap(o => (o.stories || [])
-      .filter(s => s.src !== 'article').slice(0, 30).map(s => ({ ...s, outlet: o.name, topics: o.topical })));
+      .filter(s => s.src !== 'article').map(s => ({ ...s, outlet: o.name, topics: o.topical })));
     return {
       id: 'country-' + m.code, code: m.code, name: countries[m.code]?.name || m.name, order: i,
       mentions: m.score, hours, hasOutlets: !!countries[m.code],
