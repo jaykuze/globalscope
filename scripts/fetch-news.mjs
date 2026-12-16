@@ -124,10 +124,13 @@ async function dmUser(name, domain) {
   let user = null;
   try {
     const q = name.replace(/\(.*?\)/g, '').trim();
-    const j = JSON.parse(await get(`https://api.dailymotion.com/users?search=${encodeURIComponent(q)}&fields=id,username,screenname,verified,videos_total&limit=10`));
+    const j = JSON.parse(await get(`https://api.dailymotion.com/users?search=${encodeURIComponent(q)}&fields=id,username,screenname,verified,videos_total,website_url&limit=10`));
     const want = norm(q), site = norm(domain.split('.')[0]);
-    const hit = (j.list || []).find(u => u.verified && u.videos_total > 20 &&
-      (norm(u.screenname).includes(want) || want.includes(norm(u.screenname)) || norm(u.username).includes(site)));
+    const root = domain.split('.').slice(-2).join('.');
+    // Only the outlet's own account: it links to the outlet's website, or has exactly its name
+    const hit = (j.list || []).find(u => u.verified && u.videos_total > 20 && (
+      (u.website_url && new URL(u.website_url).hostname.endsWith(root)) ||
+      norm(u.screenname) === want || norm(u.username) === site));
     user = hit ? hit.id : null;
   } catch {}
   ids[key] = user;
