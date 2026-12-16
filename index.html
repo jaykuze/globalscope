@@ -145,6 +145,21 @@ main{padding:4px 0 48px;min-height:50vh}
 .track::-webkit-scrollbar{display:none}
 @media (max-width:1100px){.track{grid-auto-columns:calc((100% - 5 * var(--gap)) / 6)}}
 @media (max-width:700px){.track{grid-auto-columns:42%}}
+/* Landscape rows: 16:9 videos with the headline underneath (5 across on a computer) */
+.track.wide{grid-auto-columns:calc((100% - 4 * var(--gap)) / 5);gap:calc(var(--gap) + 6px)}
+@media (max-width:1100px){.track.wide{grid-auto-columns:calc((100% - 2 * var(--gap)) / 3)}}
+@media (max-width:700px){.track.wide{grid-auto-columns:82%}}
+.wide .card{aspect-ratio:auto;overflow:visible;background:none;container-type:inline-size;padding-top:56.25%;border-radius:0}
+.wide .card img,.wide .card iframe,.wide .card .ph{inset:auto;top:0;left:0;width:100%;height:56.25cqw;border-radius:10px;overflow:hidden}
+.wide .card iframe{width:100%;left:0}
+.wide .card::after{display:none}
+.wide .card .info{position:static;padding:8px 2px 2px;color:var(--ink);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.wide .card h3{font-size:15px;-webkit-line-clamp:2}
+.wide .card p{color:var(--grey);opacity:1;font-size:13px}
+.wide .card .bar{bottom:auto;top:calc(56.25cqw - 3px);border-radius:0 0 0 10px}
+.wide .card.art.on img,.wide .card.on .ph{transform:none}
+.wide .card.on img{outline:2px solid var(--red);outline-offset:-2px}
+.wide .adcard{padding-top:56.25%;border-radius:10px;align-self:start}
 .nav{position:absolute;top:calc(50% - 32px);width:44px;height:64px;border:0;border-radius:6px;background:rgba(14,14,14,.82);color:#fff;font-size:28px;line-height:1;z-index:2;display:grid;place-items:center}
 .nav:hover{background:var(--red)}
 .nav.prev{left:clamp(4px,1.5vw,16px)}.nav.next{right:clamp(4px,1.5vw,16px)}
@@ -165,6 +180,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .card .info{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px}
 .card .src{display:block;width:fit-content;max-width:100%;font-size:12px;font-weight:700;color:#ffd9e0;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative;z-index:4}
 .card .src:hover,.card .src:focus-visible{text-decoration:underline}
+.card .where{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.02em;color:#fff;opacity:.75}
 .row h2 a{color:inherit;text-decoration:none}.row h2 a:hover{text-decoration:underline}
 .card h3{margin:0 0 4px;font-size:clamp(13px,1vw,15px);line-height:1.2;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card p{margin:0;font-size:13px;line-height:1.3;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -300,11 +316,11 @@ function adCard(rowName) {
     : `<a class="house" href="advertise.html"><b>Advertise on Global Scope</b><span>Put your brand here, beside ${esc(rowName)} news.</span><em>Learn more ›</em></a>`;
   return `<div class="card adcard" data-src="ad">${inner}<span class="tag ad" title="Advertisement">ad</span></div>`;
 }
-function withAds(cards, rowName) {
+function withAds(cards, rowName, per = 9) {
   const out = [];
-  for (let i = 0; i < cards.length; i += 9) {
-    const page = cards.slice(i, i + 9);
-    if (page.length >= 5) page.splice(Math.floor(Math.random() * (page.length + 1)), 0, adCard(rowName));
+  for (let i = 0; i < cards.length; i += per) {
+    const page = cards.slice(i, i + per);
+    if (page.length >= Math.min(per, 4)) page.splice(Math.floor(Math.random() * (page.length + 1)), 0, adCard(rowName));
     out.push(...page);
   }
   return out.join('');
@@ -317,7 +333,7 @@ function articleCard(s) {
   return `<a class="card art" href="${esc(safeUrl(s.id) || '#')}" target="_blank" rel="noopener" data-src="article">
     ${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="ph" style="--h:${(s.title.length * 37) % 360}"></div>
     <time>${ago(s.published)}</time><span class="tag" title="The outlet's own headline, summary and photo">article</span>
-    <div class="info">${s.outlet ? `<b class="src" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
+    <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 const SITES = new Map();   // outlet name -> website, from outlets.json
 const siteOf = name => SITES.get(name) || '';
@@ -331,7 +347,7 @@ function card(s) {
   const href = !s.id ? '#' : dm ? 'https://www.dailymotion.com/video/' + v : 'https://www.youtube.com/watch?v=' + v;
   return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}">
     ${media}<time>${ago(s.published)}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
-    <div class="info">${s.outlet ? `<b class="src" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
+    <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 // Topic tabs. A story belongs to a topic when its headline or description
 // mentions one of these words (English plus common words in other languages).
@@ -365,17 +381,30 @@ function render() {
   const rows = outlets.filter(o => !hidden.has(o.id))
     .map((o, i) => ({ ...o, rankNo: i + 1, stories: o.stories.filter(inTopic) }))
     .filter(o => topic === 'top' || o.stories.length);
-  $('rows').innerHTML = rows.map(o => `
+  // Global: a Shorts-style row first, with each country's newest story from its top outlet
+  let top = '';
+  if (view === 'global' && rows.length) {
+    const picks = rows.map(o => o.stories[0] && { ...o.stories[0], where: o.name }).filter(Boolean);
+    if (picks.length) top = `
+    <section class="row toprow" aria-label="Top stories around the world">
+      <header><div><h2>Top stories around the world</h2><p>The newest story from each country's most-visited outlet, in order of GDP</p></div></header>
+      <div class="wrap">
+        <button class="nav prev" aria-label="Previous stories" hidden>‹</button>
+        <div class="track" tabindex="0">${withAds(picks.map(card), 'world', 9)}</div>
+        <button class="nav next" aria-label="Next stories">›</button></div>
+    </section>`;
+  }
+  $('rows').innerHTML = top + rows.map(o => `
     <section class="row" aria-label="${esc(o.name)}">
       <header><span class="rank">${o.rankNo}</span>
         <div><h2>${o.code ? `<a href="#national" data-country="${esc(o.code)}">${esc(o.name)}</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${esc(o.name)}</a>`}</h2><p>${stat(o)}</p></div>
         ${o.code ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">Visit site ›</a>`}</header>
       ${o.stories.length ? `<div class="wrap">
-        <button class="nav prev" aria-label="Previous 10 stories" hidden>‹</button>
-        <div class="track" tabindex="0">${withAds(o.stories.map(card), o.name)}</div>
-        <button class="nav next" aria-label="Next 10 stories">›</button></div>`
+        <button class="nav prev" aria-label="Previous stories" hidden>‹</button>
+        <div class="track wide" tabindex="0">${withAds(o.stories.map(card), o.name, 4)}</div>
+        <button class="nav next" aria-label="Next stories">›</button></div>`
       : `<p class="empty" style="padding-top:0">No official videos with a description right now.</p>`}
-    </section>`).join('') || (!outlets.length ? ''
+    </section>`).join('') || (!outlets.length ? top
       : topic !== 'top' && outlets.some(o => !hidden.has(o.id)) ? `<p class="empty">No ${esc(label.toLowerCase())} stories here right now. Try another topic or check back soon.</p>`
       : `<p class="empty">Every outlet here is switched off. Use “Choose outlets” to turn some back on.</p>`);
   document.querySelectorAll('.track').forEach(t => { t.addEventListener('scroll', () => arrows(t), {passive:true}); arrows(t); });
