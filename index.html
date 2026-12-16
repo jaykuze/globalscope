@@ -1432,25 +1432,21 @@ function previewNext() {
   if (next) play(next); else stop();
   armTimer(mode === 'row' ? PREVIEW_MS : RANDOM_MS);
 }
-// The big video has sound only while at least 95% of it is on screen
-// The mouse decides who has sound: pointing at the big video gives it sound right away
-// (previews go silent but keep playing); pointing at a preview gives that preview sound.
-let mainRatio = 1, mainHovered = false;
-const mainVis = () => (mainRatio >= 0.95 || mainHovered) ? main.unhush('offscreen') : main.hush('offscreen');
+// The mouse decides who has sound. The big video has sound unless a preview has it, however
+// much of it is on screen; pointing at it takes the sound back from any preview right away
+// (the preview goes silent but keeps playing).
 const hero = $('hero');
-hero.addEventListener('pointerenter', e => {
-  if (e.pointerType !== 'mouse') return;
-  mainHovered = true; clearTimeout(hoverTimer);
+const takeSound = e => {
+  if (e.pointerType && e.pointerType !== 'mouse') return;
+  clearTimeout(hoverTimer);
   if (mode === 'row') {
     const f = current?.querySelector('iframe'); if (f && current.dataset.src === 'yt') sound.cmd(f, 'mute');
     mode = 'random'; rowTrack = null; sound.duck(false);
   }
-  main.unhush('row'); mainVis();
-});
-hero.addEventListener('pointerleave', () => { mainHovered = false; mainVis(); });
-if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
-  mainRatio = e.intersectionRatio; mainVis();
-}, { threshold: [0, 0.25, 0.5, 0.9, 0.95, 1] }).observe(document.querySelector('.pbox'));
+  main.unhush('row'); main.unhush('offscreen');
+};
+hero.addEventListener('pointerenter', takeSound);
+hero.addEventListener('pointerover', takeSound);
 
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
