@@ -1004,7 +1004,7 @@ const sound = {
   on: store.get('globalscope-music') !== false,   // music on unless turned off
   active: false,   // becomes true after the first click/tap (browsers require one before any sound)
   ctx: null, gain: null, src: null, buf: null, ducked: false,
-  FULL: 0.5, MID: 0.25, LOW: 0.25,   // music: no video sound / random preview / video playing (25%)
+  FULL: 0.1, MID: 0.1, LOW: 0.1,   // music at 10%
   VIDEO_RANDOM: 40, VIDEO_CHOSEN: 75, VIDEO_MAIN: 75,   // video sound levels (0-100): main player at 75%
   async start() {
     try {
@@ -1092,7 +1092,7 @@ const main = {
   AD_EVERY: 3,        // an ad after every 3 videos
   AD_SECONDS: 15,     // ads never run longer than 30 seconds
   MAX_SECONDS: 180,   // each video plays for up to 3 minutes, then fades to the next
-  audible() { return !!this.yt && !this.muted && !this.held && !this.adOn; },
+  audible() { return !!this.yt && !this.muted && !this.held && !this.hushed && !this.adOn; },
   ensureApi() {
     if (!this.api) this.api = new Promise(res => {
       window.onYouTubeIframeAPIReady = res;
@@ -1132,7 +1132,7 @@ const main = {
           onReady: e => { e.target.mute(); e.target.setVolume(sound.VIDEO_MAIN); e.target.playVideo(); if (sound.active) this.setMuted(false); },
           onStateChange: e => {
             if (e.data === YT.PlayerState.ENDED) return this.next();
-            if (e.data === YT.PlayerState.PLAYING) { document.querySelector('.pbox').classList.remove('fading'); if (!this.muted) { try { e.target.unMute(); e.target.setVolume(sound.VIDEO_MAIN); } catch {} } }
+            if (e.data === YT.PlayerState.PLAYING) { document.querySelector('.pbox').classList.remove('fading'); if (!this.muted && !this.hushed) { try { e.target.unMute(); e.target.setVolume(sound.VIDEO_MAIN); } catch {} } else if (this.hushed) { try { e.target.mute(); } catch {} } }
           },
           onError: () => setTimeout(() => this.switchTo(this.pick()), 300)   // can't be embedded: pick another
         }
@@ -1200,7 +1200,7 @@ const main = {
       if (m) this.yt.mute();
       else {
         // unmute a few times while the player settles, and keep it playing
-        for (const ms of [0, 400, 1200, 2500]) setTimeout(() => { if (this.muted) return; try { this.yt.unMute(); this.yt.setVolume(sound.VIDEO_MAIN); if (this.yt.getPlayerState() === YT.PlayerState.PAUSED && !this.held && !this.adOn) this.yt.playVideo(); } catch {} }, ms);
+        for (const ms of [0, 400, 1200, 2500]) setTimeout(() => { if (this.muted || this.hushed) return; try { this.yt.unMute(); this.yt.setVolume(sound.VIDEO_MAIN); if (this.yt.getPlayerState() === YT.PlayerState.PAUSED && !this.held && !this.adOn) this.yt.playVideo(); } catch {} }, ms);
       }
     } catch {}
     $('pMute').textContent = m ? 'Unmute video' : 'Mute video';
@@ -1210,6 +1210,9 @@ const main = {
     sound.level();
   },
   onActivate() { if (this.yt && this.muted) this.setMuted(false); },
+  // while a hovered preview plays with sound, the big video keeps playing but goes silent
+  hush() { this.hushed = true; try { this.yt?.mute(); } catch {} sound.level(); },
+  unhush() { if (!this.hushed) return; this.hushed = false; if (!this.muted && !this.adOn) { try { this.yt.unMute(); this.yt.setVolume(sound.VIDEO_MAIN); } catch {} } sound.level(); },
   pause() { if (!this.yt || this.adOn) return; this.held = true; try { this.yt.pauseVideo(); } catch {} sound.level(); },
   resume() { if (!this.held) return; this.held = false; try { this.yt.playVideo(); } catch {} sound.level(); }
 };
@@ -1223,8 +1226,8 @@ $('pMute').onclick = () => main.setMuted(!main.muted);
 //  - Hover (or tap on a phone): that card plays, then each next card in that row that's
 //    on screen, 5 seconds each, until the last one in view. Then back to random.
 //  - A second tap on a phone, or a click, opens the full video.
-const PREVIEW_MS = 5000;        // a hovered preview, with sound
-const RANDOM_MS = 5000;         // a random preview, silent, while the big player talks
+const PREVIEW_MS = 10000;       // a hovered preview, with sound
+const RANDOM_MS = 10000;        // a random preview, silent, while the big player talks
 let mode = 'random', rowTrack = null, hoverTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -1242,7 +1245,7 @@ function play(c) {
     c.prepend(f);
   } else if (id && !preview) {
     const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=5&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=10&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     // Random previews play at medium volume and chosen ones at full (after the first click/tap)
     if (sound.active && mode === 'row') f.addEventListener('load', () => sound.unmuteVideo(f));   // random previews stay silent
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
@@ -1273,7 +1276,7 @@ function previewNext() {
     if (i >= 0 && i < list.length - 1) next = list[i + 1];
   }
   if (!next) {
-    mode = 'random'; rowTrack = null; sound.duck(false); main.resume();
+    mode = 'random'; rowTrack = null; sound.duck(false); main.unhush();
     if (calm.matches) { stop(); return; }   // no automatic video for people who turn motion off
     const list = visibleCards().filter(c => c !== current);
     next = list[Math.floor(Math.random() * list.length)];
@@ -1282,12 +1285,12 @@ function previewNext() {
   timer = setTimeout(previewNext, mode === 'row' ? PREVIEW_MS : RANDOM_MS);
 }
 function startRow(c) {
-  mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true); main.pause();
+  mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true); main.hush();
   if (current === c && sound.active) { const f = c.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
   clearTimeout(timer); play(c);
   timer = setTimeout(previewNext, PREVIEW_MS);
 }
-function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; timer = setTimeout(previewNext, delay); }
+function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; main.unhush(); timer = setTimeout(previewNext, delay); }
 
 onCards('pointerover', e => {
   const c = e.target.closest('.card'); if (!c || c.classList.contains('adcard') || e.pointerType !== 'mouse' || (c === current && mode === 'row')) return;
