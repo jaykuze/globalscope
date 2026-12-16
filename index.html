@@ -126,6 +126,18 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 .topics button:hover{border-color:var(--ink)}
 .topics button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .note[hidden]{display:none}
+/* drop-down menus under National and Local */
+.dd{position:absolute;z-index:30;width:min(320px,92vw);max-height:min(62vh,520px);overflow:auto;background:rgba(6,9,20,.97);border:1px solid rgba(255,255,255,.22);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.7);padding:6px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.dd[hidden]{display:none}
+.dd h3{margin:6px 10px 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
+.dd button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:15px;text-align:start;cursor:pointer}
+.dd button:hover,.dd button:focus-visible{background:rgba(255,255,255,.1)}
+.dd button[aria-current=true]{color:var(--red);font-weight:700}
+.dd .cities{margin:0 0 6px 14px;border-left:2px solid var(--red);padding-left:4px}
+.dd .cities[hidden]{display:none}
+.dd .cities button{font-size:14px;padding:7px 10px}
+.dd .arrow{transition:transform .2s;opacity:.7}
+.dd [aria-expanded=true] .arrow{transform:rotate(90deg)}
 /* see-through dark bars behind the bold titles */
 .tabbar,.row>header{background:rgba(6,9,20,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .row{padding-top:16px}
@@ -133,6 +145,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 .tabbar{padding-top:6px;padding-bottom:0}
 @media(max-width:600px){.tagline,#updated{padding-left:14px}.logo{width:92px}.top h1{font-size:clamp(28px,9vw,40px)}.bar1{padding-right:var(--pad)}.btxt{min-width:0}.tagline{font-size:13px}}
 </style>
+<div class="dd" id="ddMenu" hidden role="menu"></div>
 <header class="top">
 <div class="hgrid">
 <div class="hleft">
@@ -826,7 +839,69 @@ async function findPlace(text) {
 }
 
 // ---------- events ----------
-document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.view); });
+// ---------- National / Local drop-down menus ----------
+const STATE_CITIES = {"AL": ["Huntsville", "Birmingham", "Montgomery", "Mobile", "Tuscaloosa", "Hoover", "Auburn", "Dothan", "Madison", "Decatur"], "AK": ["Anchorage", "Fairbanks", "Juneau", "Wasilla", "Sitka", "Ketchikan", "Kenai", "Kodiak", "Bethel", "Palmer"], "AZ": ["Phoenix", "Tucson", "Mesa", "Chandler", "Gilbert", "Glendale", "Scottsdale", "Peoria", "Tempe", "Surprise"], "AR": ["Little Rock", "Fayetteville", "Fort Smith", "Springdale", "Jonesboro", "Rogers", "Conway", "North Little Rock", "Bentonville", "Pine Bluff"], "CA": ["Los Angeles", "San Diego", "San Jose", "San Francisco", "Fresno", "Sacramento", "Long Beach", "Oakland", "Bakersfield", "Anaheim"], "CO": ["Denver", "Colorado Springs", "Aurora", "Fort Collins", "Lakewood", "Thornton", "Arvada", "Westminster", "Pueblo", "Boulder"], "CT": ["Bridgeport", "Stamford", "New Haven", "Hartford", "Waterbury", "Norwalk", "Danbury", "New Britain", "Meriden", "Bristol"], "DE": ["Wilmington", "Dover", "Newark", "Middletown", "Smyrna", "Milford", "Seaford", "Georgetown", "Elsmere", "New Castle"], "FL": ["Jacksonville", "Miami", "Tampa", "Orlando", "St. Petersburg", "Hialeah", "Port St. Lucie", "Cape Coral", "Tallahassee", "Fort Lauderdale"], "GA": ["Atlanta", "Columbus", "Augusta", "Macon", "Savannah", "Athens", "South Fulton", "Sandy Springs", "Roswell", "Johns Creek"], "HI": ["Honolulu", "Hilo", "Kailua", "Kapolei", "Kaneohe", "Pearl City", "Waipahu", "Mililani", "Kihei", "Kahului"], "ID": ["Boise", "Meridian", "Nampa", "Idaho Falls", "Caldwell", "Pocatello", "Coeur d'Alene", "Twin Falls", "Post Falls", "Lewiston"], "IL": ["Chicago", "Aurora", "Naperville", "Joliet", "Rockford", "Springfield", "Elgin", "Peoria", "Champaign", "Waukegan"], "IN": ["Indianapolis", "Fort Wayne", "Evansville", "South Bend", "Carmel", "Fishers", "Bloomington", "Hammond", "Gary", "Lafayette"], "IA": ["Des Moines", "Cedar Rapids", "Davenport", "Sioux City", "Iowa City", "Ankeny", "West Des Moines", "Ames", "Waterloo", "Council Bluffs"], "KS": ["Wichita", "Overland Park", "Kansas City", "Olathe", "Topeka", "Lawrence", "Shawnee", "Lenexa", "Manhattan", "Salina"], "KY": ["Louisville", "Lexington", "Bowling Green", "Owensboro", "Covington", "Georgetown", "Richmond", "Florence", "Elizabethtown", "Hopkinsville"], "LA": ["New Orleans", "Baton Rouge", "Shreveport", "Lafayette", "Lake Charles", "Kenner", "Bossier City", "Monroe", "Alexandria", "Houma"], "ME": ["Portland", "Lewiston", "Bangor", "South Portland", "Auburn", "Biddeford", "Sanford", "Saco", "Westbrook", "Augusta"], "MD": ["Baltimore", "Columbia", "Germantown", "Silver Spring", "Frederick", "Waldorf", "Ellicott City", "Glen Burnie", "Rockville", "Gaithersburg"], "MA": ["Boston", "Worcester", "Springfield", "Cambridge", "Lowell", "Brockton", "Quincy", "Lynn", "New Bedford", "Fall River"], "MI": ["Detroit", "Grand Rapids", "Warren", "Sterling Heights", "Ann Arbor", "Lansing", "Dearborn", "Clinton Township", "Canton", "Livonia"], "MN": ["Minneapolis", "St. Paul", "Rochester", "Bloomington", "Duluth", "Brooklyn Park", "Plymouth", "Woodbury", "Maple Grove", "St. Cloud"], "MS": ["Jackson", "Gulfport", "Southaven", "Biloxi", "Hattiesburg", "Olive Branch", "Tupelo", "Meridian", "Greenville", "Madison"], "MO": ["Kansas City", "St. Louis", "Springfield", "Columbia", "Independence", "Lee's Summit", "O'Fallon", "St. Joseph", "St. Charles", "Joplin"], "MT": ["Billings", "Missoula", "Great Falls", "Bozeman", "Butte", "Helena", "Kalispell", "Havre", "Anaconda", "Miles City"], "NE": ["Omaha", "Lincoln", "Bellevue", "Grand Island", "Kearney", "Fremont", "Hastings", "Norfolk", "Columbus", "North Platte"], "NV": ["Las Vegas", "Henderson", "Reno", "North Las Vegas", "Sparks", "Carson City", "Fernley", "Elko", "Mesquite", "Boulder City"], "NH": ["Manchester", "Nashua", "Concord", "Derry", "Dover", "Rochester", "Salem", "Merrimack", "Hudson", "Londonderry"], "NJ": ["Newark", "Jersey City", "Paterson", "Lakewood", "Elizabeth", "Edison", "Woodbridge", "Toms River", "Hamilton", "Trenton"], "NM": ["Albuquerque", "Las Cruces", "Rio Rancho", "Santa Fe", "Roswell", "Farmington", "Hobbs", "Clovis", "Carlsbad", "Alamogordo"], "NY": ["New York City", "Buffalo", "Yonkers", "Rochester", "Syracuse", "Albany", "New Rochelle", "Mount Vernon", "Schenectady", "Utica"], "NC": ["Charlotte", "Raleigh", "Greensboro", "Durham", "Winston-Salem", "Fayetteville", "Cary", "Wilmington", "High Point", "Concord"], "ND": ["Fargo", "Bismarck", "Grand Forks", "Minot", "West Fargo", "Williston", "Dickinson", "Mandan", "Jamestown", "Wahpeton"], "OH": ["Columbus", "Cleveland", "Cincinnati", "Toledo", "Akron", "Dayton", "Parma", "Canton", "Youngstown", "Lorain"], "OK": ["Oklahoma City", "Tulsa", "Norman", "Broken Arrow", "Edmond", "Lawton", "Moore", "Midwest City", "Enid", "Stillwater"], "OR": ["Portland", "Eugene", "Salem", "Gresham", "Hillsboro", "Bend", "Beaverton", "Medford", "Springfield", "Corvallis"], "PA": ["Philadelphia", "Pittsburgh", "Allentown", "Reading", "Erie", "Scranton", "Bethlehem", "Lancaster", "Harrisburg", "York"], "RI": ["Providence", "Warwick", "Cranston", "Pawtucket", "East Providence", "Woonsocket", "Coventry", "Cumberland", "North Providence", "South Kingstown"], "SC": ["Charleston", "Columbia", "North Charleston", "Mount Pleasant", "Rock Hill", "Greenville", "Summerville", "Goose Creek", "Sumter", "Florence"], "SD": ["Sioux Falls", "Rapid City", "Aberdeen", "Brookings", "Watertown", "Mitchell", "Yankton", "Pierre", "Huron", "Spearfish"], "TN": ["Nashville", "Memphis", "Knoxville", "Chattanooga", "Clarksville", "Murfreesboro", "Franklin", "Johnson City", "Jackson", "Hendersonville"], "TX": ["Houston", "San Antonio", "Dallas", "Austin", "Fort Worth", "El Paso", "Arlington", "Corpus Christi", "Plano", "Lubbock"], "UT": ["Salt Lake City", "West Valley City", "West Jordan", "Provo", "St. George", "Orem", "Sandy", "Ogden", "Lehi", "Layton"], "VT": ["Burlington", "South Burlington", "Rutland", "Essex Junction", "Barre", "Montpelier", "Winooski", "St. Albans", "Newport", "Vergennes"], "VA": ["Virginia Beach", "Chesapeake", "Norfolk", "Arlington", "Richmond", "Newport News", "Alexandria", "Hampton", "Roanoke", "Portsmouth"], "WA": ["Seattle", "Spokane", "Tacoma", "Vancouver", "Bellevue", "Kent", "Everett", "Renton", "Spokane Valley", "Federal Way"], "WV": ["Charleston", "Huntington", "Morgantown", "Parkersburg", "Wheeling", "Weirton", "Fairmont", "Martinsburg", "Beckley", "Clarksburg"], "WI": ["Milwaukee", "Madison", "Green Bay", "Kenosha", "Racine", "Appleton", "Waukesha", "Eau Claire", "Oshkosh", "Janesville"], "WY": ["Cheyenne", "Casper", "Gillette", "Laramie", "Rock Springs", "Sheridan", "Green River", "Evanston", "Riverton", "Jackson"]};
+STATE_CITIES.DC = ['Washington'];
+const dd = $('ddMenu');
+let ddKind = '';
+function closeMenu() { dd.hidden = true; ddKind = ''; }
+function openMenu(kind, anchor) {
+  if (ddKind === kind && !dd.hidden) return closeMenu();
+  ddKind = kind;
+  if (kind === 'national') {
+    const list = Object.entries(cfg.countries).sort((a, b) => a[1].name.localeCompare(b[1].name));
+    dd.innerHTML = '<h3>Pick a country</h3>' + list.map(([code, c]) =>
+      `<button type="button" role="menuitem" data-c="${code}" aria-current="${view === 'national' && code === country}">${esc(c.name)}</button>`).join('');
+  } else {
+    const states = Object.entries(STATES).sort((a, b) => a[1].localeCompare(b[1]));
+    dd.innerHTML = '<h3>Pick a state, then a city</h3>' + states.map(([st, name]) => `
+      <div><button type="button" role="menuitem" class="sthead" data-st="${st}" aria-expanded="false">${esc(name)}<span class="arrow" aria-hidden="true">›</span></button>
+      <div class="cities" hidden><button type="button" role="menuitem" data-st="${st}" data-all="1">All of ${esc(name)}</button>${(STATE_CITIES[st] || []).map(c =>
+        `<button type="button" role="menuitem" data-st="${st}" data-city="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>`).join('');
+  }
+  const r = anchor.getBoundingClientRect();
+  dd.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - Math.min(320, innerWidth * .92) - 8)) + 'px';
+  dd.style.top = (r.bottom + scrollY + 4) + 'px';
+  dd.hidden = false;
+  (dd.querySelector('[aria-current=true]') || dd.querySelector('button'))?.focus({ preventScroll: true });
+}
+function pickCity(st, city) {
+  const ms = cfg.local.filter(m => m.state === st);
+  if (!ms.length) return;
+  const norm = x => x.toLowerCase().replace(/ city$/, '').replace(/^st\.? /, 'saint ');
+  const match = city && ms.find(m => norm(m.city) === norm(city));
+  localSel = city
+    ? { label: `${city}, ${st}`, ids: ms.map(marketId), pick: match ? marketId(match) : '' }
+    : { label: STATES[st], ids: ms.map(marketId), pick: '' };
+  store.set('globalscope-local', localSel);
+  $('localMsg').textContent = city && !match ? `Showing the TV newsrooms that cover ${city} and the rest of ${STATES[st]}.` : '';
+  closeMenu();
+  show('local');
+}
+dd.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c) {
+    country = b.dataset.c; store.set('globalscope-country', country); store.set('globalscope-player', country);
+    closeMenu(); return show('national');
+  }
+  if (b.classList.contains('sthead')) {
+    const box = b.nextElementSibling, open = box.hidden;
+    dd.querySelectorAll('.cities').forEach(c => { c.hidden = true; c.previousElementSibling.setAttribute('aria-expanded', 'false'); });
+    box.hidden = !open; b.setAttribute('aria-expanded', open);
+    if (open) { dd.scrollTop = b.offsetTop - 6; box.querySelector('button')?.focus({ preventScroll: true }); }
+    return;
+  }
+  if (b.dataset.st) pickCity(b.dataset.st, b.dataset.all ? '' : b.dataset.city);
+});
+document.addEventListener('click', e => { if (!dd.hidden && !dd.contains(e.target) && !e.target.closest('.tabs')) closeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dd.hidden) closeMenu(); });
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const v = b.dataset.view;
+  if (v === 'global') { closeMenu(); return show(v); }
+  if (view !== v) show(v);
+  openMenu(v, b);
+});
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['global','national','local'].includes(h) && h !== view) show(h); });
 $('country').addEventListener('change', e => { country = e.target.value; store.set('globalscope-country', country); store.set('globalscope-player', country); show('national'); });
 $('ctrl-local').addEventListener('submit', async e => {
