@@ -155,7 +155,9 @@ main{padding:4px 0 48px;min-height:50vh}
 .card.art .ph{z-index:0}
 .card.art img{z-index:1;transition:transform 8s linear}
 .card.art.on img{transform:scale(1.18)}
-.card .tag{position:absolute;top:8px;right:8px;z-index:3;font-size:12px;font-weight:700;background:#fff;color:#111;padding:2px 8px;border-radius:999px}
+.card .tag{position:absolute;top:8px;right:8px;z-index:3;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:lowercase;background:rgba(255,255,255,.92);color:#111;padding:1px 7px;border-radius:999px}
+.card .tag.ai{background:#7ad7ff}
+.card .tag.ad{background:#ffd34d}
 .card.art.on h3{animation:rise .6s ease-out}
 @keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 </style>
@@ -263,7 +265,7 @@ function articleCard(s) {
   const img = safeUrl(s.img);
   return `<a class="card art" href="${esc(safeUrl(s.id) || '#')}" target="_blank" rel="noopener" data-src="article">
     ${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="ph" style="--h:${(s.title.length * 37) % 360}"></div>
-    <time>${ago(s.published)}</time><span class="tag">Article</span>
+    <time>${ago(s.published)}</time><span class="tag" title="The outlet's own headline, summary and photo">article</span>
     <div class="info">${s.outlet ? `<b class="src">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 function card(s) {
@@ -275,7 +277,7 @@ function card(s) {
     : `<img src="https://i.ytimg.com/vi/${v}/hq720.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v}/hqdefault.jpg'">`;
   const href = !s.id ? '#' : dm ? 'https://www.dailymotion.com/video/' + v : 'https://www.youtube.com/watch?v=' + v;
   return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}">
-    ${media}<time>${ago(s.published)}</time><span class="play" aria-hidden="true"></span>
+    ${media}<time>${ago(s.published)}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
     <div class="info">${s.outlet ? `<b class="src">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 // Topic tabs. A story belongs to a topic when its headline or description
