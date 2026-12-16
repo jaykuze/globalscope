@@ -392,6 +392,8 @@ main{padding:4px 0 48px;min-height:50vh}
 .wide .card::after{display:none}
 .wide .card .info{position:static;padding:8px 2px 2px;color:var(--ink);text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .wide .card h3{font-size:15px;-webkit-line-clamp:2}
+/* the words under a landscape video do nothing on hover (only the outlet name is a link) */
+.wide .card .info{cursor:default;user-select:none;-webkit-user-select:none}.wide .card .info .src{cursor:pointer}
 .wide .card p{color:var(--grey);opacity:1;font-size:13px}
 .wide .card .bar{bottom:auto;top:calc(56.25cqw - 3px);border-radius:0 0 0 10px}
 .wide .card.art.on img,.wide .card.on .ph{transform:none}
