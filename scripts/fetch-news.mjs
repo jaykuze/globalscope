@@ -3,7 +3,8 @@
 // Run: node scripts/fetch-news.mjs   (Node 18+, no packages, no API key)
 // Ranking: if /tmp/tranco.csv exists (the daily Tranco top-1M list), each
 // outlet gets its Tranco popularity rank. The GitHub workflow downloads it.
-import { talkedAbout } from './talked-about.mjs';
+import { talkedAbout, COUNTRIES } from './talked-about.mjs';
+import { trends, viralRow, youtubePopular } from './viral.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const ROOT = new URL('../', import.meta.url);
@@ -278,17 +279,56 @@ function mix(outlets, max) {
   return out;
 }
 // Global: the countries the world's news is talking about most (see talked-about.mjs)
+// ---------- Going viral: each country's trending searches, matched to our videos ----------
+const placeName = code => cfg.countries[code]?.name || COUNTRIES.find(c => c[0] === code)?.[1] || code;
+const allStories = [];
+for (const outs of Object.values(national)) for (const o of outs) for (const st of o.stories || []) allStories.push({ ...st, outlet: st.outlet || o.name });
+async function eachLimited(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; await fn(items[k]); } })); }
+const viral = {};
+const viralCodes = [...new Set([...Object.keys(cfg.countries), ...COUNTRIES.map(c => c[0])])];
+await eachLimited(viralCodes, 6, async code => {
+  const list = await trends(code);
+  const popular = await youtubePopular(code, YT_KEY);
+  if (!list.length && !popular.length) return;
+  const own = new Set((national[code] || []).flatMap(o => (o.stories || []).map(x => x.id)));
+  // this country's own videos first, then everyone else's
+  const pool = [...allStories.filter(x => own.has(x.id)), ...allStories.filter(x => !own.has(x.id))];
+  viral[code] = viralRow(placeName(code), list, pool, popular);
+});
+const viralOutlet = (code, place, v) => ({ id: 'viral-' + code, name: `Going viral in ${place}`, domain: `trends.google.com/trending?geo=${code}`,
+  viral: true, geo: code, terms: v.terms, topical: ['social'], stories: v.stories });
+console.log('Going viral:', Object.keys(viral).length, 'places');
+for (const code of Object.keys(cfg.countries)) {
+  if (!viral[code] || !national[code]) continue;
+  await write(`data/national/${code}.json`, { updated, rankSource, outlets: [viralOutlet(code, placeName(code), viral[code]), ...national[code]] });
+}
+
 const globalRows = talkedAbout(national, cfg.countries);
+// the Social media tab on Global: each country's row also gets what's going viral there
+for (const r of globalRows) if (viral[r.code]) r.stories.push(...viral[r.code].stories);
 await write('data/global.json', { updated, rankSource, rankedBy: 'stories mentioning each country in the last 48 hours, from outlets in other countries', outlets: globalRows });
 
-// Local TV: a quarter of the areas each run (each area refreshes about hourly)
+const stateTrends = {};
+const STATE_NAMES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'Washington, DC',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+// Local TV: a quarter of the areas each run (each area refreshes about hourly) Every area's viral row is refreshed every run.
 const turn = Math.floor(Date.now() / (15 * 60 * 1000)) % 4;
 for (const [n, m] of cfg.local.entries()) {
   const file = `data/local/${slug(m.city + '-' + m.state)}.json`;
   let exists = true; try { await readFile(new URL(file, ROOT)); } catch { exists = false; }
-  if (exists && n % 4 !== turn) continue;
-  console.log('Local:', m.city, m.state);
-  await write(`data/local/${slug(m.city + '-' + m.state)}.json`, { updated, rankSource, outlets: sortRank(await pool(m.outlets, 1, (o, i) => build(o, 30, i))) });
+  let outs;
+  if (exists && n % 4 !== turn) {
+    try { outs = JSON.parse(await readFile(new URL(file, ROOT), 'utf8')).outlets.filter(o => !o.viral); } catch { continue; }
+  } else {
+    console.log('Local:', m.city, m.state);
+    outs = sortRank(await pool(m.outlets, 1, (o, i) => build(o, 30, i)));
+  }
+  // what's going viral in this state (fetched once per state)
+  const geo = 'US-' + m.state;
+  if (!(geo in stateTrends)) stateTrends[geo] = await trends(geo);
+  const local = outs.flatMap(o => (o.stories || []).map(x => ({ ...x, outlet: o.name })));
+  const v = viralRow(STATE_NAMES[m.state] || m.state, stateTrends[geo].length ? stateTrends[geo] : await trends('US'), [...local, ...allStories]);
+  if (v.stories.length) outs = [viralOutlet(geo, STATE_NAMES[m.state] || m.state, v), ...outs];
+  await write(file, { updated, rankSource, outlets: outs });
 }
 
 console.log('Feed errors this run:', JSON.stringify(feedErrors));

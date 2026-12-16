@@ -79,6 +79,7 @@ export function talkedAbout(national, countries, { rows = 20, hours = 48, perRow
   const pool = [], seen = new Set();
   for (const [home, outs] of Object.entries(national)) {
     outs.forEach((o, rank) => {
+      if (o.viral) return;   // trending searches aren't news coverage
       for (const s of o.stories || []) {
         if (!s.id || seen.has(s.id) || s.ad || s.ai) continue;
         const t = Date.parse(s.published) || 0;
