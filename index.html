@@ -478,7 +478,7 @@ const SITES = new Map();   // outlet name -> website, from outlets.json
 const siteOf = name => SITES.get(name) || '';
 // Is this headline in English? (checked on the outlet's original words, before any page translation)
 const EN_WORDS = new Set('the a an of to in and is are was for on with as at by from after over says say how why what who new will has have its it this that than into about not more amid you your we our they their he she his her be been can could would should up out first video watch live news'.split(' '));
-const NOT_EN = new Set('de la el los las und der die das den dem des le les et il di che het een van och na je se para por con del une sur pour est ist nicht mit zu da do dos das em um uma não du au aux im auf que mais nos ao os com entre sobre como pelo pela foi mas muy más sin son ya al lo su sus una uno ein eine vom zur wird hat sind aus bei nach für über ne pas plus qui dans par ce cette sont nel della dei gli per sono degli alla anche più è à'.split(' '));
+const NOT_EN = new Set('de la el los las und der die das den dem des le les et il di che het een van och na je se para por con del une sur pour est ist nicht mit zu da do dos das em um uma não du au aux im auf que mais nos ao os com entre sobre como pelo pela foi mas muy más sin son ya al lo su sus una uno ein eine vom zur wird hat sind aus bei nach für über ne pas plus qui dans par ce cette sont nel della dei gli per sono degli alla anche più è à zijn dit dat voor met niet op naar bij ook worden wordt er yang dan ke dari untuk dengan ini itu akan pada dalam tidak sudah oleh'.split(' '));
 function isEnglish(text) {
   const t = (text || '').trim(); if (!t) return false;
   const letters = t.match(/\p{L}/gu) || [];
@@ -884,7 +884,7 @@ function placeIss() {
   const t = document.querySelector('.tabbar').getBoundingClientRect();
   const left = document.querySelector('.hleft').getBoundingClientRect();
   // where the sun sits in the background picture (3200 x 1800, drawn "cover" from the top left)
-  const k = Math.max(innerWidth / 3200, innerHeight / 1800), sunX = 416 * k, clear = 300 * k;
+  const k = Math.max(innerWidth / 3200, innerHeight / 1800), sunX = 416 * k, clear = 380 * k;
   const gap = Math.max(t.top - b.bottom, 80);
   const w = Math.min(Math.max(left.right - (sunX + clear), 300) * 1.5, gap * 3001 / 1891 * 2), h = w * 1891 / 3001;
   const mid = (b.bottom + t.top) / 2 + scrollY;
