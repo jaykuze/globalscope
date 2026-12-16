@@ -1181,7 +1181,7 @@ const main = {
       box.appendChild(el);
       const pane = { n, el, box: el.querySelector('.pbox'), yt: null, id: null, hist: [], adOn: false, switching: false, played: 0, waiting: 0, lastT: 0, checked: '' };
       // pointing at a pane gives it the sound right away
-      el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') this.setActive(n); });
+      el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { this.setActive(n); this.showBadge(pane); } });
       // the little "Sound on" badge: shows for 3 seconds, and a click on it mutes / unmutes
       el.querySelector('.ponair').addEventListener('click', e => {
         e.stopPropagation();
@@ -1381,13 +1381,13 @@ $('pMute').onclick = () => main.setMuted(!main.muted);
 //  - Hover (or tap on a phone): that card plays, then each next card in that row that's
 //    on screen, 5 seconds each, until the last one in view. Then back to random.
 //  - A second tap on a phone, or a click, opens the full video.
-const PREVIEW_MS = 10000;       // a hovered preview, with sound
-const RANDOM_MS = 10000;        // a random preview, silent, while the big player talks
+const PREVIEW_MS = 15000;       // a preview in a row that has the sound
+const RANDOM_MS = 15000;        // a random preview, silent, while the big videos talk
 let mode = 'random', rowTrack = null, hoverTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------- warming: the next preview's player loads in the background, so it starts at once ----------
-const ytSrc = (id, autoplay, muted = 1) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=${muted}&controls=0&playsinline=1&start=0&end=10&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+const ytSrc = (id, autoplay, muted = 1) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=${muted}&controls=0&playsinline=1&start=0&end=15&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 let warmCards = [];
 function warm(c) {
   if (!c || preview || c === current || c.dataset.src !== 'yt' || !c.dataset.id || c.querySelector('iframe')) return;
@@ -1403,7 +1403,7 @@ function warm(c) {
 }
 function warmNext() {
   let next = null;
-  if (mode === 'row' && rowTrack) { const list = visibleCards(rowTrack), i = list.indexOf(current); next = list[i + 1]; }
+  if (mode === 'row' && rowTrack) { const list = rowCards(rowTrack), i = list.indexOf(current); next = list[(i + 1) % list.length]; if (next === current) next = null; }
   if (!next) { const list = visibleCards().filter(c => c !== current && !c.querySelector('iframe')); next = list[Math.floor(Math.random() * list.length)]; nextPick = next; }
   warm(next);
 }
@@ -1484,8 +1484,15 @@ function previewNext() {
   if (document.hidden || !sheet.hidden) { stop(); return; }
   let next = null;
   if (mode === 'row' && rowTrack && document.body.contains(rowTrack)) {
-    const list = visibleCards(rowTrack), i = list.indexOf(current);
-    if (i >= 0 && i < list.length - 1) next = list[i + 1];
+    // the row keeps the sound: on to the next video in it, all the way to the end, then from the start again
+    const list = rowCards(rowTrack), i = list.indexOf(current);
+    next = list[(i + 1) % list.length];
+    if (next && next === current) { stop(); }   // a row of one: play it again
+    if (next && bringIntoView(next)) {          // slide the row so the next one can be seen, then play it
+      const token = ++stepToken, track = rowTrack;
+      setTimeout(() => { if (token !== stepToken || mode !== 'row' || rowTrack !== track) return; play(next); armTimer(PREVIEW_MS); }, 600);
+      return;
+    }
   }
   if (!next) {
     mode = 'random'; rowTrack = null; sound.duck(false); main.unhush('row');
@@ -1562,7 +1569,54 @@ addEventListener('message', e => {
   }
   if (previewStarted && (state === 0 || (typeof t === 'number' && t >= pendingMs / 1000 - 0.15))) { pendingMs = 0; previewNext(); }
 });
+let stepToken = 0, autoScrollAt = 0, rowAuto = false;
+const rowCards = track => [...track.querySelectorAll('.card:not(.adcard)')];
+// slide a row sideways until a card is fully in view; true if it had to move
+function bringIntoView(c) {
+  const track = c.closest('.track'); if (!track) return false;
+  const r = c.getBoundingClientRect(), t = track.getBoundingClientRect();
+  let dx = 0;
+  if (r.right > t.right - 1) dx = r.right - t.right + 4;
+  else if (r.left < t.left + 1) dx = r.left - t.left - 4;
+  if (Math.abs(dx) < 3) return false;
+  autoScrollAt = Date.now();
+  if (dx < 0 && rowCards(track)[0] === c) track.scrollTo({ left: 0, behavior: 'smooth' }); else track.scrollBy({ left: dx, behavior: 'smooth' });
+  return true;
+}
+// how much of an element shows up and down the screen (0 to 1)
+function shownTall(el) {
+  const r = el?.getBoundingClientRect(); if (!r || !r.height) return 0;
+  return Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height;
+}
+const trioSeen = () => !$('hero').hidden && shownTall($('panes')) >= 0.5;
+const rowSeen = track => shownTall(track.querySelector('.card:not(.adcard)')) >= 0.95;
+function firstSeenRow() { return [...document.querySelectorAll('#topstories .track, #rows .track')].find(t => rowCards(t).length && rowSeen(t)); }
+// Sound goes only to what can be seen. A row someone touched keeps it while it's on screen.
+// When the three big videos are scrolled away, the first row fully on screen takes over and
+// plays down its whole list; scroll back up and the big videos get the sound back.
+function soundOwner() {
+  if (document.hidden || !sheet.hidden) return;
+  const panes = trioSeen();
+  panes || mode === 'row' ? main.unhush('offscreen') : main.hush('offscreen');
+  if (!sound.active || calm.matches) return;
+  if (mode === 'row') {
+    if (rowAuto && panes) { rowAuto = false; restartPreviews(400); return; }   // back to the big videos
+    if (rowTrack && document.body.contains(rowTrack) && rowSeen(rowTrack)) return;   // the row keeps it
+    if (panes) { rowAuto = false; restartPreviews(400); return; }
+    const t = firstSeenRow(); if (t) startRowAt(t);
+    return;
+  }
+  if (!panes) { const t = firstSeenRow(); if (t) startRowAt(t); }
+}
+function startRowAt(track) {   // automatic: the first video of that row that's fully in view
+  const c = visibleCards(track)[0] || rowCards(track)[0]; if (!c) return;
+  startRow(c); rowAuto = true;
+}
+setInterval(soundOwner, 500);
+addEventListener('scroll', () => { clearTimeout(soundOwner.t); soundOwner.t = setTimeout(soundOwner, 150); }, { passive: true });
+
 function startRow(c) {
+  rowAuto = false; ++stepToken;
   mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true);
   if (current === c && sound.active) { const f = c.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
   clearTimeout(timer); play(c);
@@ -1570,8 +1624,11 @@ function startRow(c) {
 }
 function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; main.unhush('row'); timer = setTimeout(previewNext, delay); }
 
+let lastXY = '', lastMoveAt = 0;
+addEventListener('pointermove', e => { const xy = e.clientX + ',' + e.clientY; if (xy !== lastXY) { lastXY = xy; lastMoveAt = Date.now(); } }, { passive: true });
 onCards('pointerover', e => {
   const c = e.target.closest('.card'); if (!c || c.classList.contains('adcard') || e.pointerType !== 'mouse' || (c === current && mode === 'row')) return;
+  if (e.clientX + ',' + e.clientY === lastXY && Date.now() - lastMoveAt > 200) return;   // content slid under a still mouse
   clearTimeout(hoverTimer); hoverTimer = setTimeout(() => startRow(c), 40);
 });
 onCards('pointerout', e => {
