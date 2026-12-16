@@ -324,7 +324,7 @@ function stat(o) {
   if (!parts.length) parts.push(preview ? 'Traffic rank fills in once the site is online' : 'Not yet in the traffic ranking');
   return parts.join(' · ');
 }
-// Ads: one ad card in every 10 cards of a row (so one per arrow swipe), at a random spot.
+// Ads: one ad card every other arrow swipe (1 per 10 landscape cards, 1 per 20 in the top row), at a random spot.
 // Once Google AdSense approves the site, put the publisher ID and ad unit ID here and the
 // slots fill with paying advertisers. Until then they invite companies to advertise.
 const ADSENSE = { client: '', slot: '' };   // e.g. { client: 'ca-pub-1234567890123456', slot: '1234567890' }
@@ -411,7 +411,7 @@ function render() {
       <header><div><h2>Top stories around the world</h2><p>The newest story from each country's most-visited outlet, in order of GDP</p></div></header>
       <div class="wrap">
         <button class="nav prev" aria-label="Previous stories" hidden>‹</button>
-        <div class="track" tabindex="0">${withAds(picks.map(p => `<div class="tile">${card({ ...p, where: '' })}<b class="country">${esc(p.where)}</b></div>`), 'world', 9)}</div>
+        <div class="track" tabindex="0">${withAds(picks.map(p => `<div class="tile">${card({ ...p, where: '' })}<b class="country">${esc(p.where)}</b></div>`), 'world', 19)}</div>
         <button class="nav next" aria-label="Next stories">›</button></div>
     </section>`;
   }
@@ -422,7 +422,7 @@ function render() {
         ${o.code ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">Visit site ›</a>`}</header>
       ${o.stories.length ? `<div class="wrap">
         <button class="nav prev" aria-label="Previous stories" hidden>‹</button>
-        <div class="track wide" tabindex="0">${withAds(o.stories.map(card), o.name, 4)}</div>
+        <div class="track wide" tabindex="0">${withAds(o.stories.map(card), o.name, 9)}</div>
         <button class="nav next" aria-label="Next stories">›</button></div>`
       : `<p class="empty" style="padding-top:0">No official videos with a description right now.</p>`}
     </section>`).join('') || (!outlets.length ? top
