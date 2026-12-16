@@ -78,6 +78,16 @@
      "axios",
      0.64,
      "n"
+    ],
+    [
+     "PBS NewsHour",
+     "pbs.org/newshour",
+     "PBSNewsHour"
+    ],
+    [
+     "NPR",
+     "npr.org",
+     "NPR"
     ]
    ],
    "topical": [
@@ -169,6 +179,54 @@
      "Nat Geo Kids",
      "natgeokids.com",
      "",
+     "children"
+    ],
+    [
+     "PBS Food",
+     "pbs.org/food",
+     "PBSFood",
+     "diy"
+    ],
+    [
+     "Ask This Old House",
+     "thisoldhouse.com/ask",
+     "AskThisOldHouse",
+     "diy"
+    ],
+    [
+     "America's Test Kitchen",
+     "americastestkitchen.com",
+     "americastestkitchen",
+     "diy"
+    ],
+    [
+     "Bob Ross",
+     "bobross.com",
+     "BobRossInc",
+     "diy"
+    ],
+    [
+     "PBS KIDS",
+     "pbskids.org",
+     "PBSKIDS",
+     "children"
+    ],
+    [
+     "PBS Terra",
+     "pbs.org/terra",
+     "PBSTerra",
+     "tech health"
+    ],
+    [
+     "PBS NewsHour Health",
+     "pbs.org/newshour/health",
+     "",
+     "health"
+    ],
+    [
+     "Sesame Street",
+     "sesamestreet.org",
+     "SesameStreet",
      "children"
     ]
    ]
@@ -321,6 +379,24 @@
      "quarks.de",
      "quarks",
      "health"
+    ],
+    [
+     "logo! (ZDF)",
+     "zdf.de/kinder/logo",
+     "logo",
+     "children"
+    ],
+    [
+     "Wissen macht Ah!",
+     "wdr.de/wissenmachtah",
+     "",
+     "children"
+    ],
+    [
+     "ARD Gesund",
+     "ardmediathek.de/gesund",
+     "",
+     "health"
     ]
    ]
   },
@@ -393,6 +469,12 @@
      "itmedia.co.jp",
      "itmedia",
      "tech"
+    ],
+    [
+     "NHK Eテレ",
+     "nhk.or.jp/e-tele",
+     "NHKEtele",
+     "children diy"
     ]
    ]
   },
@@ -500,6 +582,24 @@
      "moneysavingexpert.com",
      "MoneySavingExpert",
      "finance"
+    ],
+    [
+     "BBC Gardeners' World",
+     "bbc.co.uk/gardenersworld",
+     "BBCGardenersWorld",
+     "diy"
+    ],
+    [
+     "BBC Bitesize",
+     "bbc.co.uk/bitesize",
+     "BBCBitesize",
+     "teens children"
+    ],
+    [
+     "BBC Ideas",
+     "bbc.co.uk/ideas",
+     "BBCIdeas",
+     "health women"
     ]
    ]
   },
@@ -706,6 +806,18 @@
      "lemonde.fr/sante",
      "",
      "health"
+    ],
+    [
+     "Lumni",
+     "lumni.fr",
+     "Lumnifr",
+     "teens children"
+    ],
+    [
+     "France 5",
+     "france.tv/france-5",
+     "",
+     "diy health"
     ]
    ]
   },
@@ -864,6 +976,12 @@
      "dazn.com/it-IT",
      "DAZNItalia",
      "sports"
+    ],
+    [
+     "Rai Kids",
+     "raiplay.it/raikids",
+     "RaiKids",
+     "children"
     ]
    ]
   },
@@ -1012,6 +1130,18 @@
      "mobilesyrup.com",
      "MobileSyrup",
      "tech"
+    ],
+    [
+     "CBC Life",
+     "cbc.ca/life",
+     "CBCLife",
+     "diy"
+    ],
+    [
+     "TVO Kids",
+     "tvokids.com",
+     "TVOkids",
+     "children"
     ]
    ]
   },
@@ -1104,6 +1234,18 @@
      "paikscuisine.com",
      "paikscuisine",
      "diy"
+    ],
+    [
+     "EBS Kids",
+     "ebs.co.kr/kids",
+     "EBSKIDS",
+     "children"
+    ],
+    [
+     "KBS Life",
+     "kbs.co.kr/life",
+     "",
+     "diy health"
     ]
    ]
   },
@@ -1258,6 +1400,18 @@
      "rask.com.au",
      "RaskAustralia",
      "stocks finance"
+    ],
+    [
+     "Gardening Australia",
+     "abc.net.au/gardening",
+     "GardeningAustralia",
+     "diy"
+    ],
+    [
+     "ABC Science",
+     "abc.net.au/science",
+     "ABCScience",
+     "tech health"
     ]
    ]
   },
@@ -1351,6 +1505,12 @@
      "movistarplus.es/deportes",
      "MovistarDeportes",
      "sports"
+    ],
+    [
+     "Clan RTVE",
+     "rtve.es/infantil",
+     "ClanTVE",
+     "children"
     ]
    ]
   },
@@ -1556,6 +1716,12 @@
      "rtl.nl/rtlz",
      "RTLZ",
      "stocks finance"
+    ],
+    [
+     "NPO Zapp",
+     "npo.nl/zapp",
+     "NPOZapp",
+     "children teens"
     ]
    ]
   },
@@ -1708,6 +1874,12 @@
      "offtheball.com",
      "OffTheBall",
      "sports"
+    ],
+    [
+     "RTÉjr",
+     "rte.ie/rtejr",
+     "RTEjr",
+     "children"
     ]
    ]
   },
