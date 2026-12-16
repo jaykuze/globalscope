@@ -71,9 +71,19 @@ async function channelId(name, domain, handle) {
   return (ids[key] = uc);
 }
 
+const feedErrors = {};
 async function feed(url) {
+  // YouTube's feeds sometimes answer 404/500 by mistake: try up to 3 times
+  let xml = '';
+  for (let i = 0; i < 3 && !xml; i++) {
+    try {
+      const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15000) });
+      if (r.ok) xml = await r.text();
+      else { feedErrors[r.status] = (feedErrors[r.status] || 0) + 1; await sleep(1200 + i * 1500); }
+    } catch (e) { feedErrors[e.name] = (feedErrors[e.name] || 0) + 1; await sleep(1200); }
+  }
+  if (!xml) return [];
   try {
-    const xml = await get(url);
     return xml.split('<entry>').slice(1).map(e => ({
       id: tag(e, 'yt:videoId'),
       title: tag(e, 'title'),
@@ -177,6 +187,7 @@ for (const [n, m] of cfg.local.entries()) {
   await write(`data/local/${slug(m.city + '-' + m.state)}.json`, { updated, rankSource, outlets: sortRank(await pool(m.outlets, 2, (o, i) => build(o, 20, i))) });
 }
 
+console.log('Feed errors this run:', JSON.stringify(feedErrors));
 await write('data/updated.json', { updated, rankSource });
 await writeFile(IDS_FILE, JSON.stringify(ids, null, 2));
 console.log('Done.');
