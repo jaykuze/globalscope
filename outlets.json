@@ -78,6 +78,36 @@
      "axios",
      0.64,
      "n"
+    ],
+    [
+     "ESPN",
+     "espn.com",
+     "ESPN"
+    ],
+    [
+     "CNBC",
+     "cnbc.com",
+     "CNBCtelevision"
+    ],
+    [
+     "Bloomberg",
+     "bloomberg.com",
+     "markets"
+    ],
+    [
+     "Yahoo Finance",
+     "finance.yahoo.com",
+     "YahooFinance"
+    ],
+    [
+     "The Verge",
+     "theverge.com",
+     "verge"
+    ],
+    [
+     "The Weather Channel",
+     "weather.com",
+     "TheWeatherChannel"
     ]
    ]
   },
