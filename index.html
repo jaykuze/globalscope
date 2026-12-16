@@ -45,7 +45,7 @@ button{cursor:pointer}
 .hleft{display:flex;flex-direction:column}
 .hgrid:has(.hright[hidden]){grid-template-columns:1fr;padding-right:0}
 .hright{padding:0}
-.hright .pbox{border-radius:0 0 0 14px;max-height:62vh}
+.hright .pbox{border-radius:0;max-height:62vh}
 #topstories .row{border-bottom:0;padding-top:12px}
 #topstories .adcard .house{padding:10px;gap:4px}#topstories .adcard .house b{font-size:13px}#topstories .adcard .house span,#topstories .adcard .house em{font-size:12px}
 #topstories .track{grid-auto-columns:calc((100% - 9 * var(--gap)) / 10)}
@@ -53,7 +53,7 @@ button{cursor:pointer}
 @media (max-width:1000px){#topstories .track{grid-auto-columns:calc((100% - 5 * var(--gap)) / 6)}}
 
 @media (max-width:700px){#topstories .track{grid-auto-columns:42%}}.hright[hidden]{display:none}
-@media(max-width:900px){.hgrid{grid-template-columns:1fr}.hright{padding:0 var(--pad) 14px}.hright .pbox{border-radius:14px}}
+@media(max-width:900px){.hgrid{grid-template-columns:1fr}.hright{padding:0 var(--pad) 14px}.hright .pbox{border-radius:14px 14px 0 0}.pctl{border-radius:0 0 14px 14px}}
 .brand{display:flex;align-items:center;text-decoration:none;color:inherit}
 .logo{width:clamp(150px,15vw,240px);height:auto;flex:none;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7))}
 .brand h1{text-shadow:0 2px 10px rgba(0,0,0,.9);white-space:nowrap}
@@ -92,8 +92,7 @@ button{cursor:pointer}
 .padslot b{font-size:clamp(20px,2.6vw,30px)}.padslot span{opacity:.85}.padslot em{font-style:normal;font-weight:700;color:#ffd34d}
 .padslot .tag{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;background:#ffd34d;color:#111;padding:2px 9px;border-radius:999px}
 .padslot i{position:absolute;bottom:12px;right:14px;font-style:normal;font-size:13px;opacity:.7}
-.pctl{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8% + 18px);z-index:3;display:flex;gap:6px;padding:4px;border-radius:999px;background:rgba(0,0,0,.35);opacity:.6;transition:opacity .2s}
-.pctl:hover,.pctl:focus-within{opacity:1}
+.pctl{display:flex;justify-content:center;gap:8px;padding:5px 8px;background:rgba(6,8,16,.72);border-radius:0 0 0 14px;border-top:1px solid var(--line)}
 .pctl button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(10,12,20,.5);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
 .pctl button:hover,.pctl button:focus-visible{background:rgba(10,12,20,.85)}
 #pMute[aria-pressed=false]{background:rgba(228,0,43,.6);border-color:rgba(255,120,140,.8)}
@@ -170,11 +169,11 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
       <div id="mainPlayer"></div>
       <div class="padslot" id="pAd" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i id="pAdCount"></i></div>
     <div class="pinfo" id="pInfo"><p class="kicker">Now playing · <span id="npCountry">United States</span></p><p class="nptitle" id="npTitle">Loading the latest videos…</p><p id="npOutlet" class="npout"></p></div>
+    </div>
     <div class="pctl" aria-label="Player controls">
       <button type="button" id="pPrev" aria-label="Previous video">‹ Prev</button>
       <button type="button" id="pMute" aria-pressed="false">Unmute video</button>
       <button type="button" id="pNext" aria-label="Next video">Next ›</button>
-    </div>
     </div>
     <ol class="upnext" id="upNext" hidden></ol>
   </div>
