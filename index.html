@@ -565,12 +565,48 @@ function render() {
   const label = TOPICS.find(t => t[0] === topic)[1];
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
   let n = 0;
-  const rows = outlets.filter(o => !hidden.has(o.id))
+  let rows = outlets.filter(o => !hidden.has(o.id))
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
     .filter(o => !o.topical || (topic !== 'top' && o.topical.includes(topic)))
     .map(o => ({ ...o, rankNo: o.added ? '+' : ++n,
-      stories: videosFirst(o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))) }))
-    .filter(o => topic === 'top' || o.stories.length);
+      stories: videosFirst(o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))) }));
+  // Every row gets at least MIN_ROW videos: a row short on its own matching videos is topped up
+  // with other videos on the same subject from this page (each card still names its real outlet).
+  const MIN_ROW = 12;
+  {
+    const pool = [], seen = new Set();
+    for (const o of outlets) {
+      if (hidden.has(o.id) || (o.topical && (topic === 'top' || !o.topical.includes(topic)))) continue;
+      for (const x of o.stories) {
+        if (x.src === 'article' || x.ad || !x.id || seen.has(x.id)) continue;
+        if (!o.topical && !inTopic(x)) continue;
+        if (x.outlet && hidden.has('o:' + x.outlet)) continue;
+        seen.add(x.id); pool.push({ ...x, outlet: x.outlet || o.name });
+      }
+    }
+    pool.sort((a, b) => String(b.published).localeCompare(String(a.published)));
+    // then the same subject from the Global page: this country's row first, then the rest of the world
+    if (view !== 'global' && globalRows) {
+      const home = view === 'national' ? country : 'US';
+      const more = [];
+      for (const g of [...globalRows.filter(g => g.code === home), ...globalRows.filter(g => g.code !== home)])
+        for (const x of g.stories || []) {
+          if (x.src === 'article' || x.ad || !x.id || seen.has(x.id) || !inTopic(x)) continue;
+          if (x.outlet && hidden.has('o:' + x.outlet)) continue;
+          seen.add(x.id); more.push(x);
+        }
+      pool.push(...more);
+    }
+    rows.forEach((o, i) => {
+      const vids = o.stories.filter(x => x.src !== 'article').length;
+      if (vids >= MIN_ROW || !pool.length) return;
+      const have = new Set(o.stories.map(x => x.id)), extra = [];
+      for (let k = 0, j = (i * 11) % pool.length; k < pool.length && vids + extra.length < MIN_ROW; k++, j = (j + 1) % pool.length)
+        if (!have.has(pool[j].id)) { have.add(pool[j].id); extra.push(pool[j]); }
+      o.stories = videosFirst([...o.stories, ...extra]);
+    });
+  }
+  rows.splice(0, rows.length, ...rows.filter(o => o.stories.length));
   // Global: a Shorts-style row first, with each country's newest story from its top outlet
   let top = '';
   if (rows.length) {
@@ -700,8 +736,15 @@ async function loadAdded(skip) {
 const TOP_N = 10;
 let fullList = [];   // every outlet in the current country/area, for the picker
 
+// The Global page's videos, used to top up short rows on National and Local pages
+let globalRows = null;
+async function ensureGlobalRows() {
+  if (globalRows) return;
+  try { globalRows = (await getJSON('data/global.json')).outlets || []; } catch { globalRows = []; }
+}
 async function show(v) {
   view = v;
+  await ensureGlobalRows();
   if (v === 'national') store.set('globalscope-player', country);
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
   $('ctrl-national').hidden = v !== 'national';
