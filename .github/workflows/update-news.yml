@@ -19,17 +19,26 @@ jobs:
         run: |
           curl -sL -o /tmp/tranco.zip https://tranco-list.eu/top-1m.csv.zip && unzip -o -q /tmp/tranco.zip -d /tmp && mv /tmp/top-1m.csv /tmp/tranco.csv || echo "Tranco download failed; keeping listed order"
       - name: Get the space station photo of Earth (first run only)
+        continue-on-error: true
         run: |
           if [ ! -f earth-iss.jpg ]; then
-            curl -sL -o /tmp/earth.jpg https://images-assets.nasa.gov/image/iss066e152101/iss066e152101~orig.jpg
-            convert /tmp/earth.jpg -resize 2880x -quality 84 -interlace Plane earth-iss.jpg
-            convert /tmp/earth.jpg -resize 1280x -quality 80 -interlace Plane earth-iss-small.jpg
+            curl -fsSL -o /tmp/earth.jpg https://images-assets.nasa.gov/image/iss066e152101/iss066e152101~orig.jpg
+            python3 -m pip install --quiet --break-system-packages pillow
+            python3 - <<'PY'
+          from PIL import Image
+          im = Image.open('/tmp/earth.jpg').convert('RGB')
+          for w, name, q in ((2880, 'earth-iss.jpg', 84), (1280, 'earth-iss-small.jpg', 80)):
+              h = round(im.height * w / im.width)
+              im.resize((w, h), Image.LANCZOS).save(name, quality=q, progressive=True)
+          print('photo saved')
+          PY
           fi
       - run: node scripts/fetch-news.mjs
       - name: Save the new stories
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
-          git add data scripts/channel-ids.json earth-iss.jpg earth-iss-small.jpg
+          git add data scripts/channel-ids.json
+          git add earth-iss.jpg earth-iss-small.jpg 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Update news"
           git push
