@@ -812,8 +812,8 @@ const sound = {
   on: store.get('globalscope-music') !== false,   // music on unless turned off
   active: false,   // becomes true after the first click/tap (browsers require one before any sound)
   ctx: null, gain: null, src: null, buf: null, ducked: false,
-  FULL: 0.7, MID: 0.45, LOW: 0.22,   // music: nothing playing / random preview / chosen video
-  VIDEO_RANDOM: 40, VIDEO_CHOSEN: 100,   // preview sound levels (0-100)
+  FULL: 0.5, MID: 0.25, LOW: 0.25,   // music: no video sound / random preview / video playing (25%)
+  VIDEO_RANDOM: 40, VIDEO_CHOSEN: 75, VIDEO_MAIN: 75,   // video sound levels (0-100): main player at 75%
   async start() {
     try {
       if (!this.ctx) {
@@ -918,10 +918,10 @@ const main = {
         host: 'https://www.youtube-nocookie.com', videoId: v.id,
         playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
         events: {
-          onReady: e => { e.target.mute(); e.target.playVideo(); if (sound.active) this.setMuted(false); },
+          onReady: e => { e.target.mute(); e.target.setVolume(sound.VIDEO_MAIN); e.target.playVideo(); if (sound.active) this.setMuted(false); },
           onStateChange: e => {
             if (e.data === YT.PlayerState.ENDED) return this.next();
-            if (e.data === YT.PlayerState.PLAYING) document.querySelector('.pbox').classList.remove('fading');
+            if (e.data === YT.PlayerState.PLAYING) { document.querySelector('.pbox').classList.remove('fading'); if (!this.muted) { try { e.target.unMute(); e.target.setVolume(sound.VIDEO_MAIN); } catch {} } }
           },
           onError: () => setTimeout(() => this.switchTo(this.pick()), 300)   // can't be embedded: pick another
         }
@@ -985,7 +985,13 @@ const main = {
   },
   setMuted(m) {
     this.muted = m;
-    try { m ? this.yt.mute() : (this.yt.unMute(), this.yt.setVolume(100)); } catch {}
+    try {
+      if (m) this.yt.mute();
+      else {
+        // unmute a few times while the player settles, and keep it playing
+        for (const ms of [0, 400, 1200, 2500]) setTimeout(() => { if (this.muted) return; try { this.yt.unMute(); this.yt.setVolume(sound.VIDEO_MAIN); if (this.yt.getPlayerState() === YT.PlayerState.PAUSED && !this.held && !this.adOn) this.yt.playVideo(); } catch {} }, ms);
+      }
+    } catch {}
     $('pMute').textContent = m ? 'Unmute video' : 'Mute video';
     $('pMute').setAttribute('aria-pressed', !m);
     // quiet any random preview while the main player has sound
