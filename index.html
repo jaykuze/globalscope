@@ -6,7 +6,7 @@
 <title>Global Scope</title>
 <meta name="claude:search" content="Global Scope is a news website, set over a view of Earth from space, that collects official video stories from major outlets, split into Global, National and Local sections side by side. National has a country picker and Local has a city or state search; each outlet gets a ranked row of vertical short-video cards with the outlet's own headline and a short description, and hovering or tapping plays a muted preview. Similar to a video news aggregator or a shorts feed for news.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#03050c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,6 +22,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background:#000 url(st
 body::after{content:"";position:fixed;right:0;bottom:0;z-index:-1;width:min(78vw,calc(78vh * 16 / 9 * 1.3));aspect-ratio:16/9;background:url(earth-iss.jpg) right bottom/cover no-repeat;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 30%),linear-gradient(to bottom,transparent,#000 35%);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(to right,transparent,#000 30%),linear-gradient(to bottom,transparent,#000 35%);mask-composite:intersect}
+.bgiss{position:fixed;z-index:-1;left:0;top:34vh;width:min(50vw,90vh);aspect-ratio:3/2;background:url(iss.webp) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 0 30px rgba(120,170,255,.12))}
+@media(max-width:700px){.bgiss{background-image:url(iss-small.webp);width:80vw;top:30vh;left:-6vw}}
 @media(max-width:700px){body::before{background-image:url(stars-small.jpg)}body::after{width:150vw;background-image:url(earth-iss-small.jpg)}}
 a{color:inherit}
 button,input,select{font:inherit;color:inherit}
@@ -34,23 +36,30 @@ button{cursor:pointer}
 
 <style>
 .top{position:relative;z-index:5;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:6px solid var(--red);border-bottom:1px solid var(--line)}
-.bar1{display:flex;align-items:center;gap:16px;padding:12px var(--pad) 10px;flex-wrap:wrap}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,38%);gap:clamp(14px,2vw,28px);align-items:start;padding-right:var(--pad)}
+.bar1{display:flex;align-items:center;gap:16px;padding:12px var(--pad) 6px;flex-wrap:wrap}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,40%);gap:clamp(14px,2vw,28px);align-items:stretch;padding-right:var(--pad);border-bottom:1px solid var(--line)}
+.hleft{display:flex;flex-direction:column;justify-content:space-between}
+.hgrid:has(.hright[hidden]){grid-template-columns:1fr;padding-right:0}
 .hleft{container-type:inline-size}
 @container (max-width:900px){.tabbar{grid-template-columns:minmax(0,1fr) auto}.tabbar .tabs{grid-column:1/-1}}
 @container (max-width:560px){.tabs span{display:none}.tabbar{grid-template-columns:1fr}.xlate{flex-direction:row;align-items:center;gap:10px}.xlate select{max-width:none;flex:1}}
-.hright{padding:14px 0 14px}
+.hright{padding:14px 0;align-self:end}
 #topstories .row{border-bottom:0;padding-top:12px}
 #topstories .adcard .house{padding:10px;gap:4px}#topstories .adcard .house b{font-size:13px}#topstories .adcard .house span,#topstories .adcard .house em{font-size:12px}
-#topstories .track{grid-auto-columns:calc((100% - 5 * var(--gap)) / 6)}
+#topstories .track{grid-auto-columns:calc((100% - 9 * var(--gap)) / 10)}
+@media (max-width:1300px){#topstories .track{grid-auto-columns:calc((100% - 7 * var(--gap)) / 8)}}
+@media (max-width:1000px){#topstories .track{grid-auto-columns:calc((100% - 5 * var(--gap)) / 6)}}
+#updated{min-width:150px}
 @media (max-width:700px){#topstories .track{grid-auto-columns:42%}}.hright[hidden]{display:none}
-@media(max-width:900px){.hgrid{grid-template-columns:1fr;padding-right:0}.hright{padding:4px var(--pad) 14px}}
+@media(max-width:900px){.hgrid{grid-template-columns:1fr;padding-right:0}.hright{padding:4px var(--pad) 14px}.hleft{border-bottom:1px solid var(--line)}}
 .brand{display:flex;align-items:center;text-decoration:none;color:inherit}
-.logo{width:clamp(62px,7vw,86px);height:auto;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
-.brand h1{position:relative;z-index:1;margin-left:clamp(-26px,-2.4vw,-18px);text-shadow:0 2px 8px rgba(0,0,0,.85)}
+.logo{width:clamp(96px,10vw,150px);height:auto;flex:none;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7))}
+.brand h1{position:relative;z-index:1;margin-left:clamp(-30px,-2.2vw,-16px);text-shadow:0 2px 10px rgba(0,0,0,.9)}
 .tools{display:flex;align-items:center;gap:10px;align-self:end;padding-bottom:4px}
-.pinfo{margin-top:8px}.nptitle{margin:2px 0 0;font-weight:800;font-size:clamp(15px,1.3vw,18px);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.top h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-stretch:112%;font-weight:800;letter-spacing:-.02em}
+.pinfo{position:absolute;left:0;right:0;top:0;z-index:3;padding:12px 16px 30px;background:linear-gradient(rgba(0,0,0,.78),transparent);pointer-events:none;transition:opacity .5s}
+.pbox.quiet .pinfo{opacity:0}.pbox:hover .pinfo{opacity:1}
+.pinfo .npout{margin:0;color:#ddd;font-size:14px}.nptitle{margin:2px 0 0;font-weight:800;font-size:clamp(15px,1.3vw,18px);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.top h1{margin:0;font-size:clamp(36px,5.2vw,72px);line-height:1.05;font-stretch:112%;font-weight:800;letter-spacing:-.02em}
 .top small{color:var(--grey);font-size:14px;flex:1}
 @media(max-width:600px){.top small{order:3;flex-basis:100%}.top h1{flex:1}}
 .pick{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:none;font-weight:700;font-size:14px}
@@ -80,9 +89,10 @@ button{cursor:pointer}
 .padslot b{font-size:clamp(20px,2.6vw,30px)}.padslot span{opacity:.85}.padslot em{font-style:normal;font-weight:700;color:#ffd34d}
 .padslot .tag{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;background:#ffd34d;color:#111;padding:2px 9px;border-radius:999px}
 .padslot i{position:absolute;bottom:12px;right:14px;font-style:normal;font-size:13px;opacity:.7}
-.pctl{display:flex;gap:10px;margin-top:10px;justify-content:space-between}
-.pctl button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--glass);font-weight:700;font-size:14px}
-#pMute[aria-pressed=false]{background:var(--red);border-color:var(--red);color:#fff}
+.pctl{position:absolute;left:12px;right:12px;bottom:calc(10% + 22px);z-index:3;display:flex;gap:10px;justify-content:space-between;pointer-events:none}
+.pctl button{pointer-events:auto;min-height:38px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:rgba(10,12,20,.45);color:#fff;font-weight:700;font-size:14px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:.75;transition:opacity .2s,background .2s}
+.pctl button:hover,.pctl button:focus-visible{opacity:1;background:rgba(10,12,20,.75)}
+#pMute[aria-pressed=false]{background:rgba(228,0,43,.6);border-color:rgba(255,120,140,.8)}
 .tapsound{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:pulse 1.6s ease-in-out infinite}
 .tapsound[hidden]{display:none}
 @keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
@@ -106,7 +116,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 .tabs button:hover b{color:var(--red)}
 @media(max-width:600px){.tabs span{display:none}}
 .note{margin:0;padding:8px var(--pad);background:var(--red);color:#fff;font-size:14px}
-.topics{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px var(--pad) 12px;border-top:1px solid var(--line)}
+.topics{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px var(--pad) 12px}
 .topics::-webkit-scrollbar{display:none}
 .topics button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:15px;font-weight:600;white-space:nowrap}
 .topics button:hover{border-color:var(--ink)}
@@ -117,29 +127,41 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 <div class="hgrid">
 <div class="hleft">
   <div class="bar1">
-    <a class="brand notranslate" href="#global" aria-label="Global Scope home"><svg class="logo" viewBox="0 0 120 100" aria-hidden="true">
+    <a class="brand notranslate" href="#global" aria-label="Global Scope home"><svg class="logo" viewBox="0 0 150 116" aria-hidden="true">
       <defs>
-        <radialGradient id="lgSea" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#5fb4ff"/><stop offset=".55" stop-color="#1d5fc4"/><stop offset="1" stop-color="#0b2a66"/></radialGradient>
-        <radialGradient id="lgLens" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#bfe3ff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></radialGradient>
-        <clipPath id="lgEarth"><circle cx="44" cy="54" r="36"/></clipPath>
+        <clipPath id="lgDisk"><circle cx="54" cy="60" r="46"/></clipPath>
+        <clipPath id="lgLensClip"><circle cx="76" cy="50" r="29"/></clipPath>
+        <radialGradient id="lgAtmo" cx="50%" cy="50%" r="50%"><stop offset=".88" stop-color="#7cc4ff" stop-opacity=".0"/><stop offset=".9" stop-color="#8fcfff" stop-opacity=".5"/><stop offset="1" stop-color="#5aa8ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="lgShade" cx="30%" cy="28%" r="85%"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+        <radialGradient id="lgGlass" cx="32%" cy="26%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".35" stop-color="#dff1ff" stop-opacity=".08"/><stop offset=".8" stop-color="#9fd0ff" stop-opacity=".04"/><stop offset="1" stop-color="#cfe8ff" stop-opacity=".3"/></radialGradient>
+        <linearGradient id="lgChrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".22" stop-color="#b9c0cc"/><stop offset=".45" stop-color="#f4f6fa"/><stop offset=".62" stop-color="#7d8593"/><stop offset=".82" stop-color="#e3e7ee"/><stop offset="1" stop-color="#5d6472"/></linearGradient>
+        <linearGradient id="lgChrome2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e9edf3"/><stop offset=".5" stop-color="#6d7482"/><stop offset="1" stop-color="#c9ced8"/></linearGradient>
+        <linearGradient id="lgGrip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a72"/><stop offset=".3" stop-color="#e4002b"/><stop offset=".75" stop-color="#9c001c"/><stop offset="1" stop-color="#4f000d"/></linearGradient>
+        <linearGradient id="lgCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f8fb"/><stop offset=".45" stop-color="#a7afbb"/><stop offset=".7" stop-color="#e2e6ec"/><stop offset="1" stop-color="#4a505c"/></linearGradient>
       </defs>
-      <circle cx="44" cy="54" r="39" fill="#4da3ff" opacity=".25"/>
-      <circle cx="44" cy="54" r="36" fill="url(#lgSea)"/>
-      <g clip-path="url(#lgEarth)" fill="#3fa34d">
-        <path d="M16 34c6-6 16-9 22-6 4 2 1 7 5 9 5 2 11-1 13 4 2 4-3 8-8 7-6-1-8 5-13 5-6 0-7-7-12-9-6-2-11-5-7-10z"/>
-        <path d="M44 66c5-3 12-1 14 4 2 5-2 11-7 12-5 1-8-3-9-7-1-3 0-7 2-9z"/>
-        <path d="M66 40c4-2 9 0 10 4 1 3-2 6-5 6-3 0-6-2-6-5 0-2 0-4 1-5z"/>
-        <path d="M8 62c3-1 6 1 6 4s-3 5-6 4-3-7 0-8z"/>
+      <circle cx="54" cy="60" r="51" fill="url(#lgAtmo)"/>
+      <image href="earth-globe.png" x="8" y="14" width="92" height="92" clip-path="url(#lgDisk)"/>
+      <circle cx="54" cy="60" r="46" fill="url(#lgShade)"/>
+      <g transform="rotate(45 76 50)">
+        <rect x="108.5" y="44.8" width="10" height="10.4" rx="1.5" fill="url(#lgCollar)"/>
+        <path d="M111.0 44.8v10.4M113.5 44.8v10.4M116.0 44.8v10.4" stroke="#3b404a" stroke-width=".7" opacity=".6"/>
+        <rect x="118" y="43.4" width="32" height="13.2" rx="6.6" fill="url(#lgGrip)" stroke="#3a0009" stroke-width=".8"/>
+        <path d="M122 46.4h23" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M124 54.4h20" stroke="#000" stroke-opacity=".3" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="145.5" cy="50" r="1.7" fill="#2a0007" opacity=".7"/>
       </g>
-      <g clip-path="url(#lgEarth)" fill="#fff" opacity=".55">
-        <path d="M10 46c10-3 22-2 32 1-10 1-22 2-32-1z"/><path d="M34 78c8-2 16-2 24 0-8 1-16 1-24 0z"/>
+      <circle cx="76" cy="50" r="29" fill="#06101f" opacity=".6"/>
+      <g clip-path="url(#lgLensClip)">
+        <image href="earth-globe.png" x="-43.0" y="-13.0" width="161.0" height="161.0"/>
+        <circle cx="76" cy="50" r="29" fill="url(#lgGlass)"/>
+        <path d="M52.8 43.8A24 24 0 0 1 67.8 27.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".75"/>
+        <path d="M58.1 43.5A19 19 0 0 1 62.6 36.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
+        <path d="M98.6 58.2A24 24 0 0 1 88.0 70.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>
       </g>
-      <circle cx="44" cy="54" r="36" fill="none" stroke="#9fd2ff" stroke-width="1.5" opacity=".8"/>
-      <line x1="98" y1="40" x2="114" y2="58" stroke="#2b2b2b" stroke-width="11" stroke-linecap="round"/>
-      <line x1="98" y1="40" x2="114" y2="58" stroke="#e4002b" stroke-width="7" stroke-linecap="round"/>
-      <circle cx="82" cy="24" r="19" fill="url(#lgLens)" stroke="#d9dee8" stroke-width="6"/>
-      <circle cx="82" cy="24" r="19" fill="none" stroke="#7c8597" stroke-width="1.5"/>
-      <path d="M71 16a13 13 0 0 1 10-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+      <circle cx="76" cy="50" r="31.6" fill="none" stroke="url(#lgChrome)" stroke-width="5.4"/>
+      <circle cx="76" cy="50" r="34.3" fill="none" stroke="#2c313b" stroke-width=".9" opacity=".8"/>
+      <circle cx="76" cy="50" r="28.9" fill="none" stroke="url(#lgChrome2)" stroke-width="1.2"/>
+      <path d="M45.6 38.9A32.4 32.4 0 0 1 71.5 17.9" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
     </svg><h1>Global Scope</h1></a>
     <small id="updated">Top stories, in video, from the biggest newsrooms</small>
   </div>
@@ -166,24 +188,26 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
     <button class="snd" id="soundBtn" aria-pressed="false" aria-label="Music" title="Music on/off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg></button>
   </div>
   </div>
-  <div id="gt" hidden></div>
-  <nav class="topics" id="topics" aria-label="News topics"></nav>
-  <div id="topstories"></div>
-  <p class="note" id="note" hidden>Preview: sample cards stand in for real videos, and outlets are in their expected order. Once the site is online, each card shows the outlet's latest official video, stories refresh every 15 minutes and rankings daily.</p>
 </div>
   <div class="hright" id="hero" hidden aria-label="Main video player">
     <div class="pbox">
       <div id="mainPlayer"></div>
       <div class="padslot" id="pAd" hidden><span class="tag ad">ad</span><a href="advertise.html"><b>Advertise on Global Scope</b><span>Your video ad here, in front of viewers watching the day's top stories.</span><em>Learn more ›</em></a><i id="pAdCount"></i></div>
-    </div>
-    <div class="pinfo"><p class="kicker">Now playing · <span id="npCountry">United States</span></p><p class="nptitle" id="npTitle">Loading the latest videos…</p><p id="npOutlet" class="npout"></p></div>
-    <div class="pctl">
+    <div class="pinfo" id="pInfo"><p class="kicker">Now playing · <span id="npCountry">United States</span></p><p class="nptitle" id="npTitle">Loading the latest videos…</p><p id="npOutlet" class="npout"></p></div>
+    <div class="pctl" aria-label="Player controls">
       <button type="button" id="pPrev" aria-label="Previous video">‹ Previous</button>
       <button type="button" id="pMute" aria-pressed="false">Unmute video</button>
       <button type="button" id="pNext" aria-label="Next video">Next ›</button>
     </div>
+    </div>
     <ol class="upnext" id="upNext" hidden></ol>
   </div>
+</div>
+<div class="hlow">
+  <div id="gt" hidden></div>
+  <nav class="topics" id="topics" aria-label="News topics"></nav>
+  <div id="topstories"></div>
+  <p class="note" id="note" hidden>Preview: sample cards stand in for real videos, and outlets are in their expected order. Once the site is online, each card shows the outlet's latest official video, stories refresh every 15 minutes and rankings daily.</p>
 </div>
 </header>
 
@@ -259,6 +283,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .start{text-shadow:0 1px 4px #000}
 </style>
 <button type="button" class="tapsound" id="tapSound">Tap anywhere for sound</button>
+<div class="bgiss" aria-hidden="true"></div>
 <main id="rows" aria-live="polite"></main>
 
 <style>
@@ -888,6 +913,7 @@ const main = {
     const v = this.list[this.i];
     $('npTitle').textContent = v.title;
     $('npOutlet').textContent = v.outlet;
+    const pb = document.querySelector('.pbox'); pb.classList.remove('quiet'); clearTimeout(this.qt); this.qt = setTimeout(() => pb.classList.add('quiet'), 6000);
     this.upNext();
     await this.ensureApi();
     if (!this.yt) {
