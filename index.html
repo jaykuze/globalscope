@@ -1542,7 +1542,7 @@ addEventListener('message', e => {
   const wf = [...document.querySelectorAll('iframe.warm')].find(f => f.contentWindow === e.source);
   if (wf) {
     let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
-    if (d?.info?.playerState === 1 && !wf.dataset.held) { wf.dataset.held = '1'; sound.cmd(wf, 'pauseVideo'); sound.cmd(wf, 'seekTo', [0, true]); }
+    if ((d?.info?.playerState === 1 || d?.info?.currentTime > 0.15) && !wf.dataset.held) { wf.dataset.held = '1'; sound.cmd(wf, 'pauseVideo'); sound.cmd(wf, 'seekTo', [0, true]); }
     return;
   }
   if (!pendingMs) return;
@@ -1566,7 +1566,7 @@ addEventListener('message', e => {
     if (Date.now() - lastUnmute > 700) { lastUnmute = Date.now(); sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); }
     return;
   }
-  if (state === 1 && !previewStarted && needSound && typeof t === 'number' && t > 0.6) { sound.cmd(f, 'seekTo', [0, true]); t = 0; }   // sound came late: restart from 0
+  if (state === 1 && !previewStarted && typeof t === 'number' && t > 0.6) { sound.cmd(f, 'seekTo', [0, true]); t = 0; previewLastT = -1; }   // started late (or sound came late): from the very start
   if (state === 1 && !previewStarted) {
     previewStarted = true; clearTimeout(waitTimer); setTimeout(warmNext, 1500);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 8000);   // safety net if messages stop
