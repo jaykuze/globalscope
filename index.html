@@ -38,7 +38,7 @@ button{cursor:pointer}
 .top h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-stretch:112%;font-weight:800;letter-spacing:-.02em}
 .top small{color:var(--grey);font-size:14px;flex:1}
 @media(max-width:600px){.top small{order:3;flex-basis:100%}.top h1{flex:1}}
-.pick{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:none;font-weight:700}
+.pick{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:none;font-weight:700;font-size:14px}
 .pick:hover{background:var(--ink);color:var(--bg)}
 .snd{width:40px;height:40px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--soft);padding:0;flex:none}
 .snd:hover{border-color:var(--ink)}
@@ -72,8 +72,8 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
   <div class="bar1">
     <h1 class="notranslate">Global Scope</h1>
     <small id="updated">Top stories, in video, from the biggest newsrooms</small>
-    <button class="snd" id="soundBtn" aria-pressed="false" aria-label="Music" title="Music on/off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg></button>
     <button class="pick" id="pickBtn" aria-haspopup="dialog">Choose outlets</button>
+    <button class="snd" id="soundBtn" aria-pressed="false" aria-label="Music" title="Music on/off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg></button>
   </div>
   <div class="tabbar">
   <nav class="tabs" role="tablist" aria-label="News sections">
@@ -139,7 +139,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .row header p{margin:2px 0 0;color:var(--grey);font-size:14px}
 .row>header{text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .row header p b{color:var(--ink)}
-.row header a{margin-inline-start:auto;font-size:14px;font-weight:600;white-space:nowrap;padding:10px 0}
+.row header > a{margin-inline-start:auto;font-size:14px;font-weight:600;white-space:nowrap;padding:10px 0}
 .wrap{position:relative;padding:0 var(--pad)}
 .track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 9 * var(--gap)) / 10);gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth;padding:2px 0 10px}
 .track::-webkit-scrollbar{display:none}
@@ -163,7 +163,9 @@ main{padding:4px 0 48px;min-height:50vh}
 .card iframe{width:316%;left:-108%;pointer-events:none;z-index:1}
 .card::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(transparent 45%,rgba(0,0,0,.88));pointer-events:none}
 .card .info{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px}
-.card .src{display:block;font-size:12px;font-weight:700;color:#ffd9e0;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .src{display:block;width:fit-content;max-width:100%;font-size:12px;font-weight:700;color:#ffd9e0;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative;z-index:4}
+.card .src:hover,.card .src:focus-visible{text-decoration:underline}
+.row h2 a{color:inherit;text-decoration:none}.row h2 a:hover{text-decoration:underline}
 .card h3{margin:0 0 4px;font-size:clamp(13px,1vw,15px);line-height:1.2;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card p{margin:0;font-size:13px;line-height:1.3;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card time{position:absolute;top:8px;left:8px;z-index:3;font-size:13px;background:rgba(0,0,0,.6);padding:1px 7px;border-radius:4px}
@@ -315,8 +317,10 @@ function articleCard(s) {
   return `<a class="card art" href="${esc(safeUrl(s.id) || '#')}" target="_blank" rel="noopener" data-src="article">
     ${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="ph" style="--h:${(s.title.length * 37) % 360}"></div>
     <time>${ago(s.published)}</time><span class="tag" title="The outlet's own headline, summary and photo">article</span>
-    <div class="info">${s.outlet ? `<b class="src">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
+    <div class="info">${s.outlet ? `<b class="src" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
+const SITES = new Map();   // outlet name -> website, from outlets.json
+const siteOf = name => SITES.get(name) || '';
 function card(s) {
   const v = encodeURIComponent(s.id);
   if (s.src === 'article') return articleCard(s);
@@ -327,7 +331,7 @@ function card(s) {
   const href = !s.id ? '#' : dm ? 'https://www.dailymotion.com/video/' + v : 'https://www.youtube.com/watch?v=' + v;
   return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}">
     ${media}<time>${ago(s.published)}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
-    <div class="info">${s.outlet ? `<b class="src">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
+    <div class="info">${s.outlet ? `<b class="src" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 // Topic tabs. A story belongs to a topic when its headline or description
 // mentions one of these words (English plus common words in other languages).
@@ -364,7 +368,7 @@ function render() {
   $('rows').innerHTML = rows.map(o => `
     <section class="row" aria-label="${esc(o.name)}">
       <header><span class="rank">${o.rankNo}</span>
-        <div><h2>${esc(o.name)}</h2><p>${stat(o)}</p></div>
+        <div><h2>${o.code ? `<a href="#national" data-country="${esc(o.code)}">${esc(o.name)}</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${esc(o.name)}</a>`}</h2><p>${stat(o)}</p></div>
         ${o.code ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">Visit site ›</a>`}</header>
       ${o.stories.length ? `<div class="wrap">
         <button class="nav prev" aria-label="Previous 10 stories" hidden>‹</button>
@@ -491,6 +495,8 @@ $('markets').addEventListener('click', e => {
 });
 
 $('rows').addEventListener('click', e => {
+  const src = e.target.closest('.src[data-site]');
+  if (src) { e.preventDefault(); e.stopPropagation(); if (src.dataset.site) window.open('https://' + src.dataset.site, '_blank', 'noopener'); return; }
   const cl = e.target.closest('a[data-country]');
   if (cl) { e.preventDefault(); country = cl.dataset.country; store.set('globalscope-country', country); show('national'); scrollTo(0, 0); return; }
   const b = e.target.closest('.nav');
@@ -501,6 +507,8 @@ $('rows').addEventListener('click', e => {
   if (matchMedia('(hover: none)').matches && current !== c) { e.preventDefault(); startRow(c); }
 });
 $('rows').addEventListener('keydown', e => {
+  const src = e.target.closest?.('.src[data-site]');
+  if (src && e.key === 'Enter') { e.preventDefault(); if (src.dataset.site) window.open('https://' + src.dataset.site, '_blank', 'noopener'); return; }
   const t = e.target.closest('.track');
   if (!t || !['ArrowRight','ArrowLeft'].includes(e.key)) return;
   e.preventDefault();
@@ -687,7 +695,9 @@ $('none').onclick = () => { outlets.forEach(o => hidden.add(o.id)); store.set('g
 
 // ---------- start ----------
 (async () => {
-  try { cfg = await getJSON('outlets.json'); }
+  try { cfg = await getJSON('outlets.json');
+    for (const c of Object.values(cfg.countries)) for (const [n, d] of c.outlets) if (!SITES.has(n)) SITES.set(n, d);
+    for (const m of cfg.local) for (const [n, d] of m.outlets) if (!SITES.has(n)) SITES.set(n, d); }
   catch { $('rows').innerHTML = '<p class="empty">The outlet list couldn’t load. Refresh to try again.</p>'; return; }
   try { await getJSON('data/updated.json'); } catch { preview = true; $('note').hidden = false; }
   const codes = Object.keys(cfg.countries);
