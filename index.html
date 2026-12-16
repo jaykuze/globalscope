@@ -126,6 +126,12 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 .topics button:hover{border-color:var(--ink)}
 .topics button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .note[hidden]{display:none}
+/* see-through dark bars behind the bold titles */
+.tabbar,.row>header{background:rgba(6,9,20,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.row{padding-top:16px}
+.row>header{padding-top:10px;padding-bottom:10px;margin-bottom:12px;align-items:center}
+.tabbar{padding-top:6px;padding-bottom:0}
+@media(max-width:600px){.logo{width:92px}.top h1{font-size:clamp(28px,9vw,40px)}.bar1{padding-right:var(--pad)}.btxt{min-width:0}.tagline{font-size:13px}}
 </style>
 <header class="top">
 <div class="hgrid">
