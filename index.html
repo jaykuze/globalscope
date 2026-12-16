@@ -338,7 +338,8 @@ function withAds(cards, rowName, per = 9) {
   const out = [];
   for (let i = 0; i < cards.length; i += per) {
     const page = cards.slice(i, i + per);
-    if (page.length >= Math.min(per, 4)) page.splice(Math.floor(Math.random() * (page.length + 1)), 0, adCard(rowName));
+    // the ad always lands in the first swipe of each pair, so never two swipes in a row
+    if (page.length >= Math.min(per, 4)) page.splice(Math.floor(Math.random() * Math.min(page.length + 1, Math.ceil((per + 1) / 2))), 0, adCard(rowName));
     out.push(...page);
   }
   return out.join('');
