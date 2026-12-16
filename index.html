@@ -550,7 +550,12 @@ function render() {
   if (rows.length) {
     const g = view === 'global';
     const area = view === 'national' ? (cfg.countries[country]?.name || '') : (localSel?.label || '');
-    const picks = rows.filter(o => g ? o.code : !o.added).map(o => o.stories[0] && { ...o.stories[0], where: o.name }).filter(Boolean);
+    // one story per row, never the same story twice (one story can be about two countries)
+    const used = new Set();
+    const picks = rows.filter(o => g ? o.code : !o.added).map(o => {
+      const st = o.stories.find(x => !used.has(x.id) && x.src !== 'article') || o.stories.find(x => !used.has(x.id));
+      if (!st) return null; used.add(st.id); return { ...st, where: o.name };
+    }).filter(Boolean);
     const h = g ? 'Top stories around the world' : `Latest from ${area}`;
     const sub = g ? 'The newest story about each of the most talked-about countries, most talked-about first' : 'The newest story from each top outlet, ranked by traffic';
     if (picks.length) top = `
