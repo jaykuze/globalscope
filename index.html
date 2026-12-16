@@ -143,9 +143,9 @@ main{padding:4px 0 48px;min-height:50vh}
 .card .play::before{content:"";border-left:9px solid #fff;border-block:6px solid transparent;margin-left:2px}
 .card.on .play{opacity:0}
 .card .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--red);z-index:4}
-.card.on .bar{animation:fill 10s linear forwards}
+.card.on .bar{animation:fill 8s linear forwards}
 @keyframes fill{to{width:100%}}
-.ph{background:linear-gradient(160deg,hsl(var(--h) 45% 32%),hsl(calc(var(--h) + 40) 50% 14%));transition:transform 10s linear}
+.ph{background:linear-gradient(160deg,hsl(var(--h) 45% 32%),hsl(calc(var(--h) + 40) 50% 14%));transition:transform 8s linear}
 .card.on .ph{transform:scale(1.25)}
 </style>
 
@@ -303,6 +303,7 @@ function render() {
   document.querySelectorAll('.track').forEach(t => { t.addEventListener('scroll', () => arrows(t), {passive:true}); arrows(t); });
   $('list').innerHTML = outlets.map((o, i) => `<label><input type="checkbox" value="${esc(o.id)}" ${hidden.has(o.id) ? '' : 'checked'}>
     <span>${i + 1}. ${esc(o.name)}</span></label>`).join('') || '<p style="padding:8px">Nothing to choose yet.</p>';
+  restartPreviews();
 }
 function arrows(t) {
   const w = t.parentElement;
@@ -405,8 +406,8 @@ $('rows').addEventListener('click', e => {
   if (b) { const t = b.parentElement.querySelector('.track'); t.scrollBy({left: (b.classList.contains('next') ? 1 : -1) * (t.clientWidth + 10), behavior: 'smooth'}); return; }
   const c = e.target.closest('.card');
   if (!c) return;
-  if (c.getAttribute('href') === '#') { e.preventDefault(); current === c ? stop() : play(c); return; }
-  if (matchMedia('(hover: none)').matches && current !== c) { e.preventDefault(); play(c); }
+  if (c.getAttribute('href') === '#') { e.preventDefault(); if (current !== c) startRow(c); return; }
+  if (matchMedia('(hover: none)').matches && current !== c) { e.preventDefault(); startRow(c); }
 });
 $('rows').addEventListener('keydown', e => {
   const t = e.target.closest('.track');
@@ -415,33 +416,77 @@ $('rows').addEventListener('keydown', e => {
   t.scrollBy({left: (e.key === 'ArrowRight' ? 1 : -1) * (t.clientWidth + 10), behavior: 'smooth'});
 });
 
-// Previews: hover with a mouse, first tap on a phone; second tap opens the full video
+// Previews, always running:
+//  - Nobody hovering: a random card that's on screen plays for 8 seconds, then another.
+//  - Hover (or tap on a phone): that card plays, then each next card in that row that's
+//    on screen, 8 seconds each, until the last one in view. Then back to random.
+//  - A second tap on a phone, or a click, opens the full video.
+const PREVIEW_MS = 8000;
+let mode = 'random', rowTrack = null, hoverTimer;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
 function play(c) {
   if (current === c) return;
   stop(); current = c; c.classList.add('on');
   const id = c.dataset.id;
   if (id && !preview) {
     const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=10&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0`;
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&playsinline=1&start=0&end=8&loop=1&playlist=${encodeURIComponent(id)}&modestbranding=1&rel=0`;
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
     c.prepend(f);
   }
 }
 function stop() { if (!current) return; current.classList.remove('on'); current.querySelector('iframe')?.remove(); current = null; }
+
+// Cards that can actually be seen: inside the window, below the header, inside their row
+function visibleCards(track) {
+  const top = document.querySelector('.top').getBoundingClientRect().bottom;
+  const cards = track ? [...track.querySelectorAll('.card')] : [...document.querySelectorAll('#rows .card')];
+  return cards.filter(c => {
+    const r = c.getBoundingClientRect(), t = c.parentElement.getBoundingClientRect();
+    return r.width > 0 && r.top >= top - r.height * 0.25 && r.bottom <= innerHeight + r.height * 0.25
+      && r.left >= t.left - 4 && r.right <= t.right + 4;
+  });
+}
+function previewNext() {
+  clearTimeout(timer);
+  if (document.hidden || !sheet.hidden) { stop(); return; }
+  let next = null;
+  if (mode === 'row' && rowTrack && document.body.contains(rowTrack)) {
+    const list = visibleCards(rowTrack), i = list.indexOf(current);
+    if (i >= 0 && i < list.length - 1) next = list[i + 1];
+  }
+  if (!next) {
+    mode = 'random'; rowTrack = null;
+    if (calm.matches) { stop(); return; }   // no automatic video for people who turn motion off
+    const list = visibleCards().filter(c => c !== current);
+    next = list[Math.floor(Math.random() * list.length)];
+  }
+  if (next) play(next); else stop();
+  timer = setTimeout(previewNext, PREVIEW_MS);
+}
+function startRow(c) {
+  mode = 'row'; rowTrack = c.closest('.track');
+  clearTimeout(timer); play(c);
+  timer = setTimeout(previewNext, PREVIEW_MS);
+}
+function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; timer = setTimeout(previewNext, delay); }
+
 $('rows').addEventListener('pointerover', e => {
-  const c = e.target.closest('.card'); if (!c || e.pointerType !== 'mouse') return;
-  clearTimeout(timer); timer = setTimeout(() => play(c), 200);
+  const c = e.target.closest('.card'); if (!c || e.pointerType !== 'mouse' || (c === current && mode === 'row')) return;
+  clearTimeout(hoverTimer); hoverTimer = setTimeout(() => startRow(c), 150);
 });
 $('rows').addEventListener('pointerout', e => {
-  const c = e.target.closest('.card'); if (!c || e.pointerType !== 'mouse' || c.contains(e.relatedTarget)) return;
-  clearTimeout(timer); if (current === c) stop();
+  const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) clearTimeout(hoverTimer);
 });
-$('rows').addEventListener('focusin', e => { const c = e.target.closest('.card'); if (c) play(c); });
+$('rows').addEventListener('focusin', e => { const c = e.target.closest('.card'); if (c && !(c === current && mode === 'row')) startRow(c); });
+document.addEventListener('visibilitychange', () => document.hidden ? (clearTimeout(timer), stop()) : restartPreviews());
+
 
 // Outlet picker
 const sheet = $('sheet');
 $('pickBtn').onclick = () => { sheet.hidden = false; $('list').querySelector('input')?.focus(); };
-const close = () => { sheet.hidden = true; $('pickBtn').focus(); };
+const close = () => { sheet.hidden = true; $('pickBtn').focus(); restartPreviews(); };
 $('done').onclick = close;
 sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) close(); });
@@ -465,7 +510,12 @@ $('none').onclick = () => { outlets.forEach(o => hidden.add(o.id)); store.set('g
     .map(p => `<option value="${esc(p)}">`).join('');
   const h = location.hash.slice(1);
   await show(['global','national','local'].includes(h) ? h : 'global');
-  setInterval(() => { if (!preview && !current && sheet.hidden) show(view); }, 5 * 60 * 1000);
+  // Every 5 minutes, check whether new stories were published; if so, reload this section
+  let lastUpdate = null;
+  setInterval(async () => {
+    if (preview || !sheet.hidden || document.hidden) return;
+    try { const u = (await getJSON('data/updated.json')).updated; if (lastUpdate && u !== lastUpdate) show(view); lastUpdate = u; } catch {}
+  }, 5 * 60 * 1000);
   addEventListener('resize', () => document.querySelectorAll('.track').forEach(arrows));
 })();
 }
