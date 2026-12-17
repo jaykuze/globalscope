@@ -349,7 +349,7 @@ for (const [code, c] of Object.entries(cfg.countries).sort((a, b) => hasData(a[0
   const general = sortRank(await pool(c.outlets, 1, (o, i) => build(o, 100, i, i < 3 ? 1 : 2)));
   // Topic channels (sports, markets, tech...) only show in their topic tabs
   const topical = sortRank(await pool(c.topical || [], 1, async ([name, domain, handle, topics], i) =>
-    ({ ...(await build([name, domain, handle], 100, 100 + i, 4, true)), topical: topics.split(' ') })));
+    ({ ...(await build([name, domain, handle], 40, 100 + i, 4, true)), topical: topics.split(' ') })));   // each subject channel's 40 most-watched videos today
   national[code] = [...general, ...topical];
   await write(`data/national/${code}.json`, { updated, rankSource, outlets: national[code] });
 }

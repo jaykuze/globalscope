@@ -789,6 +789,8 @@ const PLACE_ALIASES = {
   'Chicago|IL': ['Chicagoland'], 'Detroit|MI': ['Motor City'], 'Boston|MA': ['Beantown'], 'St. Louis|MO': ['Saint Louis', 'STL'],
 };
 let placeRe = null;
+const PLACE_TABS = new Set(['entertainment', 'social', 'women', 'teens', 'children']);
+const ENT_RE = /\b(concerts?|tours?|festivals?|live music|performs?|performance|singers?|rappers?|bands?|music|albums?|songs?|musicals?|theat(er|re)|broadway|comedy|comedians?|awards?|grammys?|oscars?|emmys?|premiere|movies?|films?|cinema|tv shows?|series|celebrit\w*|video ?games?|gaming|esports|gamers?|anime|manga|cosplay|comic-?con)\b/i;
 function localPlaceRe() {
   if (view !== 'local' || !localSel) return null;
   const ids = localSel.pick ? [localSel.pick] : localSel.ids;
@@ -827,7 +829,7 @@ function render() {
     return;
   }
   const special = SPECIAL.has(topic);
-  placeRe = localPlaceRe();
+  placeRe = PLACE_TABS.has(topic) ? localPlaceRe() : null;   // a chosen city/state narrows only these tabs
   let base = outlets;
   if (special) {
     if (view === 'global') {
@@ -839,6 +841,12 @@ function render() {
       base = [...outlets, ...(view === 'local' ? localNational || [] : [])]
         .filter(o => o.topical?.includes(topic) && !seenDom.has(o.domain) && seenDom.add(o.domain));
       base.push(...(tgRows || []).filter(o => o.topical.includes(topic)));
+      if (topic === 'entertainment' && view === 'local' && localSel) {
+        const seenE = new Set(), ent = [];
+        for (const o of outlets) if (!o.viral && !o.topical) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seenE.has(x.id) && ENT_RE.test(`${x.title} ${x.desc || ''}`)) { seenE.add(x.id); ent.push({ ...x, outlet: x.outlet || o.name }); }
+        ent.sort((a, b) => (b.daily || 0) - (a.daily || 0));
+        if (ent.length) base.unshift({ id: 'local-ent', mixed: true, name: `Concerts, festivals & shows in ${localSel.label}`, domain: 'youtube.com', topical: ['entertainment'], stories: ent });
+      }
       if (topic === 'social') {
         // Social media (YouTube): what's going viral (Google Trends), then the most-watched YouTube videos today here
         const area = view === 'national' ? (cfg.countries[country]?.name || '') : (localSel?.label || '');
@@ -964,13 +972,7 @@ function render() {
   renderList();
   restartPreviews();
   fillAds();
-  // the three big videos: on the Local page, only videos about the chosen city or state, most watched today first
-  if (placeRe) {
-    const seenV = new Set(), vids = [];
-    for (const o of [...outlets, ...(globalRows || [])]) for (const x of o.stories || []) if (x.src !== 'article' && x.src !== 'tg' && x.id && !seenV.has(x.id) && inPlace(x)) { seenV.add(x.id); vids.push({ id: x.id, title: x.title, outlet: x.outlet || o.name, daily: x.daily || 0 }); }
-    vids.sort((a, b) => b.daily - a.daily);
-    main.setPlace(vids.length >= 3 ? vids : null);
-  } else main.setPlace(null);
+  main.setPlace(null);
   main.fromPage();
 }
 function box(value, label) {
