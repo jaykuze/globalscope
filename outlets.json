@@ -263,19 +263,19 @@
      "Billboard",
      "billboard.com",
      "billboard",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Rolling Stone",
      "rollingstone.com",
      "RollingStone",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "Rotten Tomatoes",
@@ -671,7 +671,7 @@
      "Vevo",
      "vevo.com",
      "Vevo",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Warner Bros. Pictures",
@@ -701,13 +701,13 @@
      "Genius",
      "genius.com",
      "Genius",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Oscars",
@@ -719,79 +719,79 @@
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -864,6 +864,42 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
     ]
    ]
   },
@@ -1056,91 +1092,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -1213,6 +1249,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -1404,7 +1494,7 @@
      "Universal Music Deutschland",
      "universal-music.de",
      "",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "OBI",
@@ -1458,91 +1548,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -1615,6 +1705,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -1764,7 +1908,7 @@
      "THE FIRST TAKE",
      "thefirsttake.jp",
      "The_FirstTake",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "東宝MOVIEチャンネル",
@@ -1806,115 +1950,115 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Aniplex",
      "aniplex.co.jp",
      "",
-     "entertainment anime"
+     "anime"
     ],
     [
      "TOHO animation チャンネル",
      "tohoanimation.jp",
      "",
-     "entertainment anime"
+     "anime"
     ],
     [
      "KADOKAWAanime",
      "kadokawa.co.jp",
      "",
-     "entertainment anime"
+     "anime"
     ],
     [
      "MAPPA",
      "mappa.co.jp",
      "",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -1987,6 +2131,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -2123,7 +2321,7 @@
      "BBC Radio 1",
      "bbc.co.uk/radio1",
      "BBCRadio1",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Empire",
@@ -2231,7 +2429,7 @@
      "BRIT Awards",
      "brits.co.uk",
      "",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "B&Q",
@@ -2279,91 +2477,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -2436,6 +2634,54 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -2571,7 +2817,7 @@
      "T-Series",
      "tseries.com",
      "tseries",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Ranveer Show",
@@ -2631,7 +2877,7 @@
      "Zee Music Company",
      "zeemusiccompany.com",
      "zeemusiccompany",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Netflix India",
@@ -2643,7 +2889,7 @@
      "Sony Music India",
      "sonymusic.co.in",
      "sonymusicindia",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Kabita's Kitchen",
@@ -2685,91 +2931,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -2842,6 +3088,54 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -3013,7 +3307,7 @@
      "NRJ",
      "nrj.fr",
      "",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Leroy Merlin France",
@@ -3055,91 +3349,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -3212,6 +3506,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -3401,91 +3749,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -3558,6 +3906,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -3699,7 +4101,7 @@
      "Radio Italia",
      "radioitalia.it",
      "",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Leroy Merlin Italia",
@@ -3759,91 +4161,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -3916,6 +4318,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -4086,7 +4542,7 @@
      "Som Livre",
      "somlivre.com",
      "",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Manual do Mundo",
@@ -4128,91 +4584,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -4285,6 +4741,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -4417,13 +4927,13 @@
      "CBC Music",
      "cbc.ca/music",
      "",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "JUNO Awards",
      "junoawards.ca",
      "",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Canadian Tire",
@@ -4465,91 +4975,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -4622,6 +5132,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -4731,7 +5295,7 @@
      "HYBE LABELS",
      "hybecorp.com",
      "HYBELABELS",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "1theK",
@@ -4857,91 +5421,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -5014,6 +5578,54 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -5232,91 +5844,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -5389,6 +6001,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -5599,91 +6265,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -5756,6 +6422,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -5998,91 +6718,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -6155,6 +6875,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -6338,91 +7112,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -6495,6 +7269,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -6672,91 +7500,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -6829,6 +7657,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -7013,91 +7895,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -7170,6 +8052,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -7325,91 +8261,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -7482,6 +8418,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -7642,91 +8632,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -7799,6 +8789,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -7939,91 +8983,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -8096,6 +9140,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -8253,91 +9351,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -8410,6 +9508,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -8567,91 +9719,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -8724,6 +9876,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -8887,91 +10093,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -9044,6 +10250,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -9183,91 +10443,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -9340,6 +10600,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -9491,91 +10805,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -9648,6 +10962,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -9687,7 +11055,7 @@
      "Radio Javan",
      "radiojavan.com",
      "",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Manoto",
@@ -9765,91 +11133,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -9922,6 +11290,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -10033,91 +11455,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -10190,6 +11612,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   },
@@ -10324,91 +11800,91 @@
      "Recording Academy / GRAMMYs",
      "grammy.com",
      "recordingacademy",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "MTV",
      "mtv.com",
      "MTV",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "BET Networks",
      "bet.com",
      "BET",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "NPR Music (Tiny Desk)",
      "npr.org/music",
      "nprmusic",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Coachella",
      "coachella.com",
      "coachella",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "Live Nation",
      "livenation.com",
      "LiveNation",
-     "entertainment"
+     "entertainment music"
     ],
     [
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment games"
+     "games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment games"
+     "games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment games"
+     "games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment games"
+     "games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech games"
+     "tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment games"
+     "games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment anime"
+     "anime"
     ],
     [
      "Ubisoft",
@@ -10481,6 +11957,60 @@
      "ani-one.com",
      "AniOneAsia",
      "anime"
+    ],
+    [
+     "COLORS",
+     "colorsxstudios.com",
+     "COLORSxSTUDIOS",
+     "music"
+    ],
+    [
+     "Lyrical Lemonade",
+     "lyricallemonade.com",
+     "LyricalLemonade",
+     "music"
+    ],
+    [
+     "BBC Radio 1",
+     "bbc.co.uk/radio1",
+     "BBCRadio1",
+     "music"
+    ],
+    [
+     "HYBE LABELS",
+     "hybecorp.com",
+     "HYBELABELS",
+     "music"
+    ],
+    [
+     "SMTOWN",
+     "smtown.com",
+     "SMTOWN",
+     "music"
+    ],
+    [
+     "T-Series",
+     "tseries.com",
+     "tseries",
+     "music"
+    ],
+    [
+     "Billboard",
+     "billboard.com",
+     "billboard",
+     "entertainment music"
+    ],
+    [
+     "Rolling Stone",
+     "rollingstone.com",
+     "RollingStone",
+     "entertainment music"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment music"
     ]
    ]
   }

@@ -456,7 +456,7 @@ for (const [n, m] of cfg.local.entries()) {
 // Topic tabs on the Global page: each country's own specialist channels for that subject (sports
 // networks, business TV, hospitals...), its most-watched videos today first, countries ranked the same way
 {
-  const TOPIC_TABS = ['sports', 'stocks', 'tech', 'health', 'diy', 'entertainment', 'podcasts', 'games', 'anime'];   // 'stocks' is the Finance tab (stock-market and business channels)
+  const TOPIC_TABS = ['sports', 'stocks', 'tech', 'health', 'diy', 'entertainment', 'music', 'podcasts', 'games', 'anime'];   // 'stocks' is the Finance tab (stock-market and business channels)
   const slim = ({ vh, desc, ...x }) => ({ ...x, desc: (desc || '').slice(0, 120) });
   for (const topic of TOPIC_TABS) {
     const rows = [];
