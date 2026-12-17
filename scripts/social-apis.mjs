@@ -40,22 +40,39 @@ export async function xViral() {
   return rows;
 }
 
-// Big public professional Instagram accounts to read (viral clips, DIY, podcasts)
+// Big public professional Instagram accounts to read, per tab (Business Discovery can only read
+// Business/Creator accounts; any name that isn't one is skipped). Refreshed once an hour.
 const IG_ACCOUNTS = {
-  viral: ['ladbible', 'unilad', 'complex', 'worldstar', 'dailymail', 'cnn', 'nbcnews', 'bbcnews', 'nowthisnews', 'theshaderoom'],
+  top: ['ladbible', 'unilad', 'complex', 'worldstar', 'dailymail', 'cnn', 'nbcnews', 'bbcnews', 'nowthisnews', 'theshaderoom', 'abcnews', 'foxnews', 'reuters', 'nytimes'],
+  music: ['billboard', 'rollingstone', 'genius', 'vevo', 'complexmusic', 'xxl', 'hotnewhiphop', 'recordingacademy', 'nprmusic', 'colorsxstudios'],
+  sports: ['espn', 'bleacherreport', 'nba', 'nfl', 'mlb', 'nhl', 'sportscenter', 'houseofhighlights', 'fifaworldcup', 'championsleague', 'overtime', 'ufc'],
+  entertainment: ['variety', 'people', 'eonline', 'netflix', 'tmz_tv', 'hollywoodreporter', 'entertainmenttonight', 'nbcsnl', 'fallontonight', 'rottentomatoes'],
+  games: ['ign', 'playstation', 'xbox', 'nintendo', 'gamespot', 'fortnite', 'minecraft', 'rockstargames', 'callofduty', 'thegameawards'],
+  anime: ['crunchyroll', 'netflixanime', 'toeianimation', 'vizmedia', 'animenewsnetwork', 'aniplexusa'],
+  tech: ['mkbhd', 'verge', 'techcrunch', 'wired', 'engadget', 'unboxtherapy', 'cnet', 'nasa'],
+  stocks: ['cnbc', 'bloombergbusiness', 'wsj', 'yahoofinance', 'businessinsider', 'forbes', 'financialtimes'],
+  health: ['menshealthmag', 'womenshealthmag', 'clevelandclinic', 'mayoclinic', 'who'],
+  women: ['vogue', 'elle', 'glamourmag', 'cosmopolitan', 'harpersbazaarus', 'wnba', 'nwsl', 'allure', 'refinery29'],
+  teens: ['teenvogue', 'mrbeast', 'dudeperfect', 'markrober', 'crashcourse'],
   diy: ['5.min.crafts', 'tasty', 'thehomedepot', 'bonappetitmag', 'buzzfeedtasty', 'diyideas'],
   podcasts: ['joerogan', 'diaryofaceo', 'flagrant', 'clubshayshay', 'theovon', 'hubermanlab'],
 };
-export async function igViral() {
+const IG_NAMES = { top: 'Viral on Instagram', music: 'Music on Instagram', sports: 'Sports on Instagram', entertainment: 'Entertainment on Instagram',
+  games: 'Video games on Instagram', anime: 'Anime on Instagram', tech: 'Tech on Instagram', stocks: 'Finance on Instagram', health: 'Health on Instagram',
+  women: 'Women on Instagram', teens: 'Teens on Instagram', diy: 'DIY on Instagram', podcasts: 'Podcasts on Instagram' };
+export async function igViral(lastAt = 0) {
   const token = process.env.IG_TOKEN, me = process.env.IG_USER_ID; if (!token || !me) return [];
+  if (Date.now() - lastAt < 55 * 60e3) return null;   // once an hour (null = keep the last results)
   const rows = [];
+  let calls = 0, failed = 0;
   for (const [tab, names] of Object.entries(IG_ACCOUNTS)) {
     const stories = [];
     for (const name of names) {
       const fields = `business_discovery.username(${name}){name,username,media.limit(12){id,media_type,media_product_type,caption,permalink,thumbnail_url,timestamp,like_count,comments_count}}`;
       try {
+        calls++;
         const r = await fetch(`https://graph.facebook.com/v27.0/${me}?fields=${encodeURIComponent(fields)}&access_token=${token}`, { signal: AbortSignal.timeout(20000) });
-        if (!r.ok) { console.log('Instagram:', name, r.status, (await r.text()).slice(0, 200)); continue; }
+        if (!r.ok) { failed++; const t = await r.text(); console.log('Instagram:', name, r.status, t.slice(0, 160)); if (/rate limit|#4\b|#17\b|#32\b/i.test(t)) break; continue; }
         const bd = (await r.json()).business_discovery; if (!bd) continue;
         for (const m of bd.media?.data || []) {
           if (m.media_type !== 'VIDEO') continue;
@@ -63,10 +80,11 @@ export async function igViral() {
           stories.push({ id: m.id, src: 'ig', title: (m.caption || '').split('\n')[0].slice(0, 140), desc: '', published: m.timestamp,
             views: m.like_count || 0, daily: Math.round((m.like_count || 0) / Math.max(hours / 24, 1)), img: m.thumbnail_url || '', outlet: `${bd.name || bd.username} (@${bd.username})`, url: m.permalink });
         }
-      } catch (e) { console.log('Instagram:', name, e.name); }
+      } catch (e) { failed++; console.log('Instagram:', name, e.name); }
     }
     stories.sort((a, b) => b.daily - a.daily);
-    if (stories.length) rows.push({ id: 'ig-' + tab, name: tab === 'viral' ? 'Viral on Instagram' : tab === 'diy' ? 'DIY on Instagram' : 'Podcasts on Instagram', domain: 'instagram.com', topical: [tab === 'viral' ? 'top' : tab], social: 'ig', stories: stories.slice(0, 40) });
+    if (stories.length) rows.push({ id: 'ig-' + tab, name: IG_NAMES[tab] || 'Instagram', domain: 'instagram.com', topical: [tab], social: 'ig', stories: stories.slice(0, 40) });
   }
+  console.log(`Instagram: ${calls} accounts checked, ${failed} skipped, ${rows.length} rows`);
   return rows;
 }
