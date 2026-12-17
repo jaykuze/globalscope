@@ -13,7 +13,7 @@
 const STRIKES_TO_BAN = 3;
 const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|gg|me|ly|co|app|xyz|tv|link)\b|@[a-z0-9_.]{3,}\b|\b[\w.+-]+@[\w-]+\.[\w.]+\b|(\+?\d[\s().-]?){9,})/i;
 const SLUR_RE = /\b(nigger|nigga|fag|faggot|kike|spic|chink|tranny|kys)\w*/i;
-const ROOM_RE = /^(guest|st-[A-Z]{2}|ct-[A-Z]{2}-[a-z0-9-]{1,40}|lc-[0-9b-hjkmnp-z]{4})$/;
+const ROOM_RE = /^(guest|cn-[A-Z]{2}|st-[A-Z]{2}|ct-[A-Z]{2}-[a-z0-9-]{1,40}|lc-[0-9b-hjkmnp-z]{4})$/;
 // Llama Guard's hazard categories, in plain words for the person who was blocked
 const CATS = { S1: 'violence', S2: 'crime', S3: 'sexual exploitation', S4: 'child safety', S5: 'defamation', S6: 'dangerous advice',
   S7: 'sharing private information', S8: 'intellectual property', S9: 'weapons', S10: 'hate', S11: 'self-harm', S12: 'sexual content',

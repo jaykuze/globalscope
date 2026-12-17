@@ -7,7 +7,7 @@ service cloud.firestore {
     function userDoc() { return get(/databases/$(database)/documents/users/$(uid())).data; }
     function banned() { return exists(/databases/$(database)/documents/banned/$(uid())); }
     function admin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(uid())); }
-    function validRoom(r) { return r.matches('^(guest|st-[A-Z]{2}|ct-[A-Z]{2}-[a-z0-9-]{1,40}|lc-[0-9b-hjkmnp-z]{4})$'); }
+    function validRoom(r) { return r.matches('^(guest|cn-[A-Z]{2}|st-[A-Z]{2}|ct-[A-Z]{2}-[a-z0-9-]{1,40}|lc-[0-9b-hjkmnp-z]{4})$'); }
     function cleanText(t) { return t is string && t.size() >= 1 && t.size() <= 300 && !t.lower().matches('.*(https?://|www[.]).*'); }
 
     // profiles: nickname only, 18+ to join

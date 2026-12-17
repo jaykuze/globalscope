@@ -11,6 +11,8 @@ const FIREBASE = window.GS_FIREBASE || {};
 const MONITOR = (window.GS_CHAT_MONITOR || '').replace(/\/$/, '');   // the AI monitor's address, once it's switched on
 const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
 const CITIES = window.STATE_CITIES || {};
+// the nations whose videos show on the Global page, each with its own room
+const COUNTRIES = {"US": "United States", "CN": "China", "DE": "Germany", "JP": "Japan", "GB": "United Kingdom", "IN": "India", "FR": "France", "RU": "Russia", "IT": "Italy", "BR": "Brazil", "CA": "Canada", "KR": "South Korea", "MX": "Mexico", "AU": "Australia", "ES": "Spain", "TR": "Türkiye", "ID": "Indonesia", "NL": "Netherlands", "SA": "Saudi Arabia", "CH": "Switzerland", "IE": "Ireland", "ZA": "South Africa", "NG": "Nigeria", "PH": "Philippines", "UA": "Ukraine", "IL": "Israel", "IR": "Iran", "VE": "Venezuela", "CO": "Colombia"};
 const RADII = [10, 15, 20, 25];
 const MI = 1609.344;
 
@@ -28,6 +30,7 @@ function ago(ts) {
 function roomName(id) {
   if (id === 'guest') return 'Guest room';
   if (id === 'local') return 'Local (nearby)';
+  let c = id.match(/^cn-([A-Z]{2})$/); if (c) return COUNTRIES[c[1]] || c[1];
   let m = id.match(/^st-([A-Z]{2})$/); if (m) return STATES[m[1]] || m[1];
   m = id.match(/^ct-([A-Z]{2})-(.+)$/);
   if (m) { const c = (CITIES[m[1]] || []).find(x => slug(x) === m[2]); return `${c || m[2]}, ${m[1]}`; }
@@ -70,7 +73,7 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=3'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=4'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
@@ -95,7 +98,11 @@ bar.innerHTML = `
     <div class="gc-kinds" role="tablist">
       <button type="button" data-kind="guest" class="on">Guest</button>
       <button type="button" data-kind="local">Local</button>
-      <button type="button" data-kind="state">States &amp; cities</button>
+      <button type="button" data-kind="country">Countries</button>
+      <button type="button" data-kind="state">US states</button>
+    </div>
+    <div class="gc-cpick" hidden>
+      <select class="gc-country" aria-label="Country"><option value="">Pick a country…</option>${Object.entries(COUNTRIES).sort((a, b) => a[1].localeCompare(b[1])).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
     </div>
     <div class="gc-pick" hidden>
       <select class="gc-state" aria-label="State"><option value="">Pick a state…</option>${stateOpts}</select>
@@ -117,7 +124,7 @@ bar.innerHTML = `
 
 const els = { list: $('.gc-list', bar), title: $('.gc-title', bar), gate: $('.gc-gate', bar), form: $('.gc-send', bar), input: $('.gc-in', bar),
   sendBtn: $('.gc-send button', bar), me: $('.gc-me', bar), online: $('.gc-online', bar), pick: $('.gc-pick', bar), radius: $('.gc-radius', bar),
-  st: $('.gc-state', bar), city: $('.gc-city', bar) };
+  st: $('.gc-state', bar), city: $('.gc-city', bar), cpick: $('.gc-cpick', bar), country: $('.gc-country', bar) };
 
 // open / close; docked on wide screens, sliding over the page on phones
 function setOpen(open) {
@@ -146,12 +153,13 @@ document.documentElement.classList.add('gticker-on');
 // ---------- rooms ----------
 function setKind(kind) {
   bar.querySelectorAll('.gc-kinds button').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
-  els.pick.hidden = kind !== 'state'; els.radius.hidden = kind !== 'local';
+  els.pick.hidden = kind !== 'state'; els.radius.hidden = kind !== 'local'; els.cpick.hidden = kind !== 'country';
 }
 bar.querySelectorAll('.gc-kinds button').forEach(b => b.onclick = () => {
   const k = b.dataset.kind; setKind(k);
   if (k === 'guest') join('guest');
   else if (k === 'local') join('local');
+  else if (k === 'country') { if (els.country.value) join('cn-' + els.country.value); else { stop(); els.title.textContent = 'Pick a country'; els.list.innerHTML = ''; els.gate.hidden = true; } }
   else if (els.st.value) join(els.city.value ? `ct-${els.st.value}-${els.city.value}` : `st-${els.st.value}`);
   else { stop(); els.title.textContent = 'Pick a state, then a city if you like'; els.list.innerHTML = ''; els.gate.hidden = true; }
 });
@@ -159,6 +167,7 @@ function fillCities(st) {
   els.city.innerHTML = '<option value="">Whole state</option>' + (CITIES[st] || []).map(c => `<option value="${slug(c)}">${esc(c)}</option>`).join('');
   els.city.disabled = !st;
 }
+els.country.onchange = () => { if (els.country.value) join('cn-' + els.country.value); };
 els.st.onchange = () => { fillCities(els.st.value); if (els.st.value) join(`st-${els.st.value}`); };
 els.city.onchange = () => join(els.city.value ? `ct-${els.st.value}-${els.city.value}` : `st-${els.st.value}`);
 bar.querySelectorAll('input[name=gcr]').forEach(cb => {
@@ -265,7 +274,7 @@ els.form.onsubmit = async e => {
     const g5 = geohash(pos[0], pos[1], 5), [la, ln] = ghCenter(g5);   // only a ~5 km area is ever stored, never the exact spot
     target = 'lc-' + g5.slice(0, 4); extra = { lat: +la.toFixed(3), lng: +ln.toFixed(3) };
   }
-  if (!/^(guest|st-[A-Z]{2}|ct-[A-Z]{2}-[a-z0-9-]+|lc-[0-9b-hjkmnp-z]{4})$/.test(target)) return;
+  if (!/^(guest|cn-[A-Z]{2}|st-[A-Z]{2}|ct-[A-Z]{2}-[a-z0-9-]+|lc-[0-9b-hjkmnp-z]{4})$/.test(target)) return;
   els.input.value = ''; lastSend = Date.now();
   try {
     if (MONITOR) {   // the AI chat monitor checks every message before it's saved
@@ -321,8 +330,8 @@ onAuthStateChanged(auth, async u => {
     if (!p.exists()) { showMe(); return nickForm(); }
     profile = p.data(); profile.banned = !!b?.exists(); showMe();
   }
-  const kind = room === 'guest' ? 'guest' : room === 'local' ? 'local' : 'state';
-  setKind(kind);
+  const kind = room === 'guest' ? 'guest' : room === 'local' ? 'local' : room.startsWith('cn-') ? 'country' : 'state';
+  setKind(kind); if (kind === 'country') els.country.value = room.slice(3);
   const m = room.match(/^(?:st|ct)-([A-Z]{2})(?:-(.+))?$/); if (m) { els.st.value = m[1]; fillCities(m[1]); els.city.value = m[2] || ''; }
   join(room);
 });
@@ -357,7 +366,7 @@ async function refreshTicker() {
       const run = $('.gt-run', ticker); run.innerHTML += run.innerHTML;   // seamless loop
       run.style.animationDuration = Math.max(25, run.scrollWidth / 2 / 60) + 's';
       $('.gt-room', ticker).onclick = () => { setOpen(true); const m = r.match(/^(?:st|ct)-([A-Z]{2})(?:-(.+))?$/);
-        setKind(r === 'guest' ? 'guest' : 'state'); if (m) { els.st.value = m[1]; fillCities(m[1]); els.city.value = m[2] || ''; } join(r); };
+        setKind(r === 'guest' ? 'guest' : r.startsWith('cn-') ? 'country' : 'state'); if (r.startsWith('cn-')) els.country.value = r.slice(3); if (m) { els.st.value = m[1]; fillCities(m[1]); els.city.value = m[2] || ''; } join(r); };
     }, () => {});
   }
   tickN = n;
