@@ -832,7 +832,7 @@ function render() {
       const start = pool.length ? (i * 11) % pool.length : 0;
       for (let k = 0; k < pool.length && vids < MIN_ROW; k++) { const x = pool[(start + k) % pool.length]; if (!used.has(x.id)) take(x); }
       for (const x of o.stories) { if (vids >= MIN_ROW) break; take(x); }
-      for (let k = 0; k < pool.length && vids < MIN_ROW; k++) take(pool[(start + k) % pool.length]);
+      if (!placeRe) for (let k = 0; k < pool.length && vids < MIN_ROW; k++) take(pool[(start + k) % pool.length]);   // (a chosen city never repeats a video to fill a row)
       chosen.forEach(x => used.add(x.id));
       o.stories = videosFirst(chosen);
     });
@@ -840,7 +840,7 @@ function render() {
   rows.splice(0, rows.length, ...rows.filter(o => o.stories.length));
   // on National/Local topic tabs, a row left with none of its own videos (after removing repeats) is dropped
   if (topic !== 'top' && view !== 'global')
-    rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.mixed || o.telegram || o.stories.some(x => !x.outlet || x.outlet === o.name)));
+    rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.mixed || (o.telegram && o.stories.some(x => x.src === 'tg')) || o.stories.some(x => !x.outlet || x.outlet === o.name)));
   // Global: a Shorts-style row first, with each country's newest story from its top outlet
   let top = '';
   if (rows.length) {
