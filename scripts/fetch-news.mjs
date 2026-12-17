@@ -7,6 +7,7 @@ import { talkedAbout, COUNTRIES } from './talked-about.mjs';
 import { trends, viralRow, youtubePopular } from './viral.mjs';
 import { topNews, topToday } from './top-viral.mjs';
 import { telegramChannel, TELEGRAM } from './telegram.mjs';
+import { xViral, igViral } from './social-apis.mjs';
 import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
@@ -483,6 +484,13 @@ for (const [n, m] of cfg.local.entries()) {
   }
   console.log(`Telegram: ${rows.length} channels, ${rows.reduce((t, r) => t + r.stories.length, 0)} videos`);
   if (rows.length) await write('data/telegram.json', { updated, rows });
+}
+// X and Instagram (only once their keys are added as GitHub secrets)
+{
+  let old = []; try { old = JSON.parse(await readFile(new URL('data/social.json', ROOT), 'utf8')).rows || []; } catch {}
+  const x = await xViral(), ig = await igViral();
+  const rows = [...(x === null ? old.filter(o => o.social === 'x') : x), ...ig];
+  if (rows.length) { await write('data/social.json', { updated, rows }); console.log(`Social: ${rows.length} rows from X/Instagram`); }
 }
 console.log('Feed errors this run:', JSON.stringify(feedErrors));
 await write('data/updated.json', { updated, rankSource, feedErrors, fetched: SHARDED ? cache.size : Object.keys(feedOk).length, collectors: SHARDED ? 'parallel' : 'single', failed: failedNames });

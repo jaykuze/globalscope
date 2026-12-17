@@ -422,6 +422,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .liveb{position:absolute;top:8px;left:8px;z-index:3;background:#e6001e;color:#fff;font-size:12px;font-weight:900;padding:2px 8px;border-radius:4px;animation:livePulse 1.6s ease-in-out infinite}
 @keyframes livePulse{50%{opacity:.6}}
 .rank.livedot{color:#e6001e;animation:livePulse 1.6s ease-in-out infinite}
+.card .tag.soc{position:absolute;top:8px;right:8px;z-index:3;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}.card .tag.soc.x{background:#000;border:1px solid #444}.card .tag.soc.ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}
 .card .tag.tg{position:absolute;top:8px;right:8px;z-index:3;background:#2aabee;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
 .card::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(transparent 45%,rgba(0,0,0,.88));pointer-events:none}
 .card .info{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px}
@@ -654,6 +655,9 @@ function card(s) {
   const v = encodeURIComponent(s.id);
   if (s.src === 'article') return articleCard(s);
   const dm = s.src === 'dm';   // Dailymotion video; everything else is YouTube
+  if (s.src === 'x' || s.src === 'ig') return `<a class="card" href="${esc(s.url || '#')}" target="_blank" rel="noopener" data-id="${esc(s.src + ':' + s.id)}" data-src="${s.src}">
+    <img src="${esc(s.img || '')}" alt="" loading="lazy"><time>${ago(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} today` : ''}</time><span class="tag soc ${s.src}">${s.src === 'x' ? 'X' : 'Instagram'}</span>
+    <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3></div><span class="bar"></span></a>`;
   if (s.src === 'tg') return `<a class="card" href="https://t.me/${esc(s.id)}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="tg" data-video="${esc(s.video || '')}"${isEnglish(s.title + ' ' + (s.desc || '')) ? ' data-en="1"' : ''}>
     <img src="${esc(s.img || '')}" alt="" loading="lazy"><time>${ago(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} today` : ''}</time><span class="tag tg" title="From a verified public Telegram channel">Telegram</span>
     <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3><p>${esc(s.desc || '')}</p></div><span class="bar"></span></a>`;
@@ -781,6 +785,8 @@ const SPECIAL = new Set(['sports', 'stocks', 'tech', 'health', 'diy', 'entertain
 const hasTopic = (o, t) => !!o.topical && (o.topical.includes(t) || (t === 'stocks' && o.topical.includes('finance')));
 const topicCache = {};
 let localNational = null;   // the country's specialist channels, for subject tabs on the Local page
+let socialRows = [];   // X and Instagram (once connected)
+getJSON('data/social.json').then(j => { socialRows = j.rows || []; render(); }).catch(() => {});
 let tgRows = null;   // verified Telegram channels (Social media, DIY)
 getJSON('data/telegram.json').then(j => { tgRows = j.rows || []; if (SPECIAL.has(topic)) render(); }).catch(() => { tgRows = []; });
 async function loadTopic(t) { try { topicCache[t] = await getJSON(`data/topics/${t}.json`); } catch { topicCache[t] = { rows: [] }; } }
@@ -863,9 +869,10 @@ function render() {
   }
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
   let n = 0;
+  base = [...base, ...socialRows.filter(o => o.topical.includes(topic) && !(topic === 'top' && placeRe))];
   let rows = base.filter(o => !hidden.has(o.id))
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
-    .filter(o => !o.topical || (topic !== 'top' && hasTopic(o, topic)))
+    .filter(o => !o.topical || o.social || (topic !== 'top' && hasTopic(o, topic)))
     .map(o => ({ ...o, rankNo: o.viral ? '🔥' : o.added ? '+' : ++n,
       stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(x => o.ownPlace || inPlace(x))) }));   // the city's own stations are local already
   // Every row gets at least MIN_ROW videos: a row short on its own matching videos is topped up
@@ -937,7 +944,7 @@ function render() {
   rows.splice(0, rows.length, ...rows.filter(o => o.stories.length));
   // on National/Local topic tabs, a row left with none of its own videos (after removing repeats) is dropped
   if (topic !== 'top' && view !== 'global')
-    rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.mixed || (o.telegram && o.stories.some(x => x.src === 'tg')) || o.stories.some(x => !x.outlet || x.outlet === o.name)));
+    rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.mixed || o.social || (o.telegram && o.stories.some(x => x.src === 'tg')) || o.stories.some(x => !x.outlet || x.outlet === o.name)));
   // Global: a Shorts-style row first, with each country's newest story from its top outlet
   let top = '';
   if (rows.length) {
@@ -1730,6 +1737,7 @@ function play(c) {
     if (sound.active && mode === 'row') sound.unmuteVideo(warmed);
     return;
   }
+  if (c.dataset.src === 'x' || c.dataset.src === 'ig') return;   // X / Instagram: shown as a picture; a click opens the post in its own player
   if (c.dataset.src === 'tg') {   // verified Telegram channel: the post's own video, from Telegram
     const v = document.createElement('video');
     v.className = 'tgv'; v.src = c.dataset.video; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
