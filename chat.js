@@ -318,7 +318,7 @@ function nickForm() {
   };
 }
 function showMe() {
-  els.me.innerHTML = user ? `${profile ? `<b>${esc(profile.nick)}</b><i>#${tag(user.uid)}</i> · ` : ''}<button type="button" class="gc-link">Sign out</button>`
+  els.me.innerHTML = user ? `${profile ? `<b>${esc(profile.nick)}</b><i>#${tag(user.uid)}</i> · ` : ''}${isAdmin ? '<a href="mod.html" target="_blank" rel="noopener">Moderator page</a> · ' : ''}<button type="button" class="gc-link">Sign out</button>`
     : '<button type="button" class="gc-link">Sign in with Google</button>';
   $('.gc-link', els.me).onclick = () => user ? signOut(auth) : signIn();
 }

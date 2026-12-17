@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moderator page · Global Scope chat</title>
+<style>
+  :root{--bg:#060a16;--card:#0e1530;--line:rgba(255,255,255,.12);--txt:#e9eef8;--mute:#99a3bb;--red:#e0245e;--blue:#9ecbff;--green:#7fe09a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+  header h1{font-size:19px;margin:0;flex:1}
+  header a{color:var(--blue)}
+  main{max-width:960px;margin:0 auto;padding:18px 16px 60px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .tabs button{padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--txt);font-weight:600;cursor:pointer}
+  .tabs button.on{background:var(--red);border-color:var(--red)}
+  .tabs .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:rgba(255,255,255,.18);font-size:12px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .meta{color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .meta b{color:var(--blue);font-weight:700}
+  .text{margin:7px 0 9px;font-size:16px;word-wrap:break-word;overflow-wrap:anywhere}
+  .why{color:#ffb3c6}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .acts button{padding:7px 12px;border-radius:8px;border:0;font-weight:700;cursor:pointer;background:#253055;color:#fff}
+  .acts .danger{background:var(--red)}
+  .acts .ok{background:#1f6b3c}
+  .acts button:disabled{opacity:.45;cursor:default}
+  .empty{color:var(--mute);text-align:center;padding:40px 0}
+  .gate{text-align:center;padding:60px 10px}
+  .btn{padding:11px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+  .help{color:var(--mute);font-size:13px;margin:-4px 0 14px}
+</style>
+</head>
+<body>
+<header><h1>🛡️ Chat moderator page</h1><span id="who"></span><a href="./">Back to Global Scope</a></header>
+<main>
+  <div id="gate" class="gate"><p>Loading…</p></div>
+  <div id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="reports" class="on">Reports<span class="n" id="n-reports">0</span></button>
+      <button type="button" data-tab="blocked">Blocked by AI<span class="n" id="n-blocked">0</span></button>
+      <button type="button" data-tab="banned">Banned<span class="n" id="n-banned">0</span></button>
+    </div>
+    <p class="help" id="help"></p>
+    <div id="list"></div>
+  </div>
+</main>
+<script>window.GS_FIREBASE = { apiKey: "AIzaSyCTAA87IruMQHoLVwCKFH4ICgU5x6TxfMs", authDomain: "globalscope-chat.firebaseapp.com", projectId: "globalscope-chat", storageBucket: "globalscope-chat.firebasestorage.app", messagingSenderId: "50307351694", appId: "1:50307351694:web:39ed831782fe5ececa35df" };</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+const app = initializeApp(window.GS_FIREBASE), auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const when = ts => ts?.toDate ? ts.toDate().toLocaleString() : '';
+const tag = uid => { let h = 0; for (const c of uid || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; return String(h % 10000).padStart(4, '0'); };
+const STATES = { guest: 'Guest room', local: 'Local' };
+const roomName = r => STATES[r] || (r?.startsWith('lc-') ? 'Local (nearby)' : r?.startsWith('cn-') ? 'Country: ' + r.slice(3) : r?.startsWith('st-') ? 'State: ' + r.slice(3)
+  : r?.startsWith('ct-') ? 'City: ' + r.slice(3).replace(/^([A-Z]{2})-(.*)$/, (m, s, c) => c.replace(/-/g, ' ') + ', ' + s) : r);
+const HELP = {
+  reports: 'Messages people reported with the Report button. Delete the message, ban the person, or dismiss the report if it’s fine.',
+  blocked: 'Messages the AI monitor stopped before anyone saw them, and why. 3 strikes bans someone automatically.',
+  banned: 'People who can’t chat. Unban gives them a fresh start (their strikes go back to 0).',
+};
+let tab = 'reports', data = { reports: [], blocked: [], banned: [] }, nicks = {}, unsubs = [];
+
+async function nick(uid) {
+  if (!uid) return '';
+  if (!(uid in nicks)) { nicks[uid] = '…'; try { const d = await getDoc(doc(db, 'users', uid)); nicks[uid] = d.exists() ? d.data().nick : '(no profile)'; } catch { nicks[uid] = '?'; } render(); }
+  return nicks[uid];
+}
+const who = uid => `<b>${esc(nicks[uid] ?? (nick(uid), '…'))}</b>#${tag(uid)}`;
+
+function render() {
+  for (const k of Object.keys(data)) $('n-' + k).textContent = data[k].length;
+  $('help').textContent = HELP[tab];
+  const items = data[tab];
+  if (!items.length) { $('list').innerHTML = '<p class="empty">Nothing here right now. 👍</p>'; return; }
+  $('list').innerHTML = items.map(it => {
+    if (tab === 'reports') return `<div class="item" data-id="${esc(it.id)}">
+      <div class="meta"><span>Reported ${esc(when(it.ts))}</span><span>Room: ${esc(roomName(it.room))}</span><span>By ${who(it.reporter)}</span></div>
+      <div class="meta"><span>Message from ${who(it.uid)}</span></div>
+      <div class="text">${it.msgText == null ? '<i style="color:var(--mute)">loading…</i>' : it.msgText === false ? '<i style="color:var(--mute)">(message already deleted)</i>' : esc(it.msgText)}</div>
+      <div class="meta"><span class="why">Reason given: ${esc(it.why || '—')}</span></div><br>
+      <div class="acts"><button class="danger" data-a="delmsg" ${it.msgText === false ? 'disabled' : ''}>Delete message</button><button class="danger" data-a="ban">Ban ${esc(nicks[it.uid] || 'person')}</button><button class="ok" data-a="dismiss">Dismiss report</button></div></div>`;
+    if (tab === 'blocked') return `<div class="item" data-id="${esc(it.id)}">
+      <div class="meta"><span>${esc(when(it.ts))}</span><span>Room: ${esc(roomName(it.room))}</span><span>From <b>${esc(it.nick)}</b>#${tag(it.uid)}</span><span>Strike ${esc(it.strikes)} of 3</span></div>
+      <div class="text">${esc(it.text)}</div>
+      <div class="meta"><span class="why">AI reason: ${esc(it.why)}</span></div><br>
+      <div class="acts"><button class="danger" data-a="ban">Ban ${esc(it.nick)}</button><button class="ok" data-a="dismiss">Dismiss</button></div></div>`;
+    return `<div class="item" data-id="${esc(it.id)}">
+      <div class="meta"><span>${who(it.id)}</span><span>Banned ${esc(when(it.ts))}</span><span>By ${it.by === 'monitor' ? 'the AI monitor' : 'a moderator'}</span>${it.why ? `<span class="why">Reason: ${esc(it.why)}</span>` : ''}</div><br>
+      <div class="acts"><button class="ok" data-a="unban">Unban</button></div></div>`;
+  }).join('');
+}
+
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const id = b.closest('.item').dataset.id, it = data[tab].find(x => x.id === id); if (!it) return;
+  b.disabled = true;
+  try {
+    const a = b.dataset.a;
+    if (a === 'delmsg') { await deleteDoc(doc(db, 'rooms', it.room, 'messages', it.msg)); it.msgText = false; render(); }
+    if (a === 'ban') {
+      const uid = it.uid; if (!confirm(`Ban ${nicks[uid] || it.nick || 'this person'} from chat?`)) { b.disabled = false; return; }
+      await setDoc(doc(db, 'banned', uid), { by: auth.currentUser.uid, why: it.why || '', ts: serverTimestamp() });
+      await deleteDoc(doc(db, tab === 'reports' ? 'reports' : 'modlog', id));
+    }
+    if (a === 'dismiss') await deleteDoc(doc(db, tab === 'reports' ? 'reports' : 'modlog', id));
+    if (a === 'unban') { await deleteDoc(doc(db, 'banned', id)); await updateDoc(doc(db, 'users', id), { strikes: 0 }).catch(() => {}); }
+  } catch (err) { alert('That didn’t work: ' + (err.message || err)); b.disabled = false; }
+});
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); render();
+});
+
+function listen() {
+  unsubs.forEach(u => u()); unsubs = [];
+  unsubs.push(onSnapshot(query(collection(db, 'reports'), orderBy('ts', 'desc'), limit(200)), s => {
+    data.reports = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    data.reports.forEach(async r => { nick(r.uid); nick(r.reporter);
+      if (r.msgText === undefined) { r.msgText = null; try { const m = await getDoc(doc(db, 'rooms', r.room, 'messages', r.msg)); r.msgText = m.exists() ? m.data().text : false; } catch { r.msgText = false; } render(); } });
+    render();
+  }, e => console.warn(e)));
+  unsubs.push(onSnapshot(query(collection(db, 'modlog'), orderBy('ts', 'desc'), limit(200)), s => { data.blocked = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => console.warn(e)));
+  unsubs.push(onSnapshot(query(collection(db, 'banned'), limit(500)), s => { data.banned = s.docs.map(d => ({ id: d.id, ...d.data() })); data.banned.forEach(b => nick(b.id)); render(); }, e => console.warn(e)));
+}
+
+onAuthStateChanged(auth, async u => {
+  unsubs.forEach(x => x()); unsubs = [];
+  $('who').innerHTML = u ? `<button class="btn" style="padding:6px 12px;font-size:13px;background:#253055" id="out">Sign out</button>` : '';
+  if (u) $('out').onclick = () => signOut(auth);
+  $('app').hidden = true; $('gate').hidden = false;
+  if (!u) { $('gate').innerHTML = '<p>Sign in with your moderator account.</p><button class="btn" id="in">Sign in with Google</button>'; $('in').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()); return; }
+  const a = await getDoc(doc(db, 'admins', u.uid)).catch(() => null);
+  if (!a?.exists()) { $('gate').innerHTML = '<p><b>Moderators only.</b> This account isn’t a chat moderator.</p>'; return; }
+  $('gate').hidden = true; $('app').hidden = false; listen(); render();
+});
+</script>
+</body>
+</html>
