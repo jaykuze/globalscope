@@ -1774,7 +1774,7 @@ const main = {
   // middle = Wikipedia, right = most-watched newsroom coverage of it ----------
   search: null,
   async searchIndex() {
-    if (!this.sIndex) this.sIndex = fetch('data/search.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.json()).then(j => j.videos.map(v => ({ id: v[0], title: v[1], outlet: v[2], daily: v[3], views: v[4], news: v[5], hay: ' ' + snorm(v[1] + ' ' + v[2]) + ' ' })));
+    if (!this.sIndex) this.sIndex = fetch('data/search.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.json()).then(j => j.videos.map(v => ({ id: v[0], title: v[1], outlet: v[2], daily: v[3], views: v[4], news: v[5], date: v[6] || '', hay: ' ' + snorm(v[1] + ' ' + v[2]) + ' ' })));
     return this.sIndex;
   },
   async runSearch(q) {
@@ -1790,10 +1790,14 @@ const main = {
       .sort((a, b) => b[0] - a[0] || b[2] - a[2] || b[1].daily - a[1].daily || b[1].views - a[1].views).map(x => x[1]);   // English first
     const left = hits.filter(v => !noPlay.has(v.id)), right = left.filter(v => v.news);
     const outer = left.slice(0, 2).map(v => v.id);
-    const news = right.filter(v => !outer.includes(v.id));
+    // middle: the LATEST coverage — the most-watched newsroom video from the last 2 days (then 7, then 30, then any)
+    const ageD = v => v.date ? (Date.now() - Date.parse(v.date)) / 864e5 : 999;
+    const band = v => { const a = ageD(v); return a <= 2 ? 0 : a <= 7 ? 1 : a <= 30 ? 2 : 3; };
+    const news = right.filter(v => !outer.includes(v.id))
+      .map(v => [band(v), isEnglish(v.title) ? 0 : 1, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || b[2].daily - a[2].daily || b[2].views - a[2].views).map(x => x[2]);
     this.search = { q, lists: [left, news, left], pos: [0, 0, 1] };   // outer panes: the top 2 most-watched; middle: most-watched news
     $('psclear').hidden = false;
-    msg.textContent = left.length ? `Results for "${q}": the 2 most-watched videos on the sides, the most-watched news coverage in the middle. Press ✕ Clear or Next › to go back to the top videos.`
+    msg.textContent = left.length ? `Results for "${q}": the 2 most-watched videos on the sides, the latest most-watched news coverage in the middle. Press ✕ Clear or Next › to go back to the top videos.`
                                   : `No videos about "${q}" from our sources yet.`;
     this.roundT = 0;
     for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); }
@@ -1801,7 +1805,7 @@ const main = {
     this.panes.forEach(p => this.showSearchPane(p));
     this.setActive(0);
   },
-  searchLabel(n) { return n === 1 ? 'Top news coverage' : n === 0 ? '#1 most watched' : '#2 most watched'; },
+  searchLabel(n) { return n === 1 ? 'Latest news coverage' : n === 0 ? '#1 most watched' : '#2 most watched'; },
   showSearchPane(p, label = this.searchLabel(p?.n)) {
     if (!p) return;
     p.el.querySelector('.pnone')?.remove();
