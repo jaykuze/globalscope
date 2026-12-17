@@ -1,0 +1,68 @@
+rules_version = '2';
+// Global Scope chat rules (copy of what is live in the Firebase console)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function userDoc() { return get(/databases/$(database)/documents/users/$(uid())).data; }
+    function banned() { return exists(/databases/$(database)/documents/banned/$(uid())); }
+    function admin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(uid())); }
+    function validRoom(r) { return r.matches('^(guest|st-[A-Z]{2}|ct-[A-Z]{2}-[a-z0-9-]{1,40}|lc-[0-9b-hjkmnp-z]{4})$'); }
+    function cleanText(t) { return t is string && t.size() >= 1 && t.size() <= 300 && !t.lower().matches('.*(https?://|www[.]).*'); }
+
+    // profiles: nickname only, 13+ to join, 18+ flag for the Local room
+    match /users/{u} {
+      allow read: if (signedIn() && uid() == u) || admin();
+      allow create: if signedIn() && uid() == u
+        && request.resource.data.keys().hasOnly(['nick', 'age13', 'adult', 'created', 'last'])
+        && request.resource.data.nick is string && request.resource.data.nick.matches('^[A-Za-z0-9_ ]{3,20}$')
+        && request.resource.data.age13 == true && request.resource.data.adult == false;
+      allow update: if signedIn() && uid() == u
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adult', 'last'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['adult']) || request.resource.data.adult == true)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['last']) || request.resource.data.last == request.time);
+    }
+
+    // messages: anyone can read public rooms; only signed-in 18+ can read nearby (lc-) rooms
+    match /rooms/{room}/messages/{m} {
+      allow read: if validRoom(room) && (!room.matches('^lc-.*') || (signedIn() && userDoc().adult == true));
+      allow create: if signedIn() && !banned() && validRoom(room)
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'text', 'ts', 'lat', 'lng'])
+        && request.resource.data.uid == uid()
+        && request.resource.data.nick == userDoc().nick
+        && cleanText(request.resource.data.text)
+        && request.resource.data.ts == request.time
+        && getAfter(/databases/$(database)/documents/users/$(uid())).data.last == request.time
+        && userDoc().last < request.time - duration.value(3, 's')
+        && (room.matches('^lc-.*')
+              ? (userDoc().adult == true && request.resource.data.lat is number && request.resource.data.lng is number)
+              : !('lat' in request.resource.data));
+      allow delete: if admin();
+    }
+
+    // who is in which room (for the ticker); never stores location
+    match /presence/{u} {
+      allow read: if true;
+      allow write: if signedIn() && uid() == u
+        && request.resource.data.keys().hasOnly(['room', 'ts'])
+        && request.resource.data.ts == request.time
+        && request.resource.data.room is string
+        && (request.resource.data.room == 'local' || (validRoom(request.resource.data.room) && !request.resource.data.room.matches('^lc-.*')));
+    }
+
+    match /reports/{r} {
+      allow create: if signedIn() && request.resource.data.reporter == uid()
+        && request.resource.data.keys().hasOnly(['room', 'msg', 'uid', 'reporter', 'why', 'ts'])
+        && request.resource.data.why is string && request.resource.data.why.size() <= 200;
+      allow read, delete: if admin();
+    }
+    match /banned/{u} {
+      allow read: if (signedIn() && uid() == u) || admin();
+      allow write: if admin();
+    }
+    match /admins/{u} {
+      allow read: if signedIn() && uid() == u;
+      allow write: if false;
+    }
+  }
+}
