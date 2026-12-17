@@ -6,6 +6,7 @@
 import { talkedAbout, COUNTRIES } from './talked-about.mjs';
 import { trends, viralRow, youtubePopular } from './viral.mjs';
 import { topNews, topToday } from './top-viral.mjs';
+import { telegramChannel, TELEGRAM } from './telegram.mjs';
 import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
@@ -469,6 +470,19 @@ for (const [n, m] of cfg.local.entries()) {
     rows.sort((a, b) => b.daily - a.daily);
     await write(`data/topics/${topic}.json`, { updated, rows });
   }
+}
+// Verified public Telegram channels (Social media and DIY tabs), from Telegram's own public web pages
+{
+  const rows = [];
+  for (const [tab, names] of Object.entries(TELEGRAM)) for (const name of names) {
+    try {
+      const c = await telegramChannel(name);
+      if (c.verified && c.videos.length) rows.push({ id: 'tg-' + name, name: `${c.title} · Telegram`, domain: 't.me/' + name, topical: [tab], telegram: true,
+        stories: c.videos.sort((a, b) => (b.daily || 0) - (a.daily || 0)).slice(0, 30) });
+    } catch (e) { console.log('Telegram', name, e.name); }
+  }
+  console.log(`Telegram: ${rows.length} channels, ${rows.reduce((t, r) => t + r.stories.length, 0)} videos`);
+  if (rows.length) await write('data/telegram.json', { updated, rows });
 }
 console.log('Feed errors this run:', JSON.stringify(feedErrors));
 await write('data/updated.json', { updated, rankSource, feedErrors, fetched: SHARDED ? cache.size : Object.keys(feedOk).length, collectors: SHARDED ? 'parallel' : 'single', failed: failedNames });
