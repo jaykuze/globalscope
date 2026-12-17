@@ -593,7 +593,7 @@ const HOUSE_ADS = [
   { id: 'translate', k: 'Read the news in your language', t: 'Every headline and page, translated into 100+ languages in one click.', cta: 'Pick a language ›', act: 'translate', bg: 'linear-gradient(150deg,#0f9d7a,#063d30)' },
   { id: 'local', k: "What's happening near you?", t: 'Local TV newsrooms for all 50 states and their biggest cities.', cta: 'Find your city ›', act: 'local', bg: 'linear-gradient(150deg,#ff8a00,#7a2e00)' },
   { id: 'podcasts', k: 'The top video podcasts', t: "The most-watched shows on YouTube, all in one place, ranked by watch time.", cta: 'Watch podcasts ›', act: 'topic:podcasts', bg: 'linear-gradient(150deg,#8e2de2,#2c0a52)' },
-  { id: 'social', k: "See what's going viral", t: 'What people are searching for right now, in every country and state.', cta: 'Going viral ›', act: 'topic:social', bg: 'linear-gradient(150deg,#ff2d75,#5a0026)' },
+  { id: 'games', k: 'Video games, all in one place', t: 'Trailers, gameplay and news from PlayStation, Xbox, Nintendo and more.', cta: 'Video games ›', act: 'topic:games', bg: 'linear-gradient(150deg,#7b2dff,#1a0040)' },
   { id: 'entertainment', k: 'Movies, music and celebrities', t: 'Entertainment news from Variety, Billboard, E! News and more.', cta: 'Entertainment ›', act: 'topic:entertainment', bg: 'linear-gradient(150deg,#f7b733,#7a3d00)' },
   { id: 'sports', k: 'Every game, every league', t: 'Sports videos from ESPN, Sky Sports, DAZN and broadcasters worldwide.', cta: 'Sports ›', act: 'topic:sports', bg: 'linear-gradient(150deg,#00b09b,#00403a)' },
   { id: 'advertise', k: 'Advertise on Global Scope', t: '', cta: 'Learn more ›', href: 'advertise.html', bg: 'linear-gradient(160deg,#2a2f45,#101320)' }
@@ -673,14 +673,14 @@ function card(s) {
 const TOPICS = [
   ['live', 'Live', null],
   ['top', 'Top news', null],
-  ['stocks', 'Stocks', /\b(stocks?|shares|stock market|markets?|wall street|dow|s&p|nasdaq|ftse|dax|nikkei|sensex|nifty|hang seng|investors?|investing|earnings|ipo|bonds?|yields?|crypto\w*|bitcoin|ethereum|oil prices?|gold prices?|trading|traders?|rally|sell-?off|bull market|bear market|börse|aktien|bourse|bolsa|borsa|saham)\b/i],
+  ['stocks', 'Finance', /\b(stocks?|shares|stock market|markets?|wall street|dow|s&p|nasdaq|ftse|dax|nikkei|sensex|nifty|hang seng|investors?|investing|earnings|ipo|bonds?|yields?|crypto\w*|bitcoin|ethereum|oil prices?|gold prices?|trading|traders?|rally|sell-?off|bull market|bear market|börse|aktien|bourse|bolsa|borsa|saham)\b/i],
   ['sports', 'Sports', /\b(sports?|football|soccer|nfl|nba|mlb|nhl|wnba|ncaa|premier league|champions league|world cup|olympic\w*|tennis|golf|f1|formula 1|grand prix|boxing|ufc|cricket|rugby|baseball|basketball|hockey|athletes?|coach|quarterback|touchdown|goals?|playoffs?|tournament\w*|championship\w*|super bowl|fifa|uefa|fußball|bundesliga|fútbol|futebol|calcio|liga|sepak bola)\b/i],
   ['tech', 'Tech', /\b(tech|technology|a\.?i\.?|artificial intelligence|chatgpt|openai|anthropic|claude|gemini|google|apple|iphone|android|microsoft|amazon|nvidia|chips?|semiconductor\w*|software|apps?|cyber\w*|hack(ers?|ed|ing)?|data breach|robots?|smartphones?|internet|gadgets?|silicon valley|spacex|tesla|electric vehicles?|evs?|teknologi\w*|technologie\w*|tecnolog\w*|künstliche intelligenz|ki|ia)\b/i],
   ['health', 'Health', /\b(health\w*|hospital\w*|doctors?|nurses?|patients?|disease\w*|virus\w*|outbreak|covid|flu|measles|vaccines?|cancer|heart|medic(al|ine)|drugs?|fda|cdc|world health organization|mental health|obesity|diet|fitness|surgery|sleep|wellness|gesundheit|santé|salud|saúde|salute|kesehatan)\b/i],
-  ['finance', 'Finance', /\b(personal finance|money|savings?|mortgages?|rent|housing market|home prices|loans?|credit cards?|credit scores?|debt|retirement|401\(?k\)?|pensions?|social security|taxes|tax refunds?|irs|budget\w*|banks?|banking|interest rates?|inflation|cost of living|paychecks?|wages?|salar(y|ies)|insurance|student loans?|economy|economic\w*|federal reserve|fed|finanz\w*|finances|finanzas|finanças)\b/i],
   ['diy', 'DIY', /\b(diy|do-it-yourself|how to|how-to|life hacks?|home improvement|renovat\w*|remodel\w*|repairs?|garden\w*|crafts?|woodworking|decor\w*|cleaning|organiz\w*|recipes?|cooking|build your own|make your own|step-by-step|tutorial)\b/i],
   ['entertainment', 'Entertainment', /\b(entertainment|celebrit\w*|movies?|films?|hollywood|bollywood|nollywood|box office|oscars?|grammys?|emmys?|golden globes?|netflix|disney\+?|hbo|streaming|tv shows?|tv series|trailer|premiere|red carpet|actors?|actress\w*|singers?|rappers?|pop stars?|k-?pop|albums?|concerts?|tours?|music videos?|songs?|billboard|taylor swift|beyonc[eé]|comedians?|late night|reality tv|anime|video games?|gaming)\b/i],
-  ['social', 'Social media', /\b(social media|tiktok|instagram|facebook|meta|x\.com|twitter|youtube|youtuber|snapchat|threads|reddit|bluesky|influencers?|viral|trending|memes?|followers|content creators?|creators?|streamers?|twitch|hashtags?|online trend|redes sociales|soziale medien|réseaux sociaux|media sosial)\b/i],
+  ['games', 'Video games', /\b(video ?games?|gaming|gamers?|gameplay|playstation|ps5|xbox|nintendo|switch 2|steam|pc gaming|esports|e-sports|fortnite|minecraft|roblox|call of duty|gta|game awards|trailer)\b/i],
+  ['anime', 'Anime', /\b(anime|manga|crunchyroll|isekai|shonen|shōnen|one piece|naruto|demon slayer|jujutsu kaisen|dragon ball|attack on titan|my hero academia|cosplay|otaku|studio ghibli)\b/i],
   ['podcasts', 'Podcasts', /\b(podcasts?|full episodes?|episode \d+|ep\.? ?\d+)\b/i],
   ['women', 'Women', /\b(women|woman|women's|female|girls?|mothers?|moms?|maternal|pregnan\w*|feminis\w*|gender|equal pay|abortion|reproductive|wnba|nwsl|women's (sports|football|soccer|health)|first female|frauen|femmes|mujeres|mulheres|donne|perempuan)\b/i],
   ['teens', 'Teens', /\b(teens?|teenagers?|teenage|adolescen\w*|high school\w*|gen z|young people|youth|students?|college|graduat\w*|prom|social media ban|age verification|jugendliche|adolescentes|ados|remaja)\b/i],
@@ -695,6 +695,8 @@ for (const m of Object.values(TOPIC_MORE)) {
   m.re = new RegExp(`(?<![\\p{L}\\p{N}])(${q(m.words)})(?![\\p{L}\\p{N}])|(${q(m.script)})`, 'iu');
 }
 let topic = store.get('globalscope-topic') || 'top';
+if (topic === 'finance') topic = 'stocks';
+if (topic === 'social') topic = 'games';
 if (!TOPICS.some(t => t[0] === topic)) topic = 'top';
 // Top news: general news only. A topic tab: stories from that topic's channels, plus any
 // general story whose headline or description is about the topic.
@@ -774,7 +776,9 @@ function liveRows() {
 }
 
 // Subject tabs that show only channels specialising in that subject (no general news), ranked by views today
-const SPECIAL = new Set(['sports', 'stocks', 'finance', 'tech', 'health', 'diy', 'entertainment', 'podcasts', 'social']);
+const SPECIAL = new Set(['sports', 'stocks', 'tech', 'health', 'diy', 'entertainment', 'podcasts', 'games', 'anime']);
+// the Finance tab (id 'stocks') holds both stock-market and business channels
+const hasTopic = (o, t) => !!o.topical && (o.topical.includes(t) || (t === 'stocks' && o.topical.includes('finance')));
 const topicCache = {};
 let localNational = null;   // the country's specialist channels, for subject tabs on the Local page
 let tgRows = null;   // verified Telegram channels (Social media, DIY)
@@ -789,7 +793,7 @@ const PLACE_ALIASES = {
   'Chicago|IL': ['Chicagoland'], 'Detroit|MI': ['Motor City'], 'Boston|MA': ['Beantown'], 'St. Louis|MO': ['Saint Louis', 'STL'],
 };
 let placeRe = null;
-const PLACE_TABS = new Set(['entertainment', 'social', 'women', 'teens', 'children']);
+const PLACE_TABS = new Set(['entertainment', 'women', 'teens', 'children']);
 const ENT_RE = /\b(concerts?|tours?|festivals?|live music|performs?|performance|singers?|rappers?|bands?|music|albums?|songs?|musicals?|theat(er|re)|broadway|comedy|comedians?|awards?|grammys?|oscars?|emmys?|premiere|movies?|films?|cinema|tv shows?|series|celebrit\w*|video ?games?|gaming|esports|gamers?|anime|manga|cosplay|comic-?con)\b/i;
 function localPlaceRe() {
   if (view !== 'local' || !localSel) return null;
@@ -839,7 +843,7 @@ function render() {
     } else {
       const seenDom = new Set();
       base = [...outlets, ...(view === 'local' ? localNational || [] : [])]
-        .filter(o => o.topical?.includes(topic) && !seenDom.has(o.domain) && seenDom.add(o.domain));
+        .filter(o => hasTopic(o, topic) && !seenDom.has(o.domain) && seenDom.add(o.domain));
       base.push(...(tgRows || []).filter(o => o.topical.includes(topic)));
       if (topic === 'entertainment' && view === 'local' && localSel) {
         const seenE = new Set(), ent = [];
@@ -861,7 +865,7 @@ function render() {
   let n = 0;
   let rows = base.filter(o => !hidden.has(o.id))
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
-    .filter(o => !o.topical || (topic !== 'top' && o.topical.includes(topic)))
+    .filter(o => !o.topical || (topic !== 'top' && hasTopic(o, topic)))
     .map(o => ({ ...o, rankNo: o.viral ? '🔥' : o.added ? '+' : ++n,
       stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(x => o.ownPlace || inPlace(x))) }));   // the city's own stations are local already
   // Every row gets at least MIN_ROW videos: a row short on its own matching videos is topped up
@@ -873,7 +877,7 @@ function render() {
   {
     const pool = [], seen = new Set();
     for (const o of base) {
-      if (hidden.has(o.id) || (o.topical && (topic === 'top' || !o.topical.includes(topic)))) continue;
+      if (hidden.has(o.id) || (o.topical && (topic === 'top' || !hasTopic(o, topic)))) continue;
       for (const x of o.stories) {
         if (x.src === 'article' || x.ad || !x.id || seen.has(x.id)) continue;
         if (!o.topical && !inTopic(x)) continue;

@@ -455,12 +455,12 @@ for (const [n, m] of cfg.local.entries()) {
 // Topic tabs on the Global page: each country's own specialist channels for that subject (sports
 // networks, business TV, hospitals...), its most-watched videos today first, countries ranked the same way
 {
-  const TOPIC_TABS = ['sports', 'stocks', 'finance', 'tech', 'health', 'diy', 'entertainment', 'podcasts', 'social'];
+  const TOPIC_TABS = ['sports', 'stocks', 'tech', 'health', 'diy', 'entertainment', 'podcasts', 'games', 'anime'];   // 'stocks' is the Finance tab (stock-market and business channels)
   const slim = ({ vh, desc, ...x }) => ({ ...x, desc: (desc || '').slice(0, 120) });
   for (const topic of TOPIC_TABS) {
     const rows = [];
     for (const [code, outs] of Object.entries(national)) {
-      const own = topic === 'social' ? outs.filter(o => !o.viral) : outs.filter(o => (o.topical || []).includes(topic));   // Social media: everything, most-watched today
+      const own = outs.filter(o => (o.topical || []).includes(topic) || (topic === 'stocks' && (o.topical || []).includes('finance')));
       const seen = new Set(), stories = [];
       for (const o of own) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id)) { seen.add(x.id); stories.push({ ...x, outlet: x.outlet || o.name }); }
       stories.sort((a, b) => (b.daily || 0) - (a.daily || 0));

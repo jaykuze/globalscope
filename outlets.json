@@ -275,7 +275,7 @@
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "Rotten Tomatoes",
@@ -749,49 +749,121 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -1020,55 +1092,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -1350,55 +1494,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -1626,79 +1842,151 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Aniplex",
      "aniplex.co.jp",
      "",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "TOHO animation チャンネル",
      "tohoanimation.jp",
      "",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "KADOKAWAanime",
      "kadokawa.co.jp",
      "",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "MAPPA",
      "mappa.co.jp",
      "",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -2027,55 +2315,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -2361,55 +2721,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -2659,55 +3091,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -2933,55 +3437,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -3219,55 +3795,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -3516,55 +4164,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -3781,55 +4501,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -4101,55 +4893,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -4404,55 +5268,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -4699,55 +5635,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -5026,55 +6034,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -5294,55 +6374,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -5556,55 +6708,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -5825,55 +7049,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -6065,55 +7361,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -6310,55 +7678,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -6535,55 +7975,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -6777,55 +8289,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -7019,55 +8603,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -7267,55 +8923,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -7491,55 +9219,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -7727,55 +9527,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -7929,55 +9801,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -8125,55 +10069,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   },
@@ -8344,55 +10360,127 @@
      "The Game Awards",
      "thegameawards.com",
      "thegameawards",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "PlayStation",
      "playstation.com",
      "PlayStation",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Xbox",
      "xbox.com",
      "Xbox",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Nintendo of America",
      "nintendo.com",
      "NintendoAmerica",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "IGN",
      "ign.com",
      "IGN",
-     "entertainment tech"
+     "entertainment tech games"
     ],
     [
      "GameSpot",
      "gamespot.com",
      "gamespot",
-     "entertainment"
+     "entertainment games"
     ],
     [
      "Crunchyroll",
      "crunchyroll.com",
      "Crunchyroll",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Netflix Anime",
      "netflix.com/anime",
      "NetflixAnime",
-     "entertainment"
+     "entertainment anime"
     ],
     [
      "Toei Animation",
      "toei-animation.com",
      "ToeiAnimation",
-     "entertainment"
+     "entertainment anime"
+    ],
+    [
+     "Ubisoft",
+     "ubisoft.com",
+     "Ubisoft",
+     "games"
+    ],
+    [
+     "Rockstar Games",
+     "rockstargames.com",
+     "RockstarGames",
+     "games"
+    ],
+    [
+     "EA",
+     "ea.com",
+     "EA",
+     "games"
+    ],
+    [
+     "Minecraft",
+     "minecraft.net",
+     "minecraft",
+     "games"
+    ],
+    [
+     "Roblox",
+     "roblox.com",
+     "Roblox",
+     "games"
+    ],
+    [
+     "Fortnite",
+     "fortnite.com",
+     "FortniteGame",
+     "games"
+    ],
+    [
+     "Polygon",
+     "polygon.com",
+     "polygon",
+     "games"
+    ],
+    [
+     "Game Informer",
+     "gameinformer.com",
+     "gameinformer",
+     "games"
+    ],
+    [
+     "VIZ",
+     "viz.com",
+     "VIZMedia",
+     "anime"
+    ],
+    [
+     "Aniplex USA",
+     "aniplexusa.com",
+     "AniplexUSA",
+     "anime"
+    ],
+    [
+     "Muse Asia",
+     "muse.com.tw",
+     "MuseAsia",
+     "anime"
+    ],
+    [
+     "Ani-One Asia",
+     "ani-one.com",
+     "AniOneAsia",
+     "anime"
     ]
    ]
   }
