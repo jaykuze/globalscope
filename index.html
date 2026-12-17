@@ -419,6 +419,9 @@ main{padding:4px 0 48px;min-height:50vh}
 .card iframe{width:316%;left:-108%;pointer-events:none;z-index:1}
 .card video.tgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;background:#000}
 .wide .card video.tgv{inset:auto;top:0;left:0;height:56.25cqw;border-radius:10px}
+.liveb{position:absolute;top:8px;left:8px;z-index:3;background:#e6001e;color:#fff;font-size:12px;font-weight:900;padding:2px 8px;border-radius:4px;animation:livePulse 1.6s ease-in-out infinite}
+@keyframes livePulse{50%{opacity:.6}}
+.rank.livedot{color:#e6001e;animation:livePulse 1.6s ease-in-out infinite}
 .card .tag.tg{position:absolute;top:8px;right:8px;z-index:3;background:#2aabee;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
 .card::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(transparent 45%,rgba(0,0,0,.88));pointer-events:none}
 .card .info{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px}
@@ -658,6 +661,9 @@ function card(s) {
     : dm ? `<img src="https://www.dailymotion.com/thumbnail/video/${v}" alt="" loading="lazy">`
     : `<img src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" srcset="https://i.ytimg.com/vi/${v}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${v}/hqdefault.jpg 480w" sizes="(max-width: 600px) 48vw, 300px" alt="" loading="lazy" decoding="async">`;
   const href = !s.id ? '#' : dm ? 'https://www.dailymotion.com/video/' + v : 'https://www.youtube.com/watch?v=' + v;
+  if (s.live) return `<a class="card livecard" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="yt" data-live="1" data-en="1">
+    <img src="https://i.ytimg.com/vi/${v}/hqdefault_live.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v}/mqdefault.jpg'"><span class="liveb">● LIVE</span>
+    <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3></div><span class="bar"></span></a>`;
   return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}"${isEnglish(s.title + ' ' + (s.desc || '').slice(0, 160)) ? ' data-en="1"' : ''}>
     ${media}<time>${ago(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} today` : ''}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
     <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src notranslate" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
@@ -665,6 +671,7 @@ function card(s) {
 // Topic tabs. A story belongs to a topic when its headline or description
 // mentions one of these words (English plus common words in other languages).
 const TOPICS = [
+  ['live', 'Live', null],
   ['top', 'Top news', null],
   ['stocks', 'Stocks', /\b(stocks?|shares|stock market|markets?|wall street|dow|s&p|nasdaq|ftse|dax|nikkei|sensex|nifty|hang seng|investors?|investing|earnings|ipo|bonds?|yields?|crypto\w*|bitcoin|ethereum|oil prices?|gold prices?|trading|traders?|rally|sell-?off|bull market|bear market|börse|aktien|bourse|bolsa|borsa|saham)\b/i],
   ['sports', 'Sports', /\b(sports?|football|soccer|nfl|nba|mlb|nhl|wnba|ncaa|premier league|champions league|world cup|olympic\w*|tennis|golf|f1|formula 1|grand prix|boxing|ufc|cricket|rugby|baseball|basketball|hockey|athletes?|coach|quarterback|touchdown|goals?|playoffs?|tournament\w*|championship\w*|super bowl|fifa|uefa|fußball|bundesliga|fútbol|futebol|calcio|liga|sepak bola)\b/i],
@@ -705,6 +712,67 @@ $('topics').addEventListener('click', e => {
   render();
 });
 
+// ---------- Live: only what's broadcasting live right now ----------
+// Each channel's YouTube "live_stream" player is loaded out of sight and asked whether it's live; only
+// channels that are actually broadcasting this minute are shown. Checked again every 5 minutes.
+const LIVE_WORLD = [   // channels that broadcast live news around the clock (YouTube channel IDs)
+  ['Al Jazeera English', 'UCNye-wNBqNL5ZzHSJj3l8Bg'], ['DW News', 'UCknLrEdhRCp1aegoMqRaCZg'], ['Bloomberg Television', 'UCIALMKvObZNtJ6AmdCLP7Lg'],
+  ['NBC News NOW', 'UCeY0bbntWzzVIaj2z3QigXg'], ['CBS News 24/7', 'UC8p1vwvWtl6T73JiExfWs1g'], ['FRANCE 24 English', 'UCQfwfsi5VrQ8yKZ-UWmAEFg'],
+  ['euronews', 'UCSrZ3UV4jOidv8ppoVuvW9Q'], ['WION', 'UC_gUM8rL-Lrg6O3adPW9K1g'], ['NDTV', 'UCZFMm1mMw0F81Z37aaEzTUA'], ['TRT World', 'UC7fWeaHhqgM4Ry-RMpM2YYw'],
+  ['CNA', 'UC83jt4dlz1Gjl58fzQrrKZg'], ['NASA', 'UCLA_DiR1FfKNvjuUpBHmylQ'], ['LiveNOW from FOX', 'UCJg9wBPyKMNA5sRDnvzmkdg'], ['The Guardian', 'UCIRYBXDze5krPDzAEOxFGVA'],
+  ['Reuters', 'UChqUTb7kYRX8-EiaN3XFrSQ'], ['Associated Press', 'UC52X5wxOL_s5yw0dQk7NtgA'], ['Sky News Australia', 'UCO0akufu9MOzyz3nvGIXAAw'], ['GB News', 'UC0vn8ISa4LKMunLbzaXLnOQ'],
+];
+let channelIds = null, liveCheck = { key: '', at: 0, found: new Map(), checking: false };
+async function liveChannelsHere() {
+  if (!channelIds) { try { channelIds = await getJSON('scripts/channel-ids.json'); } catch { channelIds = {}; } }
+  const idOf = (handle, domain) => channelIds['@' + handle] || channelIds[handle] || channelIds[domain] || '';
+  const here = [];
+  if (view === 'national') for (const [name, domain, handle] of cfg.countries[country]?.outlets || []) { const id = idOf(handle, domain); if (id) here.push([name, id]); }
+  if (view === 'local' && localSel) for (const mid of (localSel.pick ? [localSel.pick] : localSel.ids)) { const m = cfg.local.find(x => marketId(x) === mid); for (const [name, domain, handle] of m?.outlets || []) { const id = idOf(handle, domain); if (id) here.push([name, id]); } }
+  return here;
+}
+function probeLive(list) {   // load each channel's live player muted, out of sight; keep the ones that report "live"
+  return new Promise(done => {
+    const frames = list.map(([name, ch]) => { const f = document.createElement('iframe'); f.allow = 'autoplay'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+      f.style.cssText = 'position:fixed;left:-3000px;top:0;width:320px;height:180px;opacity:0;pointer-events:none';
+      f.src = `https://www.youtube-nocookie.com/embed/live_stream?channel=${ch}&autoplay=1&mute=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      f.dataset.name = name; f.dataset.ch = ch; document.body.appendChild(f); return f; });
+    const out = new Map();
+    const h = e => { const f = frames.find(x => x.contentWindow === e.source); if (!f) return;
+      let d; try { d = JSON.parse(e.data); } catch { return; }
+      const v = d?.info?.videoData;
+      if (v?.isLive && v.video_id && !out.has(v.video_id)) out.set(v.video_id, { id: v.video_id, title: v.title || f.dataset.name, outlet: v.author || f.dataset.name, channel: f.dataset.ch });
+    };
+    addEventListener('message', h);
+    const knock = setInterval(() => frames.forEach(f => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'live', channel: 'widget' }), '*'); } catch {} }), 500);
+    setTimeout(() => { clearInterval(knock); removeEventListener('message', h); frames.forEach(f => f.remove()); done([...out.values()]); }, 9000);
+  });
+}
+async function checkLive() {
+  const key = view + '|' + (view === 'national' ? country : view === 'local' ? (localSel?.pick || localSel?.label || '') : '');
+  if (liveCheck.checking || (liveCheck.key === key && Date.now() - liveCheck.at < 5 * 60e3)) return;
+  liveCheck = { key, at: Date.now(), found: new Map(), checking: true, here: [], world: [] };
+  const here = await liveChannelsHere();
+  const groups = [['here', here], ['world', LIVE_WORLD.filter(([, id]) => !here.some(([, h]) => h === id))]];
+  for (const [g, list] of groups) for (let i = 0; i < list.length; i += 6) {   // six at a time, so the page stays smooth
+    if (liveCheck.key !== key) return;
+    const found = await probeLive(list.slice(i, i + 6));
+    liveCheck[g].push(...found);
+    if (topic === 'live') render();
+  }
+  liveCheck.checking = false; liveCheck.at = Date.now();
+  if (topic === 'live') render();
+}
+setInterval(() => { if (topic === 'live' && !document.hidden) { liveCheck.at = 0; checkLive(); } }, 5 * 60e3);   // still live? check again every 5 minutes
+function liveRows() {
+  const area = view === 'national' ? (cfg.countries[country]?.name || '') : view === 'local' ? (localSel?.label || '') : '';
+  const card = v => ({ ...v, src: 'yt', live: true, published: new Date().toISOString() });
+  const rows = [];
+  if (liveCheck.here?.length) rows.push({ id: 'live-here', name: `Live now in ${area}`, domain: 'youtube.com', live: true, stories: liveCheck.here.map(card) });
+  if (liveCheck.world?.length) rows.push({ id: 'live-world', name: 'Live news around the world', domain: 'youtube.com', live: true, stories: liveCheck.world.map(card) });
+  return rows;
+}
+
 // Subject tabs that show only channels specialising in that subject (no general news), ranked by views today
 const SPECIAL = new Set(['sports', 'stocks', 'finance', 'tech', 'health', 'diy', 'entertainment', 'podcasts', 'social']);
 const topicCache = {};
@@ -741,6 +809,23 @@ const viewsToday = o => o.topicDaily ?? (o.stories || []).reduce((t, x) => t + (
 function render() {
   stop();
   const label = TOPICS.find(t => t[0] === topic)[1];
+  if (topic === 'live') {
+    checkLive();
+    const rows = liveRows();
+    $('topstories').innerHTML = '';
+    $('rows').innerHTML = rows.map(o => `
+    <section class="row" aria-label="${esc(o.name)}">
+      <header><span class="rank livedot">●</span><div><h2>${esc(o.name)}</h2><p>Broadcasting live on YouTube right now · checked every 5 minutes</p></div></header>
+      <div class="wrap">
+        <button class="nav prev" aria-label="Previous" hidden>‹</button>
+        <div class="track wide" tabindex="0">${o.stories.map(card).join('')}</div>
+        <button class="nav next" aria-label="Next">›</button></div>
+    </section>`).join('') + (liveCheck.checking ? '<p class="empty">Checking which channels are live right now…</p>' : rows.length ? '' : '<p class="empty">Nothing is broadcasting live here right now. Check back soon.</p>');
+    document.querySelectorAll('.track').forEach(t => { t.addEventListener('scroll', () => arrows(t), {passive:true}); arrows(t); });
+    restartPreviews();
+    main.setPlace(null); main.fromPage();
+    return;
+  }
   const special = SPECIAL.has(topic);
   placeRe = localPlaceRe();
   let base = outlets;
@@ -1597,7 +1682,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const ytSrc = (id, autoplay, muted = 1) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=${muted}&controls=0&playsinline=1&start=0&end=20&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 let warmCards = [];
 function warm(c) {
-  if (!c || preview || c === current || c.dataset.src !== 'yt' || !c.dataset.id || c.querySelector('iframe')) return;
+  if (!c || preview || c === current || c.dataset.src !== 'yt' || c.dataset.live || !c.dataset.id || c.querySelector('iframe')) return;
   const f = document.createElement('iframe');
   f.src = ytSrc(c.dataset.id, 1); f.className = 'warm';
   // let it start (muted, hidden), then hold it on the first frame: the video is loaded and ready
@@ -1656,7 +1741,8 @@ function play(c) {
     c.prepend(f);
   } else if (id && !preview) {
     const f = document.createElement('iframe');
-    f.src = ytSrc(id, 1, sound.active && mode === 'row' && fullyVisible(c) ? 0 : 1);   // hovered: sound from the first moment
+    f.src = ytSrc(id, 1, sound.active && mode === 'row' && fullyVisible(c) ? 0 : 1);
+    if (c.dataset.live) f.src = f.src.replace('&start=0&end=20', '');   // a live stream: no start or end point   // hovered: sound from the first moment
     // Random previews play at medium volume and chosen ones at full (after the first click/tap)
     if (sound.active && mode === 'row') f.addEventListener('load', () => sound.unmuteVideo(f));   // random previews stay silent
     f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1;
@@ -1759,7 +1845,7 @@ hero.addEventListener('pointerover', takeSound);
 
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
-let waitTimer, blockTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0, soundBlocked = false, previewLastT = -1, previewVol = -1, soundWaitAt = 0, soundReload = false, startedSilent = false, soundRestart = false;
+let previewStartWall = 0, waitTimer, blockTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0, soundBlocked = false, previewLastT = -1, previewVol = -1, soundWaitAt = 0, soundReload = false, startedSilent = false, soundRestart = false;
 const LOAD_LIMIT = 25000;  // only a video that never starts at all (YouTube won't play it here) is skipped, and remembered
 const noPlay = new Set(store.get('globalscope-noplay') || []);
 let previewsWork = false;   // only judge a video once others have played fine (so a slow connection doesn't blacklist everything)
@@ -1825,23 +1911,24 @@ addEventListener('message', e => {
     }
     return;
   }
-  if (state === 1 && !previewStarted && typeof t === 'number' && t > 0.6) { sound.cmd(f, 'seekTo', [0, true]); t = 0; previewLastT = -1; }   // started late (or sound came late): from the very start
+  const isLive = current?.dataset.live === '1';
+  if (state === 1 && !previewStarted && typeof t === 'number' && t > 0.6 && !isLive) { sound.cmd(f, 'seekTo', [0, true]); t = 0; previewLastT = -1; }   // started late (or sound came late): from the very start
   // the sound dropped after it started (YouTube sometimes mutes a video as it begins): turn it back on at once
   if (previewStarted && needSound && (previewMuted || previewVol === 0)) {
     if (typeof t === 'number' && t < 10) startedSilent = true;   // early on: it'll start over once the sound is back
     if (Date.now() - lastUnmute > 400) { lastUnmute = Date.now(); sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); }
   }
   // it started silent (e.g. still sliding into view) and the sound has just come on: back to 0:00, so all 20 seconds are heard
-  if (previewStarted && startedSilent && !soundRestart && needSound && !previewMuted && previewVol !== 0 && typeof t === 'number' && t > 0.6) {
+  if (previewStarted && startedSilent && !soundRestart && !isLive && needSound && !previewMuted && previewVol !== 0 && typeof t === 'number' && t > 0.6) {
     soundRestart = true; startedSilent = false; sound.cmd(f, 'seekTo', [0, true]); previewLastT = -1; return;
   }
   if (state === 1 && !previewStarted) {
     startedSilent = previewMuted || previewVol === 0;
-    previewStarted = true; previewsWork = true; clearTimeout(waitTimer); setTimeout(warmNext, 300);
+    previewStarted = true; previewStartWall = Date.now(); previewsWork = true; clearTimeout(waitTimer); setTimeout(warmNext, 300);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 60000);   // safety net only if YouTube stops answering altogether
   }
   if (previewPaused) return;
-  if (previewStarted && (state === 0 || (typeof t === 'number' && t >= pendingMs / 1000 - 0.05))) { window.__gsWhy = 'done at ' + t + ' state ' + state; pendingMs = 0; previewNext(); }
+  if (previewStarted && (state === 0 || (isLive ? Date.now() - previewStartWall >= pendingMs : (typeof t === 'number' && t >= pendingMs / 1000 - 0.05)))) { window.__gsWhy = 'done at ' + t + ' state ' + state; pendingMs = 0; previewNext(); }
 });
 let stepToken = 0, autoScrollAt = 0, rowAuto = false;
 const rowCards = track => [...track.querySelectorAll('.card:not(.adcard)')].filter(c => !noPlay.has(c.dataset.id));   // skip videos YouTube won't play here
