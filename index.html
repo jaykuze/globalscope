@@ -1519,18 +1519,23 @@ const main = {
   // video. Each pane plays its 100 in order and starts over only after all 100 have played.
   // The deal is kept for the whole day (saved in this browser), even when the top 300 refreshes.
   deal() {
-    const day = new Date().toISOString().slice(0, 10), saved = store.get('globalscope-panes', null);
+    const day = new Date().toISOString().slice(0, 10), saved = store.get('globalscope-panes2', null);
     const byId = new Map(this.list.map(v => [v.id, v]));
     if (saved && saved.day === day && saved.q?.length === this.PANES && saved.q.every(q => q.length)) {
       this.queues = saved.q.map(q => q.map(id => byId.get(id) || { id, title: '', outlet: '' }));
       this.qpos = saved.pos || [0, 0, 0];
     } else {
-      const top = this.list.slice(0, this.PANES * 100);
+      // one copy per song/clip: the same video uploaded twice (official video, lyric video, live
+      // version, re-upload) counts as one, and the most-watched copy is kept
+      const key = t => (t || '').toLowerCase().replace(/\(.*?\)|\[.*?\]|\bofficial\b|\bmusic video\b|\bvideo\b|\baudio\b|\blyrics?\b|\blive\b.*$|\bhd\b|\b4k\b|\bmv\b|\|.*$/g, '').replace(/[^a-z0-9\u0080-\uffff]+/g, ' ').trim();
+      const seenKey = new Set(), unique = [];
+      for (const v of this.list) { const k = key(v.title) || v.id; if (seenKey.has(k)) continue; seenKey.add(k); unique.push(v); }
+      const top = unique.slice(0, this.PANES * 100);
       for (let i = top.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [top[i], top[j]] = [top[j], top[i]]; }
       this.queues = Array.from({ length: this.PANES }, (_, n) => top.filter((_, i) => i % this.PANES === n));
       this.qpos = [0, 0, 0];
     }
-    this.saveDeal = () => store.set('globalscope-panes', { day, q: this.queues.map(q => q.map(v => v.id)), pos: this.qpos });
+    this.saveDeal = () => store.set('globalscope-panes2', { day, q: this.queues.map(q => q.map(v => v.id)), pos: this.qpos });
     this.saveDeal();
   },
   pick(pane) {
