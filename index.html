@@ -1353,7 +1353,7 @@ const sound = {
         this.gain = this.ctx.createGain(); this.gain.gain.value = 0; this.gain.connect(this.ctx.destination);
       }
       if (this.ctx.state === 'suspended') await this.ctx.resume();
-      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=8')).arrayBuffer());
+      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=9')).arrayBuffer());
       if (!this.src) {
         this.src = this.ctx.createBufferSource(); this.src.buffer = this.buf; this.src.loop = true;
         this.src.connect(this.gain); this.src.start();
@@ -2107,17 +2107,19 @@ const pop = {
     addEventListener('keydown', e => { if (e.key === 'Escape' && this.open) this.hide(); });
     addEventListener('scroll', () => { if (this.open) this.place(true); }, { passive: true });
     addEventListener('resize', () => { if (this.open) this.place(true); });
+    new MutationObserver(() => { if (this.open) this.place(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   },
-  // where the player goes: left of the chat bar (when it's open), 16:9, 60% of the screen at the top of the page
+  // where the player goes: big, left of the chat box while the chat box can be seen;
+  // bigger still (most of the screen) once the chat box is closed or scrolled out of sight
   target() {
-    const chat = document.querySelector('html.gchat-open .gchat');
-    const right = chat ? chat.getBoundingClientRect().left : innerWidth;
+    const chat = document.querySelector('html.gchat-open .gchat'), cr = chat && chat.getBoundingClientRect();
+    const chatSeen = cr && cr.width && (Math.min(cr.bottom, innerHeight) - Math.max(cr.top, 0)) > 80;
+    const right = chatSeen ? cr.left : innerWidth;
     const tick = document.querySelector('.gticker:not([hidden])');
     const bottom = tick ? tick.getBoundingClientRect().top : innerHeight;
-    const atTop = scrollY < 40;
     const room = right - 24, bar = 40;
-    let w = Math.min(atTop ? innerWidth * 0.6 : Math.min(innerWidth * 0.5, room - 120), room);
-    w = Math.max(Math.min(w, ((bottom - 40) - bar) * 16 / 9), Math.min(320, room));
+    let w = chatSeen ? room - 40 : innerWidth * 0.9;   // a sliver of the videos behind still shows around it
+    w = Math.max(Math.min(w, ((bottom - 24) - bar) * 16 / 9), Math.min(320, room));
     const h = w * 9 / 16 + bar;
     const left = Math.max(12, (right - w) / 2), top = Math.max(12, (bottom - h) / 2);
     return { left, top, width: w, height: h, right: left + w, bottom: top + h };
