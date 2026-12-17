@@ -724,7 +724,7 @@ function render() {
         const seen = new Set(), all = [];
         for (const o of outlets) if (!o.viral) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id)) { seen.add(x.id); all.push({ ...x, outlet: x.outlet || o.name }); }
         all.sort((a, b) => (b.daily || 0) - (a.daily || 0));
-        base = [...outlets.filter(o => o.viral), { id: 'mostwatched', name: `Most watched on YouTube today in ${area}`, domain: 'youtube.com', topical: ['social'], stories: all.slice(0, 40) }, ...base];
+        base = [...outlets.filter(o => o.viral), { id: 'mostwatched', mixed: true, name: `Most watched on YouTube today in ${area}`, domain: 'youtube.com', topical: ['social'], stories: all.slice(0, 40) }, ...base.filter(o => !o.viral)];
       }
     }
   }
@@ -803,7 +803,7 @@ function render() {
   rows.splice(0, rows.length, ...rows.filter(o => o.stories.length));
   // on National/Local topic tabs, a row left with none of its own videos (after removing repeats) is dropped
   if (topic !== 'top' && view !== 'global')
-    rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.stories.some(x => !x.outlet || x.outlet === o.name)));
+    rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.mixed || o.stories.some(x => !x.outlet || x.outlet === o.name)));
   // Global: a Shorts-style row first, with each country's newest story from its top outlet
   let top = '';
   if (rows.length) {
