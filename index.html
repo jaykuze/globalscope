@@ -1868,6 +1868,7 @@ function visibleCards(track) {
     const r = c.getBoundingClientRect(), t = (c.closest('.track') || c.parentElement).getBoundingClientRect();
     if (!r.width || !r.height) return false;
     if (c.dataset.src === 'x' || c.dataset.src === 'ig') return false;   // pictures that link out, not playable
+    if (pop.open && pop.card && c.dataset.id === pop.card.dataset.id) return false;   // the one playing in the pop-out
     if (pop.box) { const b = pop.box; if (r.right > b.left - 4 && r.left < b.right + 4 && r.bottom > b.top - 4 && r.top < b.bottom + 4) return false; }   // under the pop-out player
     // the whole card must be on screen: top to bottom, side to side, and not under the chat bar or the ticker
     const chat = document.querySelector('html.gchat-open .gchat'), chatL = chat ? chat.getBoundingClientRect().left : innerWidth;
@@ -1896,9 +1897,9 @@ function previewNext() {
     // end of the row: back to random picks
   }
   const next = randomVisible();
-  if (!next) { stop(); mode = 'random'; rowTrack = null; rowAuto = false; sound.duck(false); main.unhush('row'); return; }
+  if (!next) { stop(); mode = 'random'; rowTrack = null; rowAuto = false; if (!pop.open) sound.duck(false); main.unhush('row'); timer = setTimeout(previewNext, 2000); return; }   // nothing in view right now: look again shortly
   if (mode === 'row' && !trioSeen()) { rowTrack = next.closest('.track'); rowAuto = true; }   // big videos off screen: random previews keep the sound
-  else { mode = 'random'; rowTrack = null; rowAuto = false; sound.duck(false); main.unhush('row'); }
+  else { mode = 'random'; rowTrack = null; rowAuto = false; if (!pop.open) sound.duck(false); main.unhush('row'); }
   play(next);
   armTimer(mode === 'row' ? PREVIEW_MS : RANDOM_MS);
 }
