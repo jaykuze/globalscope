@@ -722,7 +722,7 @@ function render() {
         seen.add(x.id); pool.push({ ...x, outlet: x.outlet || o.name });
       }
     }
-    pool.sort((a, b) => String(b.published).localeCompare(String(a.published)));
+    pool.sort((a, b) => (b.daily || 0) - (a.daily || 0) || String(b.published).localeCompare(String(a.published)));   // most-watched today first
     // then the same subject from the Global page: this country's row first, then the rest of the world
     if (view !== 'global' && globalRows) {
       const home = view === 'national' ? country : 'US';
