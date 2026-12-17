@@ -1567,6 +1567,7 @@ function visibleCards(track) {
   const top = 0;   // the header scrolls with the page now
   const cards = track ? [...track.querySelectorAll('.card:not(.adcard)')] : [...document.querySelectorAll('#rows .card:not(.adcard), #topstories .card:not(.adcard)')];
   return cards.filter(c => {
+    if (noPlay.has(c.dataset.id)) return false;
     const r = c.getBoundingClientRect(), t = (c.closest('.track') || c.parentElement).getBoundingClientRect();
     if (!r.width || !r.height) return false;
     // at least 70% of the card showing, up-down and side to side (inside its row)
@@ -1619,7 +1620,10 @@ hero.addEventListener('pointerover', takeSound);
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
 let waitTimer, blockTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0, soundBlocked = false, previewLastT = -1;
-const LOAD_LIMIT = 8000;
+const LOAD_LIMIT = 4500;   // a preview that hasn't started by then is skipped (and remembered)
+const noPlay = new Set(store.get('globalscope-noplay') || []);
+let previewsWork = false;   // only judge a video once others have played fine (so a slow connection doesn't blacklist everything)
+const markNoPlay = c => { const id = c?.dataset.id; if (!id) return; noPlay.add(id); store.set('globalscope-noplay', [...noPlay].slice(-2000)); };
 function armTimer(ms) {
   clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true; previewState = -1; soundBlocked = false; previewLastT = -1; clearTimeout(blockTimer);
   const f = current?.querySelector('iframe');
@@ -1631,7 +1635,7 @@ function armTimer(ms) {
   hello();
   // the browser may refuse to start a video with sound (no click on the page yet): then start it silently
   blockTimer = setTimeout(() => { if (pendingMs && !previewStarted && f.isConnected) { soundBlocked = true; sound.cmd(f, 'mute'); sound.cmd(f, 'playVideo'); } }, 3000);
-  waitTimer = setTimeout(() => { clearInterval(knock); if (pendingMs) { window.__gsWhy = 'never started (' + previewState + ',' + previewMuted + ')'; previewNext(); } }, LOAD_LIMIT);
+  waitTimer = setTimeout(() => { clearInterval(knock); if (pendingMs) { window.__gsWhy = 'never started (' + previewState + ',' + previewMuted + ')'; if (previewState === -1 && previewLastT < 0 && previewsWork) markNoPlay(current); previewNext(); } }, LOAD_LIMIT);
 }
 addEventListener('message', e => {
   // a warming player that has started: pause it on its first frame
@@ -1647,7 +1651,7 @@ addEventListener('message', e => {
   if (!f || e.source !== f.contentWindow) return;
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   let state = d?.info?.playerState ?? (d?.event === 'onStateChange' ? d.info : undefined);
-  if (d?.event === 'onError') { previewNext(); return; }   // YouTube won't play this one here: next
+  if (d?.event === 'onError') { markNoPlay(current); previewNext(); return; }   // YouTube won't play this one here: next
   // YouTube reports state, sound and time in separate messages: remember the last of each
   if (typeof state === 'number') previewState = state; else state = previewState;
   // The preview is the video's own first 10 seconds: it moves on when the video's clock
@@ -1664,14 +1668,14 @@ addEventListener('message', e => {
   }
   if (state === 1 && !previewStarted && typeof t === 'number' && t > 0.6) { sound.cmd(f, 'seekTo', [0, true]); t = 0; previewLastT = -1; }   // started late (or sound came late): from the very start
   if (state === 1 && !previewStarted) {
-    previewStarted = true; clearTimeout(waitTimer); setTimeout(warmNext, 300);
+    previewStarted = true; previewsWork = true; clearTimeout(waitTimer); setTimeout(warmNext, 300);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 8000);   // safety net if messages stop
   }
   if (previewPaused) return;
   if (previewStarted && (state === 0 || (typeof t === 'number' && t >= pendingMs / 1000 - 0.15))) { window.__gsWhy = 'done at ' + t + ' state ' + state; pendingMs = 0; previewNext(); }
 });
 let stepToken = 0, autoScrollAt = 0, rowAuto = false;
-const rowCards = track => [...track.querySelectorAll('.card:not(.adcard)')];
+const rowCards = track => [...track.querySelectorAll('.card:not(.adcard)')].filter(c => !noPlay.has(c.dataset.id));   // skip videos YouTube won't play here
 // slide a row sideways until a card is fully in view; true if it had to move
 function bringIntoView(c) {
   const track = c.closest('.track'); if (!track) return false;
