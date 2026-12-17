@@ -1386,7 +1386,7 @@ const sound = {
         this.gain = this.ctx.createGain(); this.gain.gain.value = 0; this.gain.connect(this.ctx.destination);
       }
       if (this.ctx.state === 'suspended') await this.ctx.resume();
-      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=9')).arrayBuffer());
+      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=10')).arrayBuffer());
       if (!this.src) {
         this.src = this.ctx.createBufferSource(); this.src.buffer = this.buf; this.src.loop = true;
         this.src.connect(this.gain); this.src.start();
