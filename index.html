@@ -1472,13 +1472,13 @@ $('pMute').onclick = () => main.setMuted(!main.muted);
 //  - Hover (or tap on a phone): that card plays, then each next card in that row that's
 //    on screen, 5 seconds each, until the last one in view. Then back to random.
 //  - A second tap on a phone, or a click, opens the full video.
-const PREVIEW_MS = 15000;       // a preview in a row that has the sound
-const RANDOM_MS = 15000;        // a random preview, silent, while the big videos talk
+const PREVIEW_MS = 20000;       // a preview in a row that has the sound
+const RANDOM_MS = 20000;        // a random preview, silent, while the big videos talk
 let mode = 'random', rowTrack = null, hoverTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------- warming: the next preview's player loads in the background, so it starts at once ----------
-const ytSrc = (id, autoplay, muted = 1) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=${muted}&controls=0&playsinline=1&start=0&end=15&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+const ytSrc = (id, autoplay, muted = 1) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=${muted}&controls=0&playsinline=1&start=0&end=20&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 let warmCards = [];
 function warm(c) {
   if (!c || preview || c === current || c.dataset.src !== 'yt' || !c.dataset.id || c.querySelector('iframe')) return;
@@ -1622,13 +1622,13 @@ hero.addEventListener('pointerover', takeSound);
 
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
-let waitTimer, blockTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0, soundBlocked = false, previewLastT = -1;
+let waitTimer, blockTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0, soundBlocked = false, previewLastT = -1, previewVol = -1, soundWaitAt = 0, soundReload = false;
 const LOAD_LIMIT = 25000;  // only a video that never starts at all (YouTube won't play it here) is skipped, and remembered
 const noPlay = new Set(store.get('globalscope-noplay') || []);
 let previewsWork = false;   // only judge a video once others have played fine (so a slow connection doesn't blacklist everything)
 const markNoPlay = c => { const id = c?.dataset.id; if (!id) return; noPlay.add(id); store.set('globalscope-noplay', [...noPlay].slice(-2000)); };
 function armTimer(ms) {
-  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true; previewState = -1; soundBlocked = false; previewLastT = -1; clearTimeout(blockTimer);
+  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true; previewState = -1; soundBlocked = false; previewLastT = -1; previewVol = -1; soundWaitAt = 0; soundReload = false; clearTimeout(blockTimer);
   const f = current?.querySelector('iframe');
   if (!f || current.dataset.src !== 'yt') { timer = setTimeout(previewNext, ms + (f ? 1500 : 0)); return; }   // story shorts and Dailymotion
   pendingMs = ms;
@@ -1637,7 +1637,7 @@ function armTimer(ms) {
   const knock = setInterval(() => { if (!pendingMs || previewStarted || !f.isConnected) return clearInterval(knock); hello(); }, 500);
   hello();
   // the browser may refuse to start a video with sound (no click on the page yet): then start it silently
-  blockTimer = setTimeout(() => { if (pendingMs && !previewStarted && f.isConnected) { soundBlocked = true; sound.cmd(f, 'mute'); sound.cmd(f, 'playVideo'); } }, 3000);
+  blockTimer = setTimeout(() => { if (pendingMs && !previewStarted && f.isConnected && !(navigator.userActivation?.hasBeenActive ?? sound.active)) { soundBlocked = true; sound.cmd(f, 'mute'); sound.cmd(f, 'playVideo'); } }, 3000);
   waitTimer = setTimeout(() => { clearInterval(knock); if (pendingMs) { window.__gsWhy = 'never started (' + previewState + ',' + previewMuted + ')'; if (previewState === -1 && previewLastT < 0 && previewsWork) markNoPlay(current); previewNext(); } }, LOAD_LIMIT);
 }
 addEventListener('message', e => {
@@ -1662,12 +1662,18 @@ addEventListener('message', e => {
   // reaches 10 s (or the video ends), however long it took to load or buffer.
   let t = d?.info?.currentTime;
   if (typeof d?.info?.muted === 'boolean') previewMuted = d.info.muted;
+  if (typeof d?.info?.volume === 'number') previewVol = d.info.volume;
   // YouTube may start the video before it reports its state: a clock that moves means it's playing
   if (typeof t === 'number') { if (previewLastT >= 0 && t > previewLastT + 0.05 && state !== 0) { state = 1; previewState = 1; } previewLastT = t; }
   // a hovered preview (with sound) only starts its clock once its sound is actually on
   const needSound = mode === 'row' && sound.active && !soundBlocked && fullyVisible(current);
-  if (state === 1 && !previewStarted && needSound && previewMuted) {
-    if (Date.now() - lastUnmute > 700) { lastUnmute = Date.now(); sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); }
+  if (state === 1 && !previewStarted && needSound && (previewMuted || previewVol === 0)) {
+    if (!soundWaitAt) soundWaitAt = Date.now();
+    if (Date.now() - lastUnmute > 500) { lastUnmute = Date.now(); sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); }
+    if (!soundReload && Date.now() - soundWaitAt > 6000 && current?.dataset.id) {   // won't unmute: reload it with the sound already on
+      soundReload = true; soundWaitAt = 0; previewLastT = -1; previewState = -1;
+      f.src = ytSrc(current.dataset.id, 1, 0);
+    }
     return;
   }
   if (state === 1 && !previewStarted && typeof t === 'number' && t > 0.6) { sound.cmd(f, 'seekTo', [0, true]); t = 0; previewLastT = -1; }   // started late (or sound came late): from the very start
