@@ -1622,13 +1622,13 @@ hero.addEventListener('pointerover', takeSound);
 
 // A preview's time starts when its video actually starts playing, not while it loads.
 // The video tells us through YouTube's player messages; one that never starts is skipped.
-let waitTimer, blockTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0, soundBlocked = false, previewLastT = -1, previewVol = -1, soundWaitAt = 0, soundReload = false;
+let waitTimer, blockTimer, pendingMs = 0, previewStarted = false, previewMuted = true, previewState = -1, lastUnmute = 0, soundBlocked = false, previewLastT = -1, previewVol = -1, soundWaitAt = 0, soundReload = false, startedSilent = false, soundRestart = false;
 const LOAD_LIMIT = 25000;  // only a video that never starts at all (YouTube won't play it here) is skipped, and remembered
 const noPlay = new Set(store.get('globalscope-noplay') || []);
 let previewsWork = false;   // only judge a video once others have played fine (so a slow connection doesn't blacklist everything)
 const markNoPlay = c => { const id = c?.dataset.id; if (!id) return; noPlay.add(id); store.set('globalscope-noplay', [...noPlay].slice(-2000)); };
 function armTimer(ms) {
-  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true; previewState = -1; soundBlocked = false; previewLastT = -1; previewVol = -1; soundWaitAt = 0; soundReload = false; clearTimeout(blockTimer);
+  clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0; previewStarted = false; previewMuted = true; previewState = -1; soundBlocked = false; previewLastT = -1; previewVol = -1; soundWaitAt = 0; soundReload = false; startedSilent = false; soundRestart = false; clearTimeout(blockTimer);
   const f = current?.querySelector('iframe');
   if (!f || current.dataset.src !== 'yt') { timer = setTimeout(previewNext, ms + (f ? 1500 : 0)); return; }   // story shorts and Dailymotion
   pendingMs = ms;
@@ -1677,7 +1677,12 @@ addEventListener('message', e => {
     return;
   }
   if (state === 1 && !previewStarted && typeof t === 'number' && t > 0.6) { sound.cmd(f, 'seekTo', [0, true]); t = 0; previewLastT = -1; }   // started late (or sound came late): from the very start
+  // it started silent (e.g. still sliding into view) and the sound has just come on: back to 0:00, so all 20 seconds are heard
+  if (previewStarted && startedSilent && !soundRestart && needSound && !previewMuted && previewVol !== 0 && typeof t === 'number' && t > 0.6) {
+    soundRestart = true; startedSilent = false; sound.cmd(f, 'seekTo', [0, true]); previewLastT = -1; return;
+  }
   if (state === 1 && !previewStarted) {
+    startedSilent = previewMuted || previewVol === 0;
     previewStarted = true; previewsWork = true; clearTimeout(waitTimer); setTimeout(warmNext, 300);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 60000);   // safety net only if YouTube stops answering altogether
   }
