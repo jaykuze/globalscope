@@ -477,6 +477,20 @@ main{padding:4px 0 48px;min-height:50vh}
 <style>
 .sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}
 .sheet[hidden]{display:none}
+.popdim{position:fixed;inset:0;z-index:27;background:rgba(0,0,0,.42);opacity:0;animation:popdim .45s forwards}
+.popdim[hidden]{display:none}
+@keyframes popdim{to{opacity:1}}
+.pop{position:fixed;z-index:28;display:flex;flex-direction:column;background:#05070f;border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.14)}
+.pop[hidden]{display:none}
+.popbar{flex:0 0 40px;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;background:rgba(14,20,40,.98);color:#fff}
+.poptitle{flex:1;min-width:0;font:600 14px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.popyt{font:600 12px system-ui,sans-serif;color:#9cc4ff;text-decoration:none;white-space:nowrap}
+.popyt[hidden]{display:none}
+.popx{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:15px;cursor:pointer}
+.popx:hover{background:rgba(255,255,255,.25)}
+.popvid{flex:1;position:relative;background:#000}
+.popvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (prefers-reduced-motion:reduce){.pop{transition:none!important}.popdim{animation:none;opacity:1}}
 .panel{background:var(--bg);color:var(--ink);border-radius:14px;width:min(520px,100%);max-height:88vh;display:flex;flex-direction:column;border-top:6px solid var(--red)}
 .panel h2{margin:0;padding:18px 20px 4px;font-size:24px;font-weight:800}
 .panel>p{margin:0;padding:0 20px 10px;color:var(--grey);font-size:14px}
@@ -1281,8 +1295,9 @@ onCards('click', e => {
   if (b) { const t = b.parentElement.querySelector('.track'); t.scrollBy({left: (b.classList.contains('next') ? 1 : -1) * (t.clientWidth + 10), behavior: 'smooth'}); setTimeout(() => { if (rowSeen(t)) startRowAt(t, false); }, 700); return; }
   const c = e.target.closest('.card');
   if (!c || c.classList.contains('adcard')) return;
+  if (matchMedia('(hover: none)').matches && current !== c) { e.preventDefault(); startRow(c); return; }
+  if (pop.can(c)) { e.preventDefault(); pop.show(c); return; }
   if (c.getAttribute('href') === '#') { e.preventDefault(); if (current !== c) startRow(c); return; }
-  if (matchMedia('(hover: none)').matches && current !== c) { e.preventDefault(); startRow(c); }
 });
 onCards('keydown', e => {
   const src = e.target.closest?.('.src[data-site]');
@@ -1853,6 +1868,7 @@ function visibleCards(track) {
     const r = c.getBoundingClientRect(), t = (c.closest('.track') || c.parentElement).getBoundingClientRect();
     if (!r.width || !r.height) return false;
     if (c.dataset.src === 'x' || c.dataset.src === 'ig') return false;   // pictures that link out, not playable
+    if (pop.box) { const b = pop.box; if (r.right > b.left - 4 && r.left < b.right + 4 && r.bottom > b.top - 4 && r.top < b.bottom + 4) return false; }   // under the pop-out player
     // the whole card must be on screen: top to bottom, side to side, and not under the chat bar or the ticker
     const chat = document.querySelector('html.gchat-open .gchat'), chatL = chat ? chat.getBoundingClientRect().left : innerWidth;
     const tick = document.querySelector('.gticker:not([hidden])'), bottom = tick ? tick.getBoundingClientRect().top : innerHeight;
@@ -1865,6 +1881,7 @@ function previewNext() {
   clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0;
   if (document.hidden || !sheet.hidden) { stop(); return; }
   if (calm.matches) { stop(); return; }   // no automatic video for people who turn motion off
+  if (pop.open) { mode = 'random'; rowTrack = null; rowAuto = false; }   // behind the pop-out player: random and silent
   // The mouse touched a video in a row: carry on down that row, one after another, to the end of it
   if (mode === 'row' && !rowAuto && rowTrack && document.body.contains(rowTrack)) {
     const step = rowAfter(rowTrack, current);
@@ -2042,6 +2059,7 @@ function soundOwner() {
   if (document.hidden || !sheet.hidden) return;
   const panes = trioSeen();
   panes ? main.unhush('offscreen') : main.hush('offscreen');   // the three big videos: muted whenever they can't be seen
+  if (pop.open) return;   // the pop-out player has the sound
   if (!sound.active || calm.matches) return;
   if (mode === 'row') {
     if (rowAuto && panes) { rowAuto = false; restartPreviews(400); return; }   // back to the big videos
@@ -2061,12 +2079,100 @@ setInterval(soundOwner, 500);
 addEventListener('scroll', () => { clearTimeout(soundOwner.t); soundOwner.t = setTimeout(soundOwner, 150); }, { passive: true });
 
 function startRow(c) {
+  if (pop.open) return;
   rowAuto = false; ++stepToken;
   mode = 'row'; rowTrack = c.closest('.track'); sound.duck(true);
   if (current === c && sound.active) { const f = c.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
   clearTimeout(timer); play(c);
   armTimer(PREVIEW_MS); checkPreviewSound();
 }
+// ---------- Pop-out player: a chosen video grows out of its card into a big player with full controls ----------
+// It covers the page except the chat bar. At the very top of the page it's about 60% of the screen wide;
+// further down it's a bit smaller, so the videos around it can still be seen, previewing at random in silence.
+const pop = {
+  open: false, box: null, card: null,
+  el: null, dim: null,
+  can(c) { return ['yt', 'dm', undefined].includes(c.dataset.src) && c.dataset.id && !/^https?:/.test(c.dataset.id); },
+  build() {
+    if (this.el) return;
+    this.dim = document.createElement('div'); this.dim.className = 'popdim'; this.dim.hidden = true;
+    this.el = document.createElement('div'); this.el.className = 'pop'; this.el.hidden = true;
+    this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'false'); this.el.setAttribute('aria-label', 'Video player');
+    this.el.innerHTML = '<div class="popbar"><span class="poptitle"></span><a class="popyt" target="_blank" rel="noopener">Open on YouTube</a><button class="popx" type="button" aria-label="Close">✕</button></div><div class="popvid"></div>';
+    document.body.append(this.dim, this.el);
+    this.dim.addEventListener('click', () => this.hide());
+    this.el.querySelector('.popx').addEventListener('click', () => this.hide());
+    addEventListener('keydown', e => { if (e.key === 'Escape' && this.open) this.hide(); });
+    addEventListener('scroll', () => { if (this.open) this.place(true); }, { passive: true });
+    addEventListener('resize', () => { if (this.open) this.place(true); });
+  },
+  // where the player goes: left of the chat bar (when it's open), 16:9, 60% of the screen at the top of the page
+  target() {
+    const chat = document.querySelector('html.gchat-open .gchat');
+    const right = chat ? chat.getBoundingClientRect().left : innerWidth;
+    const tick = document.querySelector('.gticker:not([hidden])');
+    const bottom = tick ? tick.getBoundingClientRect().top : innerHeight;
+    const atTop = scrollY < 40;
+    const room = right - 24, bar = 40;
+    let w = Math.min(atTop ? innerWidth * 0.6 : Math.min(innerWidth * 0.5, room - 120), room);
+    w = Math.max(Math.min(w, ((bottom - 40) - bar) * 16 / 9), Math.min(320, room));
+    const h = w * 9 / 16 + bar;
+    const left = Math.max(12, (right - w) / 2), top = Math.max(12, (bottom - h) / 2);
+    return { left, top, width: w, height: h, right: left + w, bottom: top + h };
+  },
+  place(now) {
+    const t = this.target(); this.box = t;
+    Object.assign(this.el.style, { left: t.left + 'px', top: t.top + 'px', width: t.width + 'px', height: t.height + 'px' });
+    if (now) this.el.style.transition = 'left .25s, top .25s, width .25s, height .25s';
+  },
+  show(c) {
+    this.build();
+    const id = c.dataset.id, dm = c.dataset.src === 'dm';
+    const title = c.querySelector('.info h3, .info .t, h3, .title')?.textContent || c.getAttribute('aria-label') || '';
+    this.el.querySelector('.poptitle').textContent = title.trim();
+    const yt = this.el.querySelector('.popyt'); yt.hidden = dm; yt.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+    const box = this.el.querySelector('.popvid'); box.innerHTML = '';
+    const f = document.createElement('iframe');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = title;
+    f.src = dm ? `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=false`
+               : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=0&controls=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    if (!dm) f.addEventListener('load', () => { [300, 1200, 3000].forEach(ms => setTimeout(() => { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); sound.cmd(f, 'playVideo'); }, ms)); });
+    box.append(f);
+    // the card's preview stops; everything else keeps previewing at random, with no sound
+    if (current === c) stop();
+    this.open = true; this.card = c;
+    mode = 'random'; rowTrack = null; rowAuto = false;
+    main.hush('pop'); sound.duck(true);
+    if (current) { const pf = current.querySelector('iframe'); if (pf) sound.cmd(pf, 'mute'); const tv = current.querySelector('video.tgv'); if (tv) tv.muted = true; }
+    // grow out of the card
+    const from = c.getBoundingClientRect();
+    this.el.style.transition = 'none';
+    Object.assign(this.el.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
+    this.el.hidden = false; this.dim.hidden = false;
+    this.el.getBoundingClientRect();   // start from the card's size
+    document.documentElement.classList.add('popping');
+    requestAnimationFrame(() => {
+      this.el.style.transition = 'left .45s cubic-bezier(.2,.8,.2,1), top .45s cubic-bezier(.2,.8,.2,1), width .45s cubic-bezier(.2,.8,.2,1), height .45s cubic-bezier(.2,.8,.2,1)';
+      this.place(false);
+      this.el.querySelector('.popx').focus({ preventScroll: true });
+    });
+    clearTimeout(timer); timer = setTimeout(previewNext, 900);
+  },
+  hide() {
+    if (!this.open) return;
+    const c = this.card, to = c && c.isConnected ? c.getBoundingClientRect() : null;
+    document.documentElement.classList.remove('popping');
+    this.open = false; this.box = null;
+    if (to && to.width) {
+      this.el.style.transition = 'left .3s ease-in, top .3s ease-in, width .3s ease-in, height .3s ease-in, opacity .3s';
+      Object.assign(this.el.style, { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', opacity: '0' });
+    } else this.el.style.opacity = '0';
+    setTimeout(() => { this.el.hidden = true; this.el.style.opacity = ''; this.el.querySelector('.popvid').innerHTML = ''; }, 320);
+    this.dim.hidden = true;
+    main.unhush('pop'); sound.duck(false);
+    restartPreviews(600);
+  }
+};
 function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; main.unhush('row'); timer = setTimeout(previewNext, delay); }
 
 let lastXY = '', lastMoveAt = 0;
