@@ -712,11 +712,37 @@ let localNational = null;   // the country's specialist channels, for subject ta
 let tgRows = null;   // verified Telegram channels (Social media, DIY)
 getJSON('data/telegram.json').then(j => { tgRows = j.rows || []; if (SPECIAL.has(topic)) render(); }).catch(() => { tgRows = []; });
 async function loadTopic(t) { try { topicCache[t] = await getJSON(`data/topics/${t}.json`); } catch { topicCache[t] = { rows: [] }; } }
+// Local page: only videos that name the chosen city or state (or a common nickname for it)
+const PLACE_ALIASES = {
+  'New York|NY': ['NYC', 'New York City', 'Manhattan', 'Brooklyn', 'Queens', 'the Bronx', 'Staten Island'],
+  'Los Angeles|CA': ['L.A.', 'LA County', 'SoCal'], 'San Francisco|CA': ['Bay Area', 'SF', 'San Fran'], 'Philadelphia|PA': ['Philly'],
+  'Washington|DC': ['D.C.', 'DC', 'Washington, D.C.', 'District of Columbia'], 'Las Vegas|NV': ['Vegas'], 'New Orleans|LA': ['NOLA'],
+  'Minneapolis|MN': ['Twin Cities'], 'Dallas|TX': ['DFW', 'Fort Worth'], 'Miami|FL': ['South Florida'], 'Atlanta|GA': ['ATL'],
+  'Chicago|IL': ['Chicagoland'], 'Detroit|MI': ['Motor City'], 'Boston|MA': ['Beantown'], 'St. Louis|MO': ['Saint Louis', 'STL'],
+};
+let placeRe = null;
+function localPlaceRe() {
+  if (view !== 'local' || !localSel) return null;
+  const ids = localSel.pick ? [localSel.pick] : localSel.ids;
+  const markets = ids.map(id => cfg.local.find(m => marketId(m) === id)).filter(Boolean);
+  const words = new Set(), caps = new Set();
+  for (const m of markets) {
+    words.add(m.city); if (m.state !== 'DC') words.add(STATES[m.state] || '');
+    for (const a of PLACE_ALIASES[`${m.city}|${m.state}`] || []) (/^[A-Z.]{2,4}$/.test(a) ? caps : words).add(a);   // short capital nicknames must match exactly
+  }
+  const esc2 = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parts = [...words].filter(Boolean).map(esc2);
+  const a = parts.length ? new RegExp(`(^|[^\\p{L}])(${parts.join('|')})(?![\\p{L}])`, 'iu') : null;
+  const b = caps.size ? new RegExp(`(^|[^\\p{L}])(${[...caps].map(esc2).join('|')})(?![\\p{L}])`, 'u') : null;
+  return { test: t => !!(a?.test(t) || b?.test(t)) };
+}
+const inPlace = x => !placeRe || placeRe.test(`${x.title || ''} ${x.desc || ''}`);
 const viewsToday = o => o.topicDaily ?? (o.stories || []).reduce((t, x) => t + (x.daily || 0), 0);
 function render() {
   stop();
   const label = TOPICS.find(t => t[0] === topic)[1];
   const special = SPECIAL.has(topic);
+  placeRe = localPlaceRe();
   let base = outlets;
   if (special) {
     if (view === 'global') {
@@ -732,7 +758,7 @@ function render() {
         // Social media (YouTube): what's going viral (Google Trends), then the most-watched YouTube videos today here
         const area = view === 'national' ? (cfg.countries[country]?.name || '') : (localSel?.label || '');
         const seen = new Set(), all = [];
-        for (const o of outlets) if (!o.viral) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id)) { seen.add(x.id); all.push({ ...x, outlet: x.outlet || o.name }); }
+        for (const o of outlets) if (!o.viral) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id) && inPlace(x)) { seen.add(x.id); all.push({ ...x, outlet: x.outlet || o.name }); }
         all.sort((a, b) => (b.daily || 0) - (a.daily || 0));
         base = [...outlets.filter(o => o.viral), { id: 'mostwatched', mixed: true, name: `Most watched on YouTube today in ${area}`, domain: 'youtube.com', topical: ['social'], stories: all.slice(0, 40) }, ...base.filter(o => !o.viral)];
       }
@@ -744,7 +770,7 @@ function render() {
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
     .filter(o => !o.topical || (topic !== 'top' && o.topical.includes(topic)))
     .map(o => ({ ...o, rankNo: o.viral ? '🔥' : o.added ? '+' : ++n,
-      stories: videosFirst(o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))) }));
+      stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(inPlace)) }));
   // Every row gets at least MIN_ROW videos: a row short on its own matching videos is topped up
   // with other videos on the same subject from this page (each card still names its real outlet).
   // enough to fill the screen's width plus one to scroll to (about 6 on a laptop, 8 on a wide screen)
@@ -758,6 +784,7 @@ function render() {
       for (const x of o.stories) {
         if (x.src === 'article' || x.ad || !x.id || seen.has(x.id)) continue;
         if (!o.topical && !inTopic(x)) continue;
+        if (!inPlace(x)) continue;
         if (x.outlet && hidden.has('o:' + x.outlet)) continue;
         seen.add(x.id); pool.push({ ...x, outlet: x.outlet || o.name });
       }
@@ -769,7 +796,7 @@ function render() {
       const more = [];
       for (const g of [...globalRows.filter(g => g.code === home), ...globalRows.filter(g => g.code !== home)])
         for (const x of g.stories || []) {
-          if (x.src === 'article' || x.ad || !x.id || seen.has(x.id) || !inTopic(x)) continue;
+          if (x.src === 'article' || x.ad || !x.id || seen.has(x.id) || !inTopic(x) || !inPlace(x)) continue;
           if (x.outlet && hidden.has('o:' + x.outlet)) continue;
           seen.add(x.id); more.push(x);
         }
@@ -845,12 +872,20 @@ function render() {
         <button class="nav next" aria-label="Next stories">›</button></div>`
       : `<p class="empty" style="padding-top:0">No official videos with a description right now.</p>`}
     </section>`).join('') || (!outlets.length ? ''
+      : placeRe ? `<p class="empty">No ${topic === 'top' ? '' : esc(label.toLowerCase()) + ' '}videos mention ${esc(localSel.label)} right now. Try another topic or check back soon.</p>`
       : topic !== 'top' && outlets.some(o => !hidden.has(o.id)) ? `<p class="empty">No ${esc(label.toLowerCase())} stories here right now. Try another topic or check back soon.</p>`
       : `<p class="empty">Every outlet here is switched off. Use “Choose outlets” to turn some back on.</p>`);
   document.querySelectorAll('.track').forEach(t => { t.addEventListener('scroll', () => arrows(t), {passive:true}); arrows(t); });
   renderList();
   restartPreviews();
   fillAds();
+  // the three big videos: on the Local page, only videos about the chosen city or state, most watched today first
+  if (placeRe) {
+    const seenV = new Set(), vids = [];
+    for (const o of [...outlets, ...(globalRows || [])]) for (const x of o.stories || []) if (x.src !== 'article' && x.src !== 'tg' && x.id && !seenV.has(x.id) && inPlace(x)) { seenV.add(x.id); vids.push({ id: x.id, title: x.title, outlet: x.outlet || o.name, daily: x.daily || 0 }); }
+    vids.sort((a, b) => b.daily - a.daily);
+    main.setPlace(vids.length >= 3 ? vids : null);
+  } else main.setPlace(null);
   main.fromPage();
 }
 function box(value, label) {
@@ -1299,6 +1334,20 @@ const main = {
   // The 50 most-watched news videos worldwide in English (data/top-viral.json: the newsrooms'
   // videos ranked by views per day, updated on the server every 15 minutes, reloaded here hourly).
   // If that list can't be loaded, the English videos on the page are used instead.
+  placeList: null,
+  setPlace(list) {
+    const key = list ? list.map(v => v.id).join(',') : '';
+    if (key === this.placeKey) return;
+    this.placeKey = key; this.placeList = list; this.playedRound?.clear?.();
+    if (this.panes.length) { this.list = this.buildList(); this.newRound(); }   // switch the three right away
+  },
+  buildList() {
+    const seen = new Set(), list = [];
+    const add = v => { if (v.id && !seen.has(v.id) && !this.noEnglish.has(v.id) && isEnglish(v.title)) { seen.add(v.id); list.push(v); } };
+    if (this.placeList) { this.placeList.forEach(add); return list.slice(0, this.TOP); }   // Local page: only this place's videos
+    (this.viral || []).forEach(v => add({ id: v.id, title: v.title, outlet: v.outlet || '' }));
+    return list.slice(0, Math.max(this.TOP, 12));
+  },
   async fromPage() {
     if (preview) return;
     if (!this.viral || Date.now() - this.viralAt > 60 * 60e3) {
@@ -1309,14 +1358,15 @@ const main = {
       if (lists.some(l => l.length)) { const world = lists.pop(); this.viral = [...lists.flat().slice(0, 50), ...world]; this.viralAt = Date.now(); this.place = where; }
       else this.viral = this.viral || [];
     }
-    const seen = new Set(), list = [];
-    const add = v => { if (v.id && !seen.has(v.id) && !this.noEnglish.has(v.id) && isEnglish(v.title)) { seen.add(v.id); list.push(v); } };
-    this.viral.forEach(v => add({ id: v.id, title: v.title, outlet: v.outlet || '' }));
-    if (list.length < 12) document.querySelectorAll('#topstories .card[data-src="yt"][data-en], #rows .card[data-src="yt"][data-en]').forEach(c =>
-      add({ id: c.dataset.id, title: c.querySelector('h3')?.textContent || '', outlet: c.querySelector('.src')?.textContent || '' }));
+    const list = this.buildList();
+    if (!this.placeList && list.length < 12) {   // the list couldn't load: the English videos on the page
+      const seen = new Set(list.map(v => v.id));
+      document.querySelectorAll('#topstories .card[data-src="yt"][data-en], #rows .card[data-src="yt"][data-en]').forEach(c => {
+        const id = c.dataset.id; if (id && !seen.has(id)) { seen.add(id); list.push({ id, title: c.querySelector('h3')?.textContent || '', outlet: c.querySelector('.src')?.textContent || '' }); } });
+    }
     if (!list.length) { $('hero').hidden = true; return; }
     $('hero').hidden = false;
-    this.list = list.slice(0, Math.max(this.TOP, 12));
+    this.list = list;
     if (!this.panes.length) this.build();
   },
   build() {
