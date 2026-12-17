@@ -2247,10 +2247,12 @@ const pop = {
     this.el.querySelector('.popx').addEventListener('click', () => this.hide());
     addEventListener('keydown', e => { if (e.key === 'Escape' && this.open) this.hide(); });
     addEventListener('resize', () => { if (this.open) this.place(true); });
+    addEventListener('scroll', () => { if (this.open && !this.el.classList.contains('sizing')) this.place(true); }, { passive: true });
+    new MutationObserver(() => { if (this.open) this.place(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     // corner handles: drag to make the player bigger or smaller (it stays the same shape, centred where it is)
     this.el.querySelectorAll('.poprs').forEach(hd => hd.addEventListener('pointerdown', e => {
       e.preventDefault(); hd.setPointerCapture(e.pointerId);
-      const sx = e.clientX, sy = e.clientY, w0 = this.w, kx = hd.dataset.x === 'l' ? -1 : 1, ky = hd.dataset.y === 't' ? -1 : 1;
+      const sx = e.clientX, sy = e.clientY, w0 = this.shown || this.w, kx = hd.dataset.x === 'l' ? -1 : 1, ky = hd.dataset.y === 't' ? -1 : 1;
       this.el.classList.add('sizing'); this.el.style.transition = 'none';
       const move = ev => { const dx = (ev.clientX - sx) * kx, dy = (ev.clientY - sy) * ky * (this.ratio || 16 / 9); this.w = w0 + 2 * Math.max(dx, dy); this.place(false); };
       const up = () => { hd.removeEventListener('pointermove', move); this.el.classList.remove('sizing'); store.set(this.ratio < 1 ? 'globalscope-popw-ig' : 'globalscope-popw', Math.round(this.w)); };
@@ -2268,13 +2270,20 @@ const pop = {
     this.cx = right / 2; this.cy = innerHeight / 2;
     this.w = store.get(this.ratio < 1 ? 'globalscope-popw-ig' : 'globalscope-popw', null) || (this.ratio < 1 ? (innerHeight - 2 * this.EDGE - this.BAR) * this.ratio : Math.max(320, right - 2 * this.EDGE));
   },
+  // stays clear of the chat box: while the chat box is on screen the player moves (and shrinks only if it must)
+  // to sit left of it; when the chat box is closed or scrolled away it goes back to the middle at full chosen size
   target() {
     const E = this.EDGE, bar = this.BAR;
     const ratio = this.ratio || 16 / 9;   // width ÷ height of the video (Instagram posts are tall)
+    const chat = document.querySelector('html.gchat-open .gchat'), cr = chat && chat.getBoundingClientRect();
+    const chatSeen = cr && cr.width && (Math.min(cr.bottom, innerHeight) - Math.max(cr.top, 0)) > 80;
+    const right = chatSeen ? cr.left : innerWidth;
     const maxW = Math.max(240, Math.min(innerWidth - 2 * E, (innerHeight - 2 * E - bar) * ratio));
-    this.w = Math.min(Math.max(this.w || 640, 240), maxW);
-    const w = this.w, h = w / ratio + bar;
-    const left = Math.min(Math.max(this.cx - w / 2, E), innerWidth - E - w);
+    this.w = Math.min(Math.max(this.w || 640, 240), maxW);   // the size the person chose
+    const w = Math.max(240, Math.min(this.w, right - 2 * E)), h = w / ratio + bar;
+    this.shown = w;
+    const cx = chatSeen ? right / 2 : innerWidth / 2;
+    const left = Math.min(Math.max(cx - w / 2, E), Math.max(E, right - E - w));
     const top = Math.min(Math.max(this.cy - h / 2, E), innerHeight - E - h);
     return { left, top, width: w, height: h, right: left + w, bottom: top + h };
   },
