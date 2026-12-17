@@ -2248,7 +2248,9 @@ const pop = {
     addEventListener('keydown', e => { if (e.key === 'Escape' && this.open) this.hide(); });
     addEventListener('resize', () => { if (this.open) this.place(true); });
     addEventListener('scroll', () => { if (this.open && !this.el.classList.contains('sizing')) this.place(true); }, { passive: true });
-    new MutationObserver(() => { if (this.open) this.place(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // the chat box slides in and out: check again while it moves and once it has finished
+    new MutationObserver(() => { if (this.open) [0, 250, 500, 900].forEach(ms => setTimeout(() => this.open && this.place(true), ms)); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('transitionend', e => { if (this.open && e.target.closest?.('.gchat')) this.place(true); });
     // corner handles: drag to make the player bigger or smaller (it stays the same shape, centred where it is)
     this.el.querySelectorAll('.poprs').forEach(hd => hd.addEventListener('pointerdown', e => {
       e.preventDefault(); hd.setPointerCapture(e.pointerId);
