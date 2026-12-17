@@ -1787,17 +1787,17 @@ const main = {
     const best = Math.max(0, ...scored.map(x => x[0]));
     const need = want.length <= 2 ? want.length : Math.max(best, Math.ceil(want.length * 0.6));   // every word, or most of them for long searches
     const hits = scored.filter(x => x[0] >= need).map(x => [x[0], x[1], isEnglish(x[1].title) ? 1 : 0])
-      .sort((a, b) => b[0] - a[0] || b[2] - a[2] || b[1].daily - a[1].daily || b[1].views - a[1].views).map(x => x[1]);   // English first
+      .sort((a, b) => b[0] - a[0] || b[2] - a[2] || tot(b[1]) - tot(a[1]) || b[1].daily - a[1].daily).map(x => x[1]);   // English first, then most views of all time
     const left = hits.filter(v => !noPlay.has(v.id)), right = left.filter(v => v.news);
     const outer = left.slice(0, 2).map(v => v.id);
     // middle: the LATEST coverage — the most-watched newsroom video from the last 2 days (then 7, then 30, then any)
     const ageD = v => v.date ? (Date.now() - Date.parse(v.date)) / 864e5 : 999;
     const band = v => { const a = ageD(v); return a <= 2 ? 0 : a <= 7 ? 1 : a <= 30 ? 2 : 3; };
     const news = right.filter(v => !outer.includes(v.id))
-      .map(v => [band(v), isEnglish(v.title) ? 0 : 1, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || b[2].daily - a[2].daily || b[2].views - a[2].views).map(x => x[2]);
+      .map(v => [band(v), isEnglish(v.title) ? 0 : 1, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || tot(b[2]) - tot(a[2])).map(x => x[2]);
     this.search = { q, lists: [left, news, left], pos: [0, 0, 1] };   // outer panes: the top 2 most-watched; middle: most-watched news
     $('psclear').hidden = false;
-    msg.textContent = left.length ? `Results for "${q}": the 2 most-watched videos on the sides, the latest most-watched news coverage in the middle. Press ✕ Clear or Next › to go back to the top videos.`
+    msg.textContent = left.length ? `Results for "${q}": the 2 most-viewed videos of all time on the sides, the latest most-watched news coverage in the middle. Press ✕ Clear or Next › to go back to the top videos.`
                                   : `No videos about "${q}" from our sources yet.`;
     this.roundT = 0;
     for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); }
@@ -1903,6 +1903,7 @@ function warmNext() {
 let nextPick = null;
 let previewPaused = false;
 const snorm = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0080-\uffff]+/g, ' ').trim();
+const tot = v => Math.max(v.views || 0, v.daily || 0);   // a video's total views (some sources only give today's)
 const STOP = new Set('the a an and or of in on at to for with by from is are was were be about vs video videos news latest new official what who how why'.split(' '));
 $('psearch').addEventListener('submit', e => { e.preventDefault(); $('psq').blur(); main.runSearch($('psq').value); });
 $('psclear').addEventListener('click', () => main.clearSearch());
