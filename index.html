@@ -1780,7 +1780,7 @@ const main = {
   async runSearch(q) {
     q = q.trim(); if (!q) return this.clearSearch();
     const msg = $('psmsg'); msg.textContent = 'Searching…';
-    let idx; try { idx = await this.searchIndex(); } catch { msg.textContent = "Search isn't available right now. Try again in a minute."; return; }
+    let idx = []; try { idx = await this.searchIndex(); } catch {}
     const words = snorm(q).split(' ').filter(Boolean), terms = words.filter(w => w.length > 1 && !STOP.has(w)), want = terms.length ? terms : words;
     const scored = [];
     for (const v of idx) { let n = 0; for (const t of want) if (v.hay.includes(' ' + t)) n++; if (n) scored.push([n, v]); }
@@ -1788,7 +1788,16 @@ const main = {
     const need = want.length <= 2 ? want.length : Math.max(best, Math.ceil(want.length * 0.6));   // every word, or most of them for long searches
     const hits = scored.filter(x => x[0] >= need).map(x => [x[0], x[1], isEnglish(x[1].title) ? 1 : 0])
       .sort((a, b) => b[0] - a[0] || b[2] - a[2] || tot(b[1]) - tot(a[1]) || b[1].daily - a[1].daily).map(x => x[1]);   // English first, then most views of all time
-    const left = hits.filter(v => !noPlay.has(v.id)), right = left.filter(v => v.news);
+    let left = hits.filter(v => !noPlay.has(v.id)), right = left.filter(v => v.news);
+    // All of YouTube (through the Global Scope server): most-viewed videos ever, and recent News & Politics
+    let api = null;
+    try { const r = await fetch((window.GS_CHAT_MONITOR || '') + '/search?q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(9000) }); if (r.ok) api = await r.json(); } catch {}
+    if (api && (api.top?.length || api.news?.length)) {
+      const seen = new Set(), uniq = l => l.filter(v => v && v.id && !noPlay.has(v.id) && !seen.has(v.id) && seen.add(v.id));
+      left = uniq([...(api.top || []).map(v => ({ ...v, daily: 0, news: 0 })), ...left]);
+      seen.clear();
+      right = uniq([...(api.news || []).map(v => ({ ...v, daily: 0, news: 1, date: (v.date || '').slice(0, 10), fromYt: 1 })), ...right]);
+    }
     const outer = left.slice(0, 2).map(v => v.id);
     // middle: the LATEST coverage — the most-watched newsroom video from the last 2 days (then 7, then 30, then any)
     const ageD = v => v.date ? (Date.now() - Date.parse(v.date)) / 864e5 : 999;

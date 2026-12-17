@@ -8,6 +8,7 @@
 //   Variables:  FIREBASE_PROJECT = globalscope-chat
 //               ALLOWED_ORIGIN   = https://jaykuze.github.io
 //   Secret:     FIREBASE_SERVICE_ACCOUNT = the whole service-account JSON file from Firebase
+//   Secret:     YT_KEY = YouTube Data API key (for the search bar over the three big videos)
 //   Binding:    AI  (Workers AI)
 
 const STRIKES_TO_BAN = 3;
@@ -28,6 +29,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(req.url);
     if (url.pathname === '/health') return reply(200, { ok: true });
+    if (url.pathname === '/search') return ytSearch(url, env, cors);
     if (req.method !== 'POST' || url.pathname !== '/send') return reply(404, { error: 'not found' });
     try {
       const project = env.FIREBASE_PROJECT || 'globalscope-chat';
@@ -153,3 +155,31 @@ async function firestore(env, project) {
 function b64url(bytes) { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function b64urlBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
 function b64urlText(s) { return new TextDecoder().decode(b64urlBytes(s)); }
+
+// Search bar over the three big videos: the most-viewed YouTube videos about a search, and the most-viewed
+// recent News & Politics videos. Each search is remembered for 6 hours (Firestore searchcache) to save quota.
+async function ytSearch(url, env, cors) {
+  const h = { ...cors, 'content-type': 'application/json' };
+  const out = o => new Response(JSON.stringify(o), { headers: h });
+  const q = (url.searchParams.get('q') || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 100);
+  if (!q || !env.YT_KEY) return out({ top: [], news: [] });
+  const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
+  const doc = 'searchcache/' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
+  const old = await fs.get(doc).catch(() => null);
+  if (old && old.json && Date.now() - Date.parse(old.at) < 6 * 3600e3) return out(JSON.parse(old.json));
+  let failed = false;
+  const yt = async p => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '&key=' + env.YT_KEY); if (!r.ok) { failed = true; return { items: [] }; } return r.json(); };
+  const base = 'search?part=snippet&type=video&videoEmbeddable=true&safeSearch=moderate&relevanceLanguage=en&regionCode=US&maxResults=10&order=viewCount&q=' + encodeURIComponent(q);
+  const ago = d => new Date(Date.now() - d * 864e5).toISOString();
+  const top = await yt(base);
+  let news = await yt(base + '&videoCategoryId=25&publishedAfter=' + ago(2));
+  if (!failed && !(news.items || []).length) news = await yt(base + '&videoCategoryId=25&publishedAfter=' + ago(30));
+  const ids = [...(top.items || []), ...(news.items || [])].map(i => i.id.videoId).filter(Boolean);
+  const info = ids.length ? await yt('videos?part=statistics,contentDetails,status&id=' + ids.join(',')) : { items: [] };
+  const ok = new Map((info.items || []).filter(v => v.status.embeddable && (v.contentDetails.contentRating || {}).ytRating !== 'ytAgeRestricted').map(v => [v.id, +v.statistics.viewCount || 0]));
+  const dec = s => String(s || '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const pack = l => (l.items || []).filter(i => ok.has(i.id.videoId)).map(i => ({ id: i.id.videoId, title: dec(i.snippet.title), outlet: dec(i.snippet.channelTitle), views: ok.get(i.id.videoId), date: i.snippet.publishedAt })).sort((a, b) => b.views - a.views);
+  const res = { top: pack(top), news: pack(news) };
+  if (!failed) await fs.patch(doc, { json: { stringValue: JSON.stringify(res) }, at: { stringValue: new Date().toISOString() } }).catch(() => {});
+  return out(res);
+}
