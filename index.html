@@ -2184,11 +2184,11 @@ const pop = {
     this.el.hidden = false; this.dim.hidden = false;
     this.el.getBoundingClientRect();   // start from the card's size
     document.documentElement.classList.add('popping');
-    requestAnimationFrame(() => {
+    setTimeout(() => {
       this.el.style.transition = 'left .45s cubic-bezier(.2,.8,.2,1), top .45s cubic-bezier(.2,.8,.2,1), width .45s cubic-bezier(.2,.8,.2,1), height .45s cubic-bezier(.2,.8,.2,1)';
       this.place(false);
       this.el.querySelector('.popx').focus({ preventScroll: true });
-    });
+    }, 20);
     clearTimeout(timer); timer = setTimeout(previewNext, 900);
   },
   hide() {
