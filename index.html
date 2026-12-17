@@ -1465,10 +1465,9 @@ const main = {
     if (preview) return;
     if (!this.viral || Date.now() - this.viralAt > 60 * 60e3) {
       // tailored to where the visitor is: their state's local news first (US), then their country's, then the world's
-      const where = await visitorPlace();
-      const files = [where.state && `data/top-news/US-${where.state}.json`, where.country && `data/top-news/${where.country}.json`, 'data/top-viral.json'].filter(Boolean);
-      const lists = await Promise.all(files.map(f => getJSON(f).then(j => j.videos || []).catch(() => [])));
-      if (lists.some(l => l.length)) { const world = lists.pop(); this.viral = [...lists.flat().slice(0, 50), ...world]; this.viralAt = Date.now(); this.place = where; }
+      // only the day's 300 most-viewed videos (data/top-viral.json), nothing else mixed in
+      const world = await getJSON('data/top-viral.json').then(j => j.videos || []).catch(() => []);
+      if (world.length) { this.viral = world; this.viralAt = Date.now(); }
       else this.viral = this.viral || [];
     }
     const list = this.buildList();
@@ -1514,17 +1513,37 @@ const main = {
   },
   // What every other pane is playing or about to play: a pane may never take one of these
   taken(pane) { const t = new Set(this.panes.filter(p => p !== pane).flatMap(p => [p.id, p.next]).filter(Boolean)); const pv = current?.dataset.id; if (pv) t.add(pv); return t; },   // also never the preview that's playing
-  // Every one of the current top 200 plays once before any of them repeats (new arrivals join in)
+  // The day's top 300 are dealt into three lists of 100, one per pane, so no two panes ever share a
+  // video. Each pane plays its 100 in order and starts over only after all 100 have played.
+  // The deal is kept for the whole day (saved in this browser), even when the top 300 refreshes.
+  deal() {
+    const day = new Date().toISOString().slice(0, 10), saved = store.get('globalscope-panes', null);
+    const byId = new Map(this.list.map(v => [v.id, v]));
+    if (saved && saved.day === day && saved.q?.length === this.PANES && saved.q.every(q => q.length)) {
+      this.queues = saved.q.map(q => q.map(id => byId.get(id) || { id, title: '', outlet: '' }));
+      this.qpos = saved.pos || [0, 0, 0];
+    } else {
+      const top = this.list.slice(0, this.PANES * 100);
+      for (let i = top.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [top[i], top[j]] = [top[j], top[i]]; }
+      this.queues = Array.from({ length: this.PANES }, (_, n) => top.filter((_, i) => i % this.PANES === n));
+      this.qpos = [0, 0, 0];
+    }
+    this.saveDeal = () => store.set('globalscope-panes', { day, q: this.queues.map(q => q.map(v => v.id)), pos: this.qpos });
+    this.saveDeal();
+  },
   pick(pane) {
-    const busy = this.taken(pane); busy.add(pane.id);
-    this.playedRound = this.playedRound || new Set();
-    let pool = this.list.filter(v => !busy.has(v.id) && !this.playedRound.has(v.id));
-    if (!pool.length) { this.playedRound.clear(); this.panes.forEach(p => p.id && this.playedRound.add(p.id)); pool = this.list.filter(v => !busy.has(v.id)); }   // all played: a new round
-    const v = pool[Math.floor(Math.random() * pool.length)];
-    if (v) this.playedRound.add(v.id);
-    if (!v) return null;   // nothing free: this pane keeps what it has
-    pane.next = v.id;      // reserved right away, so the other panes can't pick it too
-    return v;
+    if (!this.queues || this.queuesDay !== new Date().toISOString().slice(0, 10)) { this.deal(); this.queuesDay = new Date().toISOString().slice(0, 10); }
+    const q = this.queues[pane.n] || []; if (!q.length) return null;
+    const busy = this.taken(pane);
+    for (let k = 0; k < q.length; k++) {
+      const v = q[this.qpos[pane.n] % q.length]; this.qpos[pane.n] = (this.qpos[pane.n] + 1) % q.length;
+      let bad = false; try { bad = noPlay.has(v.id); } catch {}
+      if (bad || busy.has(v.id) || this.noEnglish.has(v.id)) continue;   // skip one that's on screen elsewhere or won't play
+      this.saveDeal();
+      pane.next = v.id;      // reserved right away
+      return v;
+    }
+    return null;   // nothing free: this pane keeps what it has
   },
   async load(pane, v, back = false) {
     if (v && this.taken(pane).has(v.id)) v = this.pick(pane);   // last check: never the same video as another pane
