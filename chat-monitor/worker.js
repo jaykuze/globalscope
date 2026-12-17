@@ -164,7 +164,7 @@ async function ytSearch(url, env, cors) {
   const q = (url.searchParams.get('q') || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 100);
   if (!q || !env.YT_KEY) return out({ top: [], news: [] });
   const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
-  const doc = 'searchcache/v2-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
+  const doc = 'searchcache/v3-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
   const old = await fs.get(doc).catch(() => null);
   if (old && old.json && Date.now() - Date.parse(old.at) < 6 * 3600e3) return out(JSON.parse(old.json));
   let failed = false;
@@ -177,11 +177,13 @@ async function ytSearch(url, env, cors) {
   const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ');
   const stop = new Set('the a an and or of in on at to for with by from is are was were be about vs video videos news latest new official what who how why'.split(' '));
   const words = norm(q).split(' ').filter(w => w.length > 1 && !stop.has(w));
-  const score = v => { const t = ' ' + norm(v.snippet.title + ' ' + (v.snippet.tags || []).join(' ') + ' ' + v.snippet.channelTitle) + ' ', d = ' ' + norm(v.snippet.description) + ' '; let n = 0; for (const w of words) n += t.includes(' ' + w) ? 1 : d.includes(' ' + w) ? 0.6 : 0; return words.length ? n / words.length : 1; };
+  const close = (a, b) => { if (a === b || b.startsWith(a)) return true; if (a.length < 4 || Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return e + (a.length - i) + (b.length - j) <= 1; };
+  const has = (text, w) => text.split(' ').some(x => x && close(w, x));
+  const score = v => { const t = norm(v.snippet.title + ' ' + (v.snippet.tags || []).join(' ') + ' ' + v.snippet.channelTitle), d = norm(v.snippet.description); let n = 0; for (const w of words) n += has(t, w) ? 1 : has(d, w) ? 0.6 : 0; return words.length ? n / words.length : 1; };
   const rows = vids.filter(v => v.status.embeddable && (v.contentDetails.contentRating || {}).ytRating !== 'ytAgeRestricted' && v.snippet.liveBroadcastContent !== 'upcoming')
     .map(v => ({ id: v.id, title: v.snippet.title, outlet: v.snippet.channelTitle, views: +v.statistics.viewCount || 0, date: v.snippet.publishedAt, cat: v.snippet.categoryId, s: score(v) }));
   const best = Math.max(0, ...rows.map(r => r.s));
-  const need = best >= 0.99 ? 0.99 : best >= 0.5 ? Math.min(best, 0.75) : best;
+  const need = Math.min(best, words.length <= 2 ? 0.99 : words.length <= 4 ? 0.66 : 0.6);
   const on = rows.filter(r => r.s >= need - 1e-9 && r.s > 0);
   const top = on.slice().sort((a, b) => b.views - a.views).slice(0, 10);
   const age = r => (Date.now() - Date.parse(r.date)) / 864e5, band = r => age(r) <= 2 ? 0 : age(r) <= 7 ? 1 : age(r) <= 30 ? 2 : 3;
