@@ -119,3 +119,26 @@ for (const [id, c] of Object.entries(cache)) if (!ids.has(id) && NOW - c.at > 7 
 await writeFile(CACHE, JSON.stringify(cache));
 const why = {}; for (const c of Object.values(cache)) if (!c.ok) why[c.why] = (why[c.why] || 0) + 1;
 console.log(`Playable check: tested ${tested}, took out ${removed} entries from ${changed} files. Not playable:`, why);
+
+// ---------- Search list for the search bar over the three big videos ----------
+// Every playable video from every source the site follows, once each, with how many views it got
+// in the last 24 hours and whether it comes from a newsroom (for the "news coverage" pane).
+{
+  const all = new Map();
+  const add = (x, outlet, news) => {
+    if (!isYt(x) || bad(x.id) || !x.title) return;
+    const daily = +(x.daily ?? x.perDay ?? 0) || 0, views = +(x.views || 0) || 0;
+    const old = all.get(x.id);
+    if (!old) all.set(x.id, [x.id, String(x.title).slice(0, 140), String(x.outlet || outlet || '').slice(0, 60), daily, views, news ? 1 : 0, x.published ? x.published.slice(0, 10) : '']);
+    else { old[3] = Math.max(old[3], daily); old[4] = Math.max(old[4], views); if (news) old[5] = 1; }
+  };
+  for (const [f, j] of docs) {
+    const rel = f.slice(DATA.length + 1);
+    if (/^(national|local)\//.test(rel)) for (const o of j.outlets || []) for (const x of o.stories || []) add(x, o.name, !o.viral && !(o.topical || []).length);
+    else if (/^top-news\//.test(rel)) for (const x of j.videos || []) add(x, '', true);
+    else walk(j, o => { for (const v of Object.values(o)) if (Array.isArray(v)) for (const x of v) add(x, '', false); });
+  }
+  const list = [...all.values()].sort((a, b) => b[3] - a[3] || b[4] - a[4]);
+  await writeFile(join(DATA, 'search.json'), JSON.stringify({ updated: new Date().toISOString(), fields: ['id', 'title', 'outlet', 'daily', 'views', 'news', 'date'], videos: list }));
+  console.log(`Search list: ${list.length} videos (${list.filter(v => v[5]).length} from newsrooms)`);
+}

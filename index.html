@@ -105,6 +105,23 @@ button{cursor:pointer}
 .pbox iframe,#mainPlayer{position:absolute;inset:0;width:100%;height:100%;border:0;transition:opacity .7s}
 .pbox.fading iframe{opacity:0}
 .trio[hidden]{display:none}
+.psearch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:rgba(6,8,16,.85);border-bottom:1px solid var(--line)}
+.psearch input{flex:1 1 260px;min-width:0;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px}
+.psearch input:focus{outline:2px solid var(--red);outline-offset:1px}
+.psearch button{height:36px;padding:0 16px;border-radius:999px;border:0;background:var(--red);color:#fff;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.psearch #psclear{background:rgba(255,255,255,.14)}
+.psearch #psclear[hidden]{display:none}
+#psmsg{flex-basis:100%;font-size:12px;color:#c9d3ea}
+#psmsg:empty{display:none}
+.plabel{position:absolute;left:10px;top:10px;z-index:4;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:rgba(10,15,34,.85);border:1px solid rgba(255,255,255,.25);padding:3px 9px;border-radius:999px;pointer-events:none}
+.pwiki{position:absolute;inset:0;z-index:5;overflow:auto;background:linear-gradient(160deg,#0d1430,#05070f);color:#e9eefb;padding:14px 16px 16px;font-size:14px;line-height:1.45}
+.pwiki img{float:right;max-width:42%;max-height:62%;margin:26px 0 8px 12px;border-radius:8px;object-fit:cover}
+.pwiki h3{margin:24px 0 2px;font-size:19px;color:#fff}
+.pwiki .wdesc{margin:0 0 8px;color:#9cc4ff;font-size:13px}
+.pwiki p{margin:0 0 10px}
+.pwiki a{color:#9cc4ff;font-weight:700}
+.pwiki .wsrc{clear:both;font-size:11px;color:#8b96b3}
+.pnone{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:16px;background:#05070f;color:#c9d3ea;font-size:14px}
 .panes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#000}
 .pane{position:relative;min-width:0}
 .pane .pbox{border-radius:0;box-shadow:none}
@@ -306,6 +323,12 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
     </svg><span class="btxt"><h1>Global Scope</h1><span class="tagline">Top stories, in video, from the biggest newsrooms</span><small id="updated"></small></span></a>
   </div>
 <div class="trio" id="hero" hidden aria-label="Top videos">
+  <form class="psearch" id="psearch" role="search" autocomplete="off">
+    <input id="psq" type="search" placeholder="Search the top 3 videos: a person, place, event, song…" aria-label="Search the top 3 videos" maxlength="100">
+    <button type="submit">Search</button>
+    <button type="button" id="psclear" hidden>✕ Clear</button>
+    <span id="psmsg" aria-live="polite"></span>
+  </form>
   <div class="panes" id="panes"></div>
   <div class="pctl" aria-label="Player controls">
     <button type="button" id="pPrev" aria-label="Previous video">‹ Prev</button>
@@ -1585,7 +1608,7 @@ const main = {
     return null;   // nothing free: this pane keeps what it has
   },
   async load(pane, v, back = false) {
-    if (v && this.taken(pane).has(v.id)) v = this.pick(pane);   // last check: never the same video as another pane
+    if (v && !this.search && this.taken(pane).has(v.id)) v = this.pick(pane);   // last check: never the same video as another pane
     if (!v) { pane.next = null; pane.box.classList.remove('fading'); return; }
     if (!back && pane.id) pane.hist = pane.hist.concat(pane.id).slice(-30);
     Object.assign(pane, { id: v.id, next: null, waiting: 0, lastT: 0 });
@@ -1601,7 +1624,7 @@ const main = {
             if (e.data === YT.PlayerState.ENDED) return this.ended(pane);
             if (e.data === YT.PlayerState.PLAYING) { pane.box.classList.remove('fading'); this.checkEnglish(pane); this.applySound(); if (pane.n === this.active && pane.badgeFor !== pane.id) { pane.badgeFor = pane.id; this.showBadge(pane); } }
           },
-          onError: () => setTimeout(() => this.change(pane, this.pick(pane)), 300)   // can't be embedded: another one
+          onError: () => setTimeout(() => this.search ? this.searchNext(pane) : this.change(pane, this.pick(pane)), 300)   // can't be embedded: another one
         }
       });
     } else pane.yt.loadVideoById(v.id);
@@ -1630,9 +1653,10 @@ const main = {
     };
     tick(); pane.adTimer = setInterval(tick, 1000);
   },
-  ended(pane) { this.change(pane, this.pick(pane)); },   // finished before the 3 minutes: another one in that pane
+  ended(pane) { if (this.search) return this.searchNext(pane); this.change(pane, this.pick(pane)); },   // finished before the 3 minutes: another one in that pane
   nextTurn() { this.setActive((this.active + 1) % this.panes.length); },
   setActive(n) {
+    if (this.search && n === 1) return;   // the middle pane is reading, not playing
     if (!this.panes[n]) return;
     const moved = n !== this.active;
     this.active = n;
@@ -1675,10 +1699,10 @@ const main = {
   },
   everySecond() {
     if (this.held) return;
-    if (++this.roundT >= this.ROUND_SECONDS) this.newRound();
+    if (!this.search && ++this.roundT >= this.ROUND_SECONDS) this.newRound();   // a search holds the three in place
     if (this.viralAt && Date.now() - this.viralAt > 60 * 60e3) this.fromPage();   // hourly: a fresh top 50
     for (const p of this.panes) {
-      if (p.adOn || p.switching || !p.yt?.getPlayerState) continue;
+      if (p.adOn || p.switching || !p.yt?.getPlayerState || (this.search && (p.n === 1 || !this.search.lists[p.n][this.search.pos[p.n]]))) continue;
       try {
         const st = p.yt.getPlayerState();
         if (st === YT.PlayerState.PLAYING) {
@@ -1691,7 +1715,7 @@ const main = {
           ++p.waiting;
           if (p.waiting % 4 === 0) try { p.yt.playVideo(); } catch {}                     // nudge a video that hasn't started
           if (p.n === this.active && p.waiting === 6 && this.panes.length > 1) this.nextTurn();   // don't hold the sound on a stalled pane
-          if (p.waiting >= 30) this.change(p, this.pick(p));                              // YouTube's own long ad, or it won't start
+          if (p.waiting >= 30) this.search ? this.searchNext(p) : this.change(p, this.pick(p));                              // YouTube's own long ad, or it won't start
         }
       } catch {}
     }
@@ -1702,6 +1726,7 @@ const main = {
   // which are then shown. Anything else is skipped at once and not tried again.
   noEnglish: new Set(store.get('globalscope-noen2') || []),
   checkEnglish(pane) {
+    if (this.search) return;   // a search shows what was asked for
     const p = pane.yt, id = p?.getVideoData?.().video_id;
     if (!id || pane.checked === id || pane.adOn) return;
     pane.checked = id;
@@ -1728,6 +1753,7 @@ const main = {
     setTimeout(look, 600);
   },
   advance(d) {   // Next: all three change now. Prev: the pane with the sound goes back to its last video
+    if (this.search) { if (d > 0) return this.clearSearch(); const p = this.panes[this.active]; if (p && p.n !== 1) return this.searchNext(p, -1); return; }
     if (d > 0) return this.newRound();
     const p = this.panes[this.active]; if (!p) return;
     const back = p.hist.pop(), v = back && (this.list.find(x => x.id === back) || { id: back, title: '' });
@@ -1744,6 +1770,82 @@ const main = {
   },
   onActivate() { if (this.muted) this.setMuted(false); else this.applySound(); },
   // The big videos go silent for a reason ('row': a hovered preview has the sound) and get it back when no reason is left
+  // ---------- Search: left = most-watched video about it from every source the site follows,
+  // middle = Wikipedia, right = most-watched newsroom coverage of it ----------
+  search: null,
+  async searchIndex() {
+    if (!this.sIndex) this.sIndex = fetch('data/search.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.json()).then(j => j.videos.map(v => ({ id: v[0], title: v[1], outlet: v[2], daily: v[3], views: v[4], news: v[5], hay: ' ' + snorm(v[1] + ' ' + v[2]) + ' ' })));
+    return this.sIndex;
+  },
+  async runSearch(q) {
+    q = q.trim(); if (!q) return this.clearSearch();
+    const msg = $('psmsg'); msg.textContent = 'Searching…';
+    let idx; try { idx = await this.searchIndex(); } catch { msg.textContent = "Search isn't available right now. Try again in a minute."; return; }
+    const words = snorm(q).split(' ').filter(Boolean), terms = words.filter(w => w.length > 1 && !STOP.has(w)), want = terms.length ? terms : words;
+    const scored = [];
+    for (const v of idx) { let n = 0; for (const t of want) if (v.hay.includes(' ' + t)) n++; if (n) scored.push([n, v]); }
+    const best = Math.max(0, ...scored.map(x => x[0]));
+    const need = want.length <= 2 ? want.length : Math.max(best, Math.ceil(want.length * 0.6));   // every word, or most of them for long searches
+    const hits = scored.filter(x => x[0] >= need).sort((a, b) => b[0] - a[0] || b[1].daily - a[1].daily || b[1].views - a[1].views).map(x => x[1]);
+    const left = hits.filter(v => !noPlay.has(v.id)), right = left.filter(v => v.news);
+    this.search = { q, lists: [left, null, right.filter(v => v.id !== left[0]?.id)], pos: [0, 0, 0] };
+    $('psclear').hidden = false;
+    msg.textContent = left.length ? `Results for "${q}": most-watched video · Wikipedia · most-watched news coverage. Press ✕ Clear or Next › to go back to the top videos.`
+                                  : `No videos about "${q}" from our sources yet. Wikipedia is in the middle.`;
+    this.roundT = 0;
+    for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); }
+    this.showSearchPane(this.panes[0], 'Most watched');
+    this.showSearchPane(this.panes[2], 'News coverage');
+    this.showWiki(this.panes[1], q);
+    this.setActive(0);
+  },
+  showSearchPane(p, label) {
+    if (!p) return;
+    p.el.querySelector('.pnone')?.remove();
+    let l = p.el.querySelector('.plabel'); if (!l) { l = document.createElement('span'); l.className = 'plabel'; p.el.appendChild(l); }
+    l.textContent = label;
+    const list = this.search.lists[p.n], v = list[this.search.pos[p.n]];
+    if (!v) {
+      try { p.yt?.pauseVideo(); } catch {}
+      const d = document.createElement('div'); d.className = 'pnone';
+      d.textContent = p.n === 2 ? `No news coverage of "${this.search.q}" from our newsrooms yet.` : `No video about "${this.search.q}" from our sources yet.`;
+      p.el.appendChild(d); return;
+    }
+    p.next = null; p.switching = false; p.box.classList.add('fading');
+    setTimeout(() => this.load(p, v), 400);
+  },
+  searchNext(p, step = 1) {   // that one won't play (or finished): the next most-watched match
+    if (!this.search || p.n === 1) return;
+    const list = this.search.lists[p.n]; if (!list.length) return;
+    let i = this.search.pos[p.n];
+    for (let k = 0; k < list.length; k++) { i = (i + step + list.length) % list.length; const v = list[i]; if (!noPlay.has(v.id) && !this.panes.some(q => q !== p && q.id === v.id)) break; }
+    this.search.pos[p.n] = i;
+    this.showSearchPane(p, p.n === 0 ? 'Most watched' : 'News coverage');
+  },
+  async showWiki(p, q) {
+    if (!p) return;
+    try { p.yt?.pauseVideo(); p.yt?.mute(); } catch {}
+    p.el.querySelector('.pwiki')?.remove();
+    const w = document.createElement('div'); w.className = 'pwiki'; w.innerHTML = '<span class="plabel">Wikipedia</span><p style="margin-top:30px">Looking it up…</p>';
+    p.el.appendChild(w);
+    try {
+      const sr = await (await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&format=json&origin=*`)).json();
+      const title = sr?.query?.search?.[0]?.title;
+      if (!title) { w.innerHTML = `<span class="plabel">Wikipedia</span><p style="margin-top:30px">Wikipedia has no article about "${esc(q)}".</p>`; return; }
+      const sm = await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')))).json();
+      if (!this.search || this.search.q !== q) return;
+      const url = sm?.content_urls?.desktop?.page || 'https://en.wikipedia.org/wiki/' + encodeURIComponent(title.replace(/ /g, '_'));
+      const img = sm?.thumbnail?.source;
+      w.innerHTML = `<span class="plabel">Wikipedia</span>${img ? `<img src="${esc(img)}" alt="">` : ''}<h3>${esc(sm.title || title)}</h3>${sm.description ? `<p class="wdesc">${esc(sm.description)}</p>` : ''}<p>${esc(sm.extract || '')}</p><p><a href="${esc(url)}" target="_blank" rel="noopener">Read the full article on Wikipedia ›</a></p><p class="wsrc">From Wikipedia, the free encyclopedia (CC BY-SA 4.0).</p>`;
+    } catch { w.innerHTML = `<span class="plabel">Wikipedia</span><p style="margin-top:30px">Couldn't reach Wikipedia right now.</p>`; }
+  },
+  clearSearch() {
+    $('psq').value = ''; $('psmsg').textContent = ''; $('psclear').hidden = true;
+    if (!this.search) return;
+    this.search = null;
+    for (const p of this.panes) { p.el.querySelectorAll('.pwiki, .pnone, .plabel').forEach(x => x.remove()); try { p.yt?.playVideo(); } catch {} }
+    this.newRound();
+  },
   hush(why = 'row') { this.hushFor.add(why); this.hushed = true; this.applySound(); },
   unhush(why = 'row') { this.hushFor.delete(why); this.hushed = this.hushFor.size > 0; this.applySound(); },
   pause() { this.held = true; this.panes.forEach(p => { try { p.yt.pauseVideo(); } catch {} }); this.applySound(); },
@@ -1793,6 +1895,11 @@ function warmNext() {
 }
 let nextPick = null;
 let previewPaused = false;
+const snorm = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0080-\uffff]+/g, ' ').trim();
+const STOP = new Set('the a an and or of in on at to for with by from is are was were be about vs video videos news latest new official what who how why'.split(' '));
+$('psearch').addEventListener('submit', e => { e.preventDefault(); $('psq').blur(); main.runSearch($('psq').value); });
+$('psclear').addEventListener('click', () => main.clearSearch());
+$('psq').addEventListener('keydown', e => { if (e.key === 'Escape') main.clearSearch(); });
 function play(c) {
   if (current === c) return;
   stop(); current = c; c.classList.add('on'); sound.level();
