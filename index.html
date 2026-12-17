@@ -845,7 +845,7 @@ function render() {
         const seenE = new Set(), ent = [];
         for (const o of outlets) if (!o.viral && !o.topical) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seenE.has(x.id) && ENT_RE.test(`${x.title} ${x.desc || ''}`)) { seenE.add(x.id); ent.push({ ...x, outlet: x.outlet || o.name }); }
         ent.sort((a, b) => (b.daily || 0) - (a.daily || 0));
-        if (ent.length) base.unshift({ id: 'local-ent', mixed: true, name: `Concerts, festivals & shows in ${localSel.label}`, domain: 'youtube.com', topical: ['entertainment'], stories: ent });
+        if (ent.length) base.unshift({ id: 'local-ent', mixed: true, ownPlace: true, name: `Concerts, festivals & shows in ${localSel.label}`, domain: 'youtube.com', topical: ['entertainment'], stories: ent });
       }
       if (topic === 'social') {
         // Social media (YouTube): what's going viral (Google Trends), then the most-watched YouTube videos today here
@@ -863,7 +863,7 @@ function render() {
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
     .filter(o => !o.topical || (topic !== 'top' && o.topical.includes(topic)))
     .map(o => ({ ...o, rankNo: o.viral ? '🔥' : o.added ? '+' : ++n,
-      stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(inPlace)) }));
+      stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(x => o.ownPlace || inPlace(x))) }));   // the city's own stations are local already
   // Every row gets at least MIN_ROW videos: a row short on its own matching videos is topped up
   // with other videos on the same subject from this page (each card still names its real outlet).
   // enough to fill the screen's width plus one to scroll to (about 6 on a laptop, 8 on a wide screen)
