@@ -1677,13 +1677,17 @@ addEventListener('message', e => {
     return;
   }
   if (state === 1 && !previewStarted && typeof t === 'number' && t > 0.6) { sound.cmd(f, 'seekTo', [0, true]); t = 0; previewLastT = -1; }   // started late (or sound came late): from the very start
+  // the sound dropped after it started (YouTube sometimes mutes a video as it begins): turn it back on at once
+  if (previewStarted && needSound && (previewMuted || previewVol === 0)) {
+    if (typeof t === 'number' && t < 10) startedSilent = true;   // early on: it'll start over once the sound is back
+    if (Date.now() - lastUnmute > 400) { lastUnmute = Date.now(); sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); }
+  }
   // it started silent (e.g. still sliding into view) and the sound has just come on: back to 0:00, so all 20 seconds are heard
   if (previewStarted && startedSilent && !soundRestart && needSound && !previewMuted && previewVol !== 0 && typeof t === 'number' && t > 0.6) {
-    soundRestart = true; startedSilent = false; sound.cmd(f, 'seekTo', [0, true]); previewLastT = -1; (window.__gsLog = window.__gsLog || []).push({ id: current?.dataset.id, at: 'restart', t }); return;
+    soundRestart = true; startedSilent = false; sound.cmd(f, 'seekTo', [0, true]); previewLastT = -1; return;
   }
   if (state === 1 && !previewStarted) {
     startedSilent = previewMuted || previewVol === 0;
-    (window.__gsLog = window.__gsLog || []).push({ id: current?.dataset.id, at: 'start', t, muted: previewMuted, vol: previewVol, needSound, visible: fullyVisible(current), blocked: soundBlocked });
     previewStarted = true; previewsWork = true; clearTimeout(waitTimer); setTimeout(warmNext, 300);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 60000);   // safety net only if YouTube stops answering altogether
   }
