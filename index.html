@@ -493,6 +493,13 @@ main{padding:4px 0 48px;min-height:50vh}
 .popx:hover{background:rgba(255,255,255,.25)}
 .popvid{flex:1;position:relative;background:#000}
 .popvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pop{overflow:visible}.popbar{border-radius:14px 14px 0 0}.popvid{border-radius:0 0 14px 14px;overflow:hidden}
+.poprs{position:absolute;z-index:3;width:22px;height:22px;touch-action:none}
+.poprs[data-x="l"]{left:-8px}.poprs[data-x="r"]{right:-8px}.poprs[data-y="t"]{top:-8px}.poprs[data-y="b"]{bottom:-8px}
+.poprs[data-x="l"][data-y="t"],.poprs[data-x="r"][data-y="b"]{cursor:nwse-resize}.poprs[data-x="r"][data-y="t"],.poprs[data-x="l"][data-y="b"]{cursor:nesw-resize}
+.poprs[data-x="r"][data-y="b"]::after{content:"";position:absolute;right:9px;bottom:9px;width:10px;height:10px;border-right:3px solid rgba(255,255,255,.75);border-bottom:3px solid rgba(255,255,255,.75);border-radius:0 0 3px 0}
+.pop.sizing .popvid iframe{pointer-events:none}
+.pop.sizing{user-select:none}
 @media (prefers-reduced-motion:reduce){.pop{transition:none!important}.popdim{animation:none;opacity:1}}
 .panel{background:var(--bg);color:var(--ink);border-radius:14px;width:min(520px,100%);max-height:88vh;display:flex;flex-direction:column;border-top:6px solid var(--red)}
 .panel h2{margin:0;padding:18px 20px 4px;font-size:24px;font-weight:800}
@@ -2111,28 +2118,40 @@ const pop = {
     this.dim = document.createElement('div'); this.dim.className = 'popdim'; this.dim.hidden = true;
     this.el = document.createElement('div'); this.el.className = 'pop'; this.el.hidden = true;
     this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'false'); this.el.setAttribute('aria-label', 'Video player');
-    this.el.innerHTML = '<div class="popbar"><span class="poptitle"></span><a class="popyt" target="_blank" rel="noopener">Open on YouTube</a><button class="popx" type="button" aria-label="Close">✕</button></div><div class="popvid"></div>';
+    this.el.innerHTML = '<i class="poprs" data-x="l" data-y="t"></i><i class="poprs" data-x="r" data-y="t"></i><i class="poprs" data-x="l" data-y="b"></i><i class="poprs" data-x="r" data-y="b"></i><div class="popbar"><span class="poptitle"></span><a class="popyt" target="_blank" rel="noopener">Open on YouTube</a><button class="popx" type="button" aria-label="Close">✕</button></div><div class="popvid"></div>';
     document.body.append(this.dim, this.el);
     this.dim.addEventListener('click', () => this.hide());
     this.el.querySelector('.popx').addEventListener('click', () => this.hide());
     addEventListener('keydown', e => { if (e.key === 'Escape' && this.open) this.hide(); });
-    addEventListener('scroll', () => { if (this.open) this.place(true); }, { passive: true });
     addEventListener('resize', () => { if (this.open) this.place(true); });
-    new MutationObserver(() => { if (this.open) this.place(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // corner handles: drag to make the player bigger or smaller (it stays the same shape, centred where it is)
+    this.el.querySelectorAll('.poprs').forEach(hd => hd.addEventListener('pointerdown', e => {
+      e.preventDefault(); hd.setPointerCapture(e.pointerId);
+      const sx = e.clientX, sy = e.clientY, w0 = this.w, kx = hd.dataset.x === 'l' ? -1 : 1, ky = hd.dataset.y === 't' ? -1 : 1;
+      this.el.classList.add('sizing'); this.el.style.transition = 'none';
+      const move = ev => { const dx = (ev.clientX - sx) * kx, dy = (ev.clientY - sy) * ky * 16 / 9; this.w = w0 + 2 * Math.max(dx, dy); this.place(false); };
+      const up = () => { hd.removeEventListener('pointermove', move); this.el.classList.remove('sizing'); store.set('globalscope-popw', Math.round(this.w)); };
+      hd.addEventListener('pointermove', move); hd.addEventListener('pointerup', up, { once: true }); hd.addEventListener('pointercancel', up, { once: true });
+    }));
   },
-  // where the player goes: big, left of the chat box while the chat box can be seen;
-  // bigger still (most of the screen) once the chat box is closed or scrolled out of sight
-  target() {
+  // The player stays where it opens (it doesn't move when the page scrolls). It opens centred left of the
+  // chat box (or in the middle of the screen when the chat box isn't showing), at the size last chosen.
+  // Its corners can be dragged to resize it, up to 1 inch (96 px) from the edges of the screen.
+  EDGE: 96, BAR: 40,
+  start() {
     const chat = document.querySelector('html.gchat-open .gchat'), cr = chat && chat.getBoundingClientRect();
     const chatSeen = cr && cr.width && (Math.min(cr.bottom, innerHeight) - Math.max(cr.top, 0)) > 80;
     const right = chatSeen ? cr.left : innerWidth;
-    const tick = document.querySelector('.gticker:not([hidden])');
-    const bottom = tick ? tick.getBoundingClientRect().top : innerHeight;
-    const room = right - 24, bar = 40;
-    let w = chatSeen ? room - 40 : innerWidth * 0.9;   // a sliver of the videos behind still shows around it
-    w = Math.max(Math.min(w, ((bottom - 24) - bar) * 16 / 9), Math.min(320, room));
-    const h = w * 9 / 16 + bar;
-    const left = Math.max(12, (right - w) / 2), top = Math.max(12, (bottom - h) / 2);
+    this.cx = right / 2; this.cy = innerHeight / 2;
+    this.w = store.get('globalscope-popw', null) || Math.max(320, right - 2 * this.EDGE);
+  },
+  target() {
+    const E = this.EDGE, bar = this.BAR;
+    const maxW = Math.max(240, Math.min(innerWidth - 2 * E, (innerHeight - 2 * E - bar) * 16 / 9));
+    this.w = Math.min(Math.max(this.w || 640, 240), maxW);
+    const w = this.w, h = w * 9 / 16 + bar;
+    const left = Math.min(Math.max(this.cx - w / 2, E), innerWidth - E - w);
+    const top = Math.min(Math.max(this.cy - h / 2, E), innerHeight - E - h);
     return { left, top, width: w, height: h, right: left + w, bottom: top + h };
   },
   place(now) {
@@ -2158,6 +2177,7 @@ const pop = {
     mode = 'random'; rowTrack = null; rowAuto = false;
     main.hush('pop'); sound.duck(true);
     stop();   // whatever was previewing with sound stops; the silent random previews start fresh around the player
+    this.start();
     // grow out of the card
     const from = c.getBoundingClientRect();
     this.el.style.transition = 'none';
