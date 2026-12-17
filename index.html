@@ -794,7 +794,7 @@ function liveRows() {
 }
 
 // Subject tabs that show only channels specialising in that subject (no general news), ranked by views today
-const SPECIAL = new Set(['sports', 'stocks', 'tech', 'health', 'diy', 'entertainment', 'music', 'podcasts', 'games', 'anime']);
+const SPECIAL = new Set(['sports', 'stocks', 'tech', 'health', 'diy', 'entertainment', 'music', 'podcasts', 'games', 'anime', 'women', 'teens']);
 // the Finance tab (id 'stocks') holds both stock-market and business channels
 const hasTopic = (o, t) => !!o.topical && (o.topical.includes(t) || (t === 'stocks' && o.topical.includes('finance')));
 const topicCache = {};

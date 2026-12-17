@@ -900,6 +900,108 @@
      "tseries.com",
      "tseries",
      "music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -1303,6 +1405,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -1759,6 +1975,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -2185,6 +2515,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -2682,6 +3126,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -3136,6 +3694,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -3560,6 +4232,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -3960,6 +4746,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -4372,6 +5272,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -4795,6 +5809,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -5186,6 +6314,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -5626,6 +6868,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -6055,6 +7411,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -6476,6 +7946,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -6929,6 +8513,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -7323,6 +9021,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -7711,6 +9523,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -8106,6 +10032,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -8472,6 +10512,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -8843,6 +10997,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -9194,6 +11462,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -9562,6 +11944,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -9930,6 +12426,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -10304,6 +12914,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -10654,6 +13378,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -11016,6 +13854,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -11344,6 +14296,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -11666,6 +14732,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   },
@@ -12011,6 +15191,120 @@
      "vevo.com",
      "Vevo",
      "entertainment music"
+    ],
+    [
+     "WNBA",
+     "wnba.com",
+     "WNBA",
+     "women sports"
+    ],
+    [
+     "NWSL",
+     "nwslsoccer.com",
+     "NWSL",
+     "women sports"
+    ],
+    [
+     "WTA",
+     "wtatennis.com",
+     "WTA",
+     "women sports"
+    ],
+    [
+     "LPGA",
+     "lpga.com",
+     "LPGA",
+     "women sports"
+    ],
+    [
+     "Vogue",
+     "vogue.com",
+     "Vogue",
+     "women"
+    ],
+    [
+     "ELLE",
+     "elle.com",
+     "ELLE",
+     "women"
+    ],
+    [
+     "Glamour",
+     "glamour.com",
+     "glamourmag",
+     "women"
+    ],
+    [
+     "Cosmopolitan",
+     "cosmopolitan.com",
+     "cosmopolitan",
+     "women"
+    ],
+    [
+     "Harper's BAZAAR",
+     "harpersbazaar.com",
+     "harpersbazaar",
+     "women"
+    ],
+    [
+     "Allure",
+     "allure.com",
+     "Allure",
+     "women"
+    ],
+    [
+     "Refinery29",
+     "refinery29.com",
+     "Refinery29",
+     "women"
+    ],
+    [
+     "Teen Vogue",
+     "teenvogue.com",
+     "TeenVogue",
+     "teens"
+    ],
+    [
+     "MrBeast",
+     "mrbeast.com",
+     "MrBeast",
+     "teens"
+    ],
+    [
+     "Dude Perfect",
+     "dudeperfect.com",
+     "DudePerfect",
+     "teens sports"
+    ],
+    [
+     "Mark Rober",
+     "markrober.com",
+     "MarkRober",
+     "teens"
+    ],
+    [
+     "Good Mythical Morning",
+     "mythical.com",
+     "GoodMythicalMorning",
+     "teens"
+    ],
+    [
+     "Ryan Trahan",
+     "ryantrahan.com",
+     "ryan",
+     "teens"
+    ],
+    [
+     "CrashCourse",
+     "thecrashcourse.com",
+     "crashcourse",
+     "teens"
+    ],
+    [
+     "Khan Academy",
+     "khanacademy.org",
+     "khanacademy",
+     "teens"
     ]
    ]
   }
