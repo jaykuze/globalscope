@@ -164,22 +164,30 @@ async function ytSearch(url, env, cors) {
   const q = (url.searchParams.get('q') || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 100);
   if (!q || !env.YT_KEY) return out({ top: [], news: [] });
   const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
-  const doc = 'searchcache/' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
+  const doc = 'searchcache/v2-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
   const old = await fs.get(doc).catch(() => null);
   if (old && old.json && Date.now() - Date.parse(old.at) < 6 * 3600e3) return out(JSON.parse(old.json));
   let failed = false;
   const yt = async p => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '&key=' + env.YT_KEY); if (!r.ok) { failed = true; return { items: [] }; } return r.json(); };
-  const base = 'search?part=snippet&type=video&videoEmbeddable=true&safeSearch=moderate&relevanceLanguage=en&regionCode=US&maxResults=10&order=viewCount&q=' + encodeURIComponent(q);
-  const ago = d => new Date(Date.now() - d * 864e5).toISOString();
-  const top = await yt(base);
-  let news = await yt(base + '&videoCategoryId=25&publishedAfter=' + ago(2));
-  if (!failed && !(news.items || []).length) news = await yt(base + '&videoCategoryId=25&publishedAfter=' + ago(30));
-  const ids = [...(top.items || []), ...(news.items || [])].map(i => i.id.videoId).filter(Boolean);
-  const info = ids.length ? await yt('videos?part=statistics,contentDetails,status&id=' + ids.join(',')) : { items: [] };
-  const ok = new Map((info.items || []).filter(v => v.status.embeddable && (v.contentDetails.contentRating || {}).ytRating !== 'ytAgeRestricted').map(v => [v.id, +v.statistics.viewCount || 0]));
-  const dec = s => String(s || '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  const pack = l => (l.items || []).filter(i => ok.has(i.id.videoId)).map(i => ({ id: i.id.videoId, title: dec(i.snippet.title), outlet: dec(i.snippet.channelTitle), views: ok.get(i.id.videoId), date: i.snippet.publishedAt })).sort((a, b) => b.views - a.views);
-  const res = { top: pack(top), news: pack(news) };
+  const base = 'search?part=id&type=video&videoEmbeddable=true&safeSearch=moderate&relevanceLanguage=en&regionCode=US&maxResults=50&q=' + encodeURIComponent(q);
+  const [all, recent] = await Promise.all([yt(base), yt(base + '&publishedAfter=' + new Date(Date.now() - 30 * 864e5).toISOString())]);
+  const ids = [...new Set([...(all.items || []), ...(recent.items || [])].map(i => i.id.videoId).filter(Boolean))];
+  const vids = [];
+  for (let i = 0; i < ids.length; i += 50) { const r = await yt('videos?part=snippet,statistics,contentDetails,status&id=' + ids.slice(i, i + 50).join(',')); vids.push(...(r.items || [])); }
+  const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ');
+  const stop = new Set('the a an and or of in on at to for with by from is are was were be about vs video videos news latest new official what who how why'.split(' '));
+  const words = norm(q).split(' ').filter(w => w.length > 1 && !stop.has(w));
+  const score = v => { const t = ' ' + norm(v.snippet.title + ' ' + (v.snippet.tags || []).join(' ') + ' ' + v.snippet.channelTitle) + ' ', d = ' ' + norm(v.snippet.description) + ' '; let n = 0; for (const w of words) n += t.includes(' ' + w) ? 1 : d.includes(' ' + w) ? 0.6 : 0; return words.length ? n / words.length : 1; };
+  const rows = vids.filter(v => v.status.embeddable && (v.contentDetails.contentRating || {}).ytRating !== 'ytAgeRestricted' && v.snippet.liveBroadcastContent !== 'upcoming')
+    .map(v => ({ id: v.id, title: v.snippet.title, outlet: v.snippet.channelTitle, views: +v.statistics.viewCount || 0, date: v.snippet.publishedAt, cat: v.snippet.categoryId, s: score(v) }));
+  const best = Math.max(0, ...rows.map(r => r.s));
+  const need = best >= 0.99 ? 0.99 : best >= 0.5 ? Math.min(best, 0.75) : best;
+  const on = rows.filter(r => r.s >= need - 1e-9 && r.s > 0);
+  const top = on.slice().sort((a, b) => b.views - a.views).slice(0, 10);
+  const age = r => (Date.now() - Date.parse(r.date)) / 864e5, band = r => age(r) <= 2 ? 0 : age(r) <= 7 ? 1 : age(r) <= 30 ? 2 : 3;
+  const newsy = r => r.cat === '25' || /\b(news|tv|abc|nbc|cbs|fox|cnn|wcvb|kare|ktla|wfaa|wral|wsb|wgn|pbs|npr|bbc|reuters|associated press|sky|channel \d+|\d+ ?news)\b/i.test(r.outlet);
+  const news = on.filter(newsy).sort((a, b) => band(a) - band(b) || b.views - a.views).slice(0, 10);
+  const res = { top: top.map(({ s, cat, ...r }) => r), news: news.map(({ s, cat, ...r }) => r) };
   if (!failed) await fs.patch(doc, { json: { stringValue: JSON.stringify(res) }, at: { stringValue: new Date().toISOString() } }).catch(() => {});
   return out(res);
 }
