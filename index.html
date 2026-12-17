@@ -434,7 +434,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .card .play::before{content:"";border-left:9px solid #fff;border-block:6px solid transparent;margin-left:2px}
 .card.on .play{opacity:0}
 .card .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--red);z-index:4}
-.card.on .bar{animation:fill 8s linear forwards}
+.card .bar{display:none}   /* no timer bar */
 @keyframes fill{to{width:100%}}
 .ph{background:linear-gradient(160deg,hsl(var(--h) 45% 32%),hsl(calc(var(--h) + 40) 50% 14%));transition:transform 8s linear}
 .card.on .ph{transform:scale(1.25)}
@@ -1469,13 +1469,13 @@ $('pMute').onclick = () => main.setMuted(!main.muted);
 //  - Hover (or tap on a phone): that card plays, then each next card in that row that's
 //    on screen, 5 seconds each, until the last one in view. Then back to random.
 //  - A second tap on a phone, or a click, opens the full video.
-const PREVIEW_MS = 15000;       // a preview in a row that has the sound
-const RANDOM_MS = 15000;        // a random preview, silent, while the big videos talk
+const PREVIEW_MS = 10000;       // a preview in a row that has the sound
+const RANDOM_MS = 10000;        // a random preview, silent, while the big videos talk
 let mode = 'random', rowTrack = null, hoverTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------- warming: the next preview's player loads in the background, so it starts at once ----------
-const ytSrc = (id, autoplay, muted = 1) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=${muted}&controls=0&playsinline=1&start=0&end=15&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+const ytSrc = (id, autoplay, muted = 1) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=${muted}&controls=0&playsinline=1&start=0&end=10&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 let warmCards = [];
 function warm(c) {
   if (!c || preview || c === current || c.dataset.src !== 'yt' || !c.dataset.id || c.querySelector('iframe')) return;
@@ -1487,11 +1487,16 @@ function warm(c) {
   setTimeout(() => clearInterval(knockW), 10000);
   f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
   c.prepend(f); warmCards.push(c);
-  while (warmCards.length > 2) { const old = warmCards.shift(); if (old !== current) old.querySelector('iframe.warm')?.remove(); }
+  while (warmCards.length > 3) { const old = warmCards.shift(); if (old !== current) old.querySelector('iframe.warm')?.remove(); }
 }
 function warmNext() {
   let next = null;
-  if (mode === 'row' && rowTrack) { const list = rowCards(rowTrack), i = list.indexOf(current); next = list[(i + 1) % list.length]; if (next === current) next = null; }
+  if (mode === 'row' && rowTrack) {
+    const list = rowCards(rowTrack), i = list.indexOf(current);
+    const a = list[(i + 1) % list.length], b = list[(i + 2) % list.length];
+    if (b && b !== current && b !== a) warm(b);   // the one after next too, so the row never waits
+    next = a !== current ? a : null;
+  }
   if (!next) { const list = visibleCards().filter(c => c !== current && !c.querySelector('iframe')); next = list[Math.floor(Math.random() * list.length)]; nextPick = next; }
   warm(next);
 }
@@ -1659,7 +1664,7 @@ addEventListener('message', e => {
   }
   if (state === 1 && !previewStarted && typeof t === 'number' && t > 0.6) { sound.cmd(f, 'seekTo', [0, true]); t = 0; previewLastT = -1; }   // started late (or sound came late): from the very start
   if (state === 1 && !previewStarted) {
-    previewStarted = true; clearTimeout(waitTimer); setTimeout(warmNext, 1500);
+    previewStarted = true; clearTimeout(waitTimer); setTimeout(warmNext, 300);
     clearTimeout(timer); timer = setTimeout(previewNext, pendingMs + 8000);   // safety net if messages stop
   }
   if (previewPaused) return;
