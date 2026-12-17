@@ -45,9 +45,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(url, tries = 2) {
   for (let i = 0; ; i++) {
     try {
-      const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15000), redirect: 'follow' });
-      if (r.ok) return r.text();
-      if (r.status === 404 || i >= tries - 1) throw new Error(`${r.status} ${url}`);
+      // a hard 20-second limit on the whole download (a stalled site used to leave the builder hanging forever)
+      const ctl = new AbortController(); let timer;
+      const limit = new Promise((_, no) => { timer = setTimeout(() => { ctl.abort(); no(new Error('timed out ' + url)); }, 20000); });
+      try {
+        const res = await Promise.race([(async () => {
+          const r = await fetch(url, { headers: UA, signal: ctl.signal, redirect: 'follow' });
+          return { ok: r.ok, status: r.status, text: r.ok ? await r.text() : '' };
+        })(), limit]);
+        if (res.ok) return res.text;
+        if (res.status === 404 || i >= tries - 1) throw new Error(`${res.status} ${url}`);
+      } finally { clearTimeout(timer); }
     } catch (e) {
       if (i >= tries - 1 || /^404 /.test(e.message)) throw e;
     }

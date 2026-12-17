@@ -12,6 +12,14 @@ const CACHE = join(DATA, 'playable.json');
 const KEY = process.env.YT_API_KEY || '';
 const NOW = Date.now(), DAY = 864e5;
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+// fetch with a hard time limit on the whole download (a stalled connection can't hang the run)
+async function hardFetch(url, ms) {
+  const ctl = new AbortController(); let t;
+  try {
+    return await Promise.race([(async () => { const r = await fetch(url, { signal: ctl.signal }); return { ok: r.ok, status: r.status, body: await r.text() }; })(),
+      new Promise((_, no) => { t = setTimeout(() => { ctl.abort(); no(new Error('timed out')); }, ms); })]);
+  } finally { clearTimeout(t); }
+}
 const isYt = o => o && typeof o === 'object' && typeof o.id === 'string' && YT_ID.test(o.id) && (o.src == null || o.src === 'yt');
 
 async function files(dir) {
@@ -47,9 +55,9 @@ async function byApi(list) {
     const batch = list.slice(i, i + 50);
     let j;
     try {
-      const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=status,contentDetails,snippet&fields=items(id,status(uploadStatus,privacyStatus,embeddable),contentDetails(regionRestriction,contentRating/ytRating),snippet/liveBroadcastContent)&id=${batch.join(',')}&key=${KEY}`, { signal: AbortSignal.timeout(15000) });
-      if (!r.ok) { console.log('Playable check: YouTube said', r.status, (await r.text()).slice(0, 160)); return tested; }   // quota or key trouble: leave the rest untested (kept)
-      j = await r.json();
+      const r = await hardFetch(`https://www.googleapis.com/youtube/v3/videos?part=status,contentDetails,snippet&fields=items(id,status(uploadStatus,privacyStatus,embeddable),contentDetails(regionRestriction,contentRating/ytRating),snippet/liveBroadcastContent)&id=${batch.join(',')}&key=${KEY}`, 20000);
+      if (!r.ok) { console.log('Playable check: YouTube said', r.status, r.body.slice(0, 160)); return tested; }   // quota or key trouble: leave the rest untested (kept)
+      j = JSON.parse(r.body);
     } catch (e) { console.log('Playable check:', e.message); continue; }
     const got = new Map((j.items || []).map(v => [v.id, v]));
     for (const id of batch) {
@@ -79,7 +87,7 @@ async function byOembed(list) {
     while (i < list.length) {
       const id = list[i++];
       try {
-        const r = await fetch(`https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D${id}`, { signal: AbortSignal.timeout(10000) });
+        const r = await hardFetch(`https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D${id}`, 12000);
         if (r.ok) cache[id] = { ok: true, at: NOW };
         else if (r.status === 401 || r.status === 403) cache[id] = { ok: false, at: NOW, why: 'embedding off' };
         else if (r.status === 404 || r.status === 400) cache[id] = { ok: false, at: NOW, why: 'deleted or private' };
