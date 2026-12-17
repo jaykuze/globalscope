@@ -1,4 +1,5 @@
 /* Chat side bar + bottom ticker */
+.gchat [hidden],.gticker[hidden]{display:none!important}
 .gchat{position:fixed;top:0;right:0;bottom:0;width:340px;z-index:30;display:flex;flex-direction:column;background:rgba(6,10,22,.96);
   border-left:1px solid rgba(255,255,255,.12);color:#e9eef8;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
   transform:translateX(100%);transition:transform .25s ease;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
