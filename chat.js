@@ -98,8 +98,8 @@ bar.innerHTML = `
     <div class="gc-kinds" role="tablist">
       <button type="button" data-kind="guest" class="on">Guest</button>
       <button type="button" data-kind="local">Local</button>
-      <button type="button" data-kind="country">Countries</button>
       <button type="button" data-kind="state">US states</button>
+      <button type="button" data-kind="country">Countries</button>
     </div>
     <div class="gc-cpick" hidden>
       <select class="gc-country" aria-label="Country"><option value="">Pick a country…</option>${Object.entries(COUNTRIES).sort((a, b) => a[1].localeCompare(b[1])).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
