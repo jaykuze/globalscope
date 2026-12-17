@@ -69,11 +69,20 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=2'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=3'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
 document.body.append(bar, tab, ticker);
+// the chat starts at the line under the shorts row (the bottom of the page header) and
+// stays pinned to the top of the screen once that line scrolls away
+const head = document.querySelector('header.top');
+let placeQ = 0;
+function placeBar() { placeQ = 0; const b = head ? head.getBoundingClientRect().bottom : 0; bar.style.top = Math.max(0, Math.round(b)) + 'px'; }
+const queuePlace = () => { if (!placeQ) placeQ = requestAnimationFrame(placeBar); };
+addEventListener('scroll', queuePlace, { passive: true }); addEventListener('resize', queuePlace);
+if (head && 'ResizeObserver' in window) new ResizeObserver(queuePlace).observe(head);
+placeBar();
 
 const stateOpts = Object.entries(STATES).sort((a, b) => a[1].localeCompare(b[1])).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
 bar.innerHTML = `

@@ -5,7 +5,7 @@
   transform:translateX(100%);transition:transform .25s ease;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
 html.gchat-open .gchat{transform:none}
 html.gticker-on .gchat{bottom:36px}
-@media (min-width:1100px){html.gchat-open body{margin-right:340px}}
+@media (min-width:1100px){html.gchat-open #rows,html.gchat-open .foot{margin-right:340px}}
 .gchat-tab{position:fixed;right:0;top:45%;z-index:29;writing-mode:vertical-rl;transform:rotate(180deg);padding:14px 9px;border:0;border-radius:0 10px 10px 0;
   background:#e0245e;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 .gchat-tab span{display:inline-block;transform:rotate(90deg);margin-bottom:6px}
