@@ -49,6 +49,19 @@ service cloud.firestore {
         && request.resource.data.why is string && request.resource.data.why.size() <= 200;
       allow read, delete: if admin();
     }
+    // feedback from visitors (anyone can send; only moderators can read it)
+    match /feedback/{f} {
+      allow create: if request.resource.data.keys().hasOnly(['text', 'kind', 'contact', 'page', 'screen', 'agent', 'uid', 'ts'])
+        && request.resource.data.text is string && request.resource.data.text.size() >= 3 && request.resource.data.text.size() <= 2000
+        && request.resource.data.kind is string && request.resource.data.kind.size() <= 40
+        && request.resource.data.contact is string && request.resource.data.contact.size() <= 100
+        && request.resource.data.page is string && request.resource.data.page.size() <= 120
+        && request.resource.data.screen is string && request.resource.data.screen.size() <= 20
+        && request.resource.data.agent is string && request.resource.data.agent.size() <= 200
+        && request.resource.data.uid == (request.auth == null ? '' : request.auth.uid)
+        && request.resource.data.ts == request.time;
+      allow read, delete: if admin();
+    }
     // what the AI monitor blocked (written by the monitor only)
     match /modlog/{m} {
       allow read, delete: if admin();

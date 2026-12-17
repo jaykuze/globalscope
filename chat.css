@@ -53,3 +53,17 @@ html.gticker-on body{padding-bottom:36px}
 .gt-msg{margin-right:44px}.gt-msg b{color:#9ecbff}
 @media (max-width:600px){.gchat{width:100%}.gt-room{padding:0 8px;font-size:12px}}
 @media (prefers-reduced-motion:reduce){.gt-run{animation-duration:120s!important}}
+
+/* feedback */
+.gfb-btn{position:fixed;left:12px;bottom:12px;z-index:29;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(10,15,34,.92);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+html.gticker-on .gfb-btn{bottom:46px}
+.gfb{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.gfb[hidden]{display:none!important}
+.gfb-card{width:min(460px,100%);background:#0b1128;color:#e9eef8;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:18px;display:grid;gap:12px;font:14px/1.4 system-ui,sans-serif}
+.gfb-card h3{margin:0;font-size:18px}.gfb-card p{margin:0;color:#aab3c8}
+.gfb-card label{display:grid;gap:5px;font-weight:600}
+.gfb-card select,.gfb-card textarea,.gfb-card input{font:inherit;font-weight:400;padding:9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#0d1430;color:#fff;width:100%;box-sizing:border-box}
+.gfb-row{display:flex;justify-content:flex-end;gap:8px}
+.gfb-row button{padding:9px 16px;border-radius:9px;border:0;font-weight:700;cursor:pointer}
+.gfb-cancel{background:#253055;color:#fff}.gfb-send{background:#e0245e;color:#fff}
+.gfb-msg{color:#7fe09a!important}

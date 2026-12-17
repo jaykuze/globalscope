@@ -73,7 +73,7 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=4'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=5'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
@@ -142,10 +142,40 @@ if (!FIREBASE.apiKey) {
   throw new Error('chat: no Firebase config yet');
 }
 
+// ---------- feedback (anyone can send; it shows on the moderator page) ----------
+const fbBtn = document.createElement('button'); fbBtn.type = 'button'; fbBtn.className = 'gfb-btn'; fbBtn.textContent = '✍️ Feedback';
+const fbBox = document.createElement('div'); fbBox.className = 'gfb'; fbBox.hidden = true;
+fbBox.innerHTML = `<form class="gfb-card" autocomplete="off">
+  <h3>Send feedback</h3>
+  <p>Found a problem or have an idea? Tell us. It goes straight to the people who run Global Scope.</p>
+  <label>What's it about?<select name="kind"><option>Bug / something broken</option><option>Idea / request</option><option>Videos</option><option>Chat</option><option>Other</option></select></label>
+  <label>Your feedback<textarea name="text" rows="5" maxlength="2000" required minlength="3" placeholder="What happened, or what would you like to see?"></textarea></label>
+  <label>Your email (optional, only if you want a reply)<input name="contact" type="email" maxlength="100" placeholder="you@example.com"></label>
+  <div class="gfb-row"><button type="button" class="gfb-cancel">Cancel</button><button class="gfb-send">Send</button></div>
+  <p class="gfb-msg" hidden></p></form>`;
+document.body.append(fbBtn, fbBox);
+fbBtn.onclick = () => { fbBox.hidden = false; $('textarea', fbBox).focus(); };
+$('.gfb-cancel', fbBox).onclick = () => { fbBox.hidden = true; };
+fbBox.addEventListener('click', e => { if (e.target === fbBox) fbBox.hidden = true; });
+let fbSend = null;   // set once Firebase is ready
+$('form', fbBox).onsubmit = async e => {
+  e.preventDefault(); const f = e.target, msg = $('.gfb-msg', fbBox), btn = $('.gfb-send', fbBox);
+  const text = f.text.value.trim(); if (text.length < 3) return;
+  if (!fbSend) { msg.hidden = false; msg.textContent = 'Feedback isn’t available right now. Please try later.'; return; }
+  btn.disabled = true; msg.hidden = false; msg.textContent = 'Sending…';
+  try {
+    await fbSend({ text, kind: f.kind.value, contact: f.contact.value.trim().slice(0, 100), page: (window.gsWhere?.() || location.hash || '').slice(0, 120),
+      screen: `${innerWidth}x${innerHeight}`, agent: navigator.userAgent.slice(0, 200) });
+    f.reset(); msg.textContent = 'Thanks! Your feedback was sent. 🙏'; setTimeout(() => { fbBox.hidden = true; msg.hidden = true; }, 2200);
+  } catch (err) { console.warn(err); msg.textContent = 'Couldn’t send that. Please try again.'; }
+  btn.disabled = false;
+};
+
 // ---------- Firebase ----------
 const app = initializeApp(FIREBASE);
 const auth = getAuth(app);
 const db = getFirestore(app);
+fbSend = data => addDoc(collection(db, 'feedback'), { ...data, uid: auth.currentUser?.uid || '', ts: serverTimestamp() });
 let user = null, profile = null, room = store.get('gs-chat-room', 'guest'), radius = store.get('gs-chat-radius', 10);
 let unsubs = [], pos = null, blocked = new Set(store.get('gs-chat-blocked', [])), isAdmin = false;
 document.documentElement.classList.add('gticker-on');
