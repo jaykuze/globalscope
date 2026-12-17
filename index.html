@@ -1575,6 +1575,7 @@ let previewPaused = false;
 function play(c) {
   if (current === c) return;
   stop(); current = c; c.classList.add('on'); sound.level();
+  if (sound.active && mode === 'row' && fullyVisible(c)) main.hush('row');   // the big videos go quiet first
   { const dup = main.panes.find(p => p.id && p.id === c.dataset.id); if (dup) main.change(dup, main.pick(dup)); }   // a big video showing the same one moves on
   if (c.closest('.wide') && !c.querySelector('.ppause')) c.insertAdjacentHTML('beforeend',
     '<button type="button" class="ppause" aria-label="Pause"><svg class="pa" viewBox="0 0 36 36"><path d="M12 26h4V10h-4zm9 0h4V10h-4z"/></svg><svg class="pl" viewBox="0 0 36 36"><path d="M12 26l6.5-4V14L12 10zm6.5-4L25 18l-6.5-4z"/></svg></button>');
@@ -1625,8 +1626,18 @@ function fullyVisible(el) {
 }
 // Keeps sound on the hovered preview only while 95% of it shows; the big player gets it back otherwise
 let audibleCard = null, audibleOn = false;
+// ONE video with sound at a time. The preview has it when it's hovered (or its row is playing) and 95% on
+// screen; otherwise one of the three big videos. Everything else is muted, every time this runs.
+function enforceOneSound(previewHasIt) {
+  if (previewHasIt) main.hush('row');                                     // the big videos first, before the preview turns on
+  document.querySelectorAll('.card iframe').forEach(f => {               // preloaded and stray players: always silent
+    if (!(previewHasIt && f === current?.querySelector('iframe'))) sound.cmd(f, 'mute');
+  });
+  document.querySelectorAll('video.tgv').forEach(v => { if (!(previewHasIt && v.closest('.card') === current)) v.muted = true; });
+}
 function checkPreviewSound() {
-  const want = mode === 'row' && sound.active && !soundBlocked && !!current && fullyVisible(current);
+  const want = mode === 'row' && sound.active && !soundBlocked && !previewPaused && !!current && fullyVisible(current);
+  enforceOneSound(want);
   if (current !== audibleCard) { audibleCard = current; audibleOn = !want; }
   if (want === audibleOn) return;
   audibleOn = want;
