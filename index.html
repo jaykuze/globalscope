@@ -1657,7 +1657,6 @@ const main = {
   ended(pane) { if (this.search) return this.searchNext(pane); this.change(pane, this.pick(pane)); },   // finished before the 3 minutes: another one in that pane
   nextTurn() { this.setActive((this.active + 1) % this.panes.length); },
   setActive(n) {
-    if (this.search && n === 1) return;   // the middle pane is reading, not playing
     if (!this.panes[n]) return;
     const moved = n !== this.active;
     this.active = n;
@@ -1703,7 +1702,7 @@ const main = {
     if (!this.search && ++this.roundT >= this.ROUND_SECONDS) this.newRound();   // a search holds the three in place
     if (this.viralAt && Date.now() - this.viralAt > 60 * 60e3) this.fromPage();   // hourly: a fresh top 50
     for (const p of this.panes) {
-      if (p.adOn || p.switching || !p.yt?.getPlayerState || (this.search && (p.n === 1 || !this.search.lists[p.n][this.search.pos[p.n]]))) continue;
+      if (p.adOn || p.switching || !p.yt?.getPlayerState || (this.search && !this.search.lists[p.n][this.search.pos[p.n]])) continue;
       try {
         const st = p.yt.getPlayerState();
         if (st === YT.PlayerState.PLAYING) {
@@ -1754,7 +1753,7 @@ const main = {
     setTimeout(look, 600);
   },
   advance(d) {   // Next: all three change now. Prev: the pane with the sound goes back to its last video
-    if (this.search) { if (d > 0) return this.clearSearch(); const p = this.panes[this.active]; if (p && p.n !== 1) return this.searchNext(p, -1); return; }
+    if (this.search) { if (d > 0) return this.clearSearch(); const p = this.panes[this.active]; if (p) return this.searchNext(p, -1); return; }
     if (d > 0) return this.newRound();
     const p = this.panes[this.active]; if (!p) return;
     const back = p.hist.pop(), v = back && (this.list.find(x => x.id === back) || { id: back, title: '' });
@@ -1790,18 +1789,20 @@ const main = {
     const hits = scored.filter(x => x[0] >= need).map(x => [x[0], x[1], isEnglish(x[1].title) ? 1 : 0])
       .sort((a, b) => b[0] - a[0] || b[2] - a[2] || b[1].daily - a[1].daily || b[1].views - a[1].views).map(x => x[1]);   // English first
     const left = hits.filter(v => !noPlay.has(v.id)), right = left.filter(v => v.news);
-    this.search = { q, lists: [left, null, right.filter(v => v.id !== left[0]?.id)], pos: [0, 0, 0] };
+    const outer = left.slice(0, 2).map(v => v.id);
+    const news = right.filter(v => !outer.includes(v.id));
+    this.search = { q, lists: [left, news, left], pos: [0, 0, 1] };   // outer panes: the top 2 most-watched; middle: most-watched news
     $('psclear').hidden = false;
-    msg.textContent = left.length ? `Results for "${q}": most-watched video · Wikipedia · most-watched news coverage. Press ✕ Clear or Next › to go back to the top videos.`
-                                  : `No videos about "${q}" from our sources yet. Wikipedia is in the middle.`;
+    msg.textContent = left.length ? `Results for "${q}": the 2 most-watched videos on the sides, the most-watched news coverage in the middle. Press ✕ Clear or Next › to go back to the top videos.`
+                                  : `No videos about "${q}" from our sources yet.`;
     this.roundT = 0;
     for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); }
-    this.showSearchPane(this.panes[0], 'Most watched');
-    this.showSearchPane(this.panes[2], 'News coverage');
-    this.showWiki(this.panes[1], q);
+    for (const p of this.panes) p.el.querySelector('.pwiki')?.remove();
+    this.panes.forEach(p => this.showSearchPane(p));
     this.setActive(0);
   },
-  showSearchPane(p, label) {
+  searchLabel(n) { return n === 1 ? 'Top news coverage' : n === 0 ? '#1 most watched' : '#2 most watched'; },
+  showSearchPane(p, label = this.searchLabel(p?.n)) {
     if (!p) return;
     p.el.querySelector('.pnone')?.remove();
     let l = p.el.querySelector('.plabel'); if (!l) { l = document.createElement('span'); l.className = 'plabel'; p.el.appendChild(l); }
@@ -1810,19 +1811,19 @@ const main = {
     if (!v) {
       try { p.yt?.pauseVideo(); } catch {}
       const d = document.createElement('div'); d.className = 'pnone';
-      d.textContent = p.n === 2 ? `No news coverage of "${this.search.q}" from our newsrooms yet.` : `No video about "${this.search.q}" from our sources yet.`;
+      d.textContent = p.n === 1 ? `No news coverage of "${this.search.q}" from our newsrooms yet.` : p.n === 2 && list.length === 1 ? `Only one video about "${this.search.q}" from our sources so far.` : `No video about "${this.search.q}" from our sources yet.`;
       p.el.appendChild(d); return;
     }
     p.next = null; p.switching = false; p.box.classList.add('fading');
     setTimeout(() => this.load(p, v), 400);
   },
   searchNext(p, step = 1) {   // that one won't play (or finished): the next most-watched match
-    if (!this.search || p.n === 1) return;
+    if (!this.search) return;
     const list = this.search.lists[p.n]; if (!list.length) return;
     let i = this.search.pos[p.n];
     for (let k = 0; k < list.length; k++) { i = (i + step + list.length) % list.length; const v = list[i]; if (!noPlay.has(v.id) && !this.panes.some(q => q !== p && q.id === v.id)) break; }
     this.search.pos[p.n] = i;
-    this.showSearchPane(p, p.n === 0 ? 'Most watched' : 'News coverage');
+    this.showSearchPane(p);
   },
   async showWiki(p, q) {
     if (!p) return;
