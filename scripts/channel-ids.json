@@ -995,7 +995,7 @@
   "dm:sport.sky.it": null,
   "@GialloZafferano": "UC76vuUkGWnPUDFWcgM2_yMg",
   "dm:giallozafferano.it": null,
-  "@HDblog": "UCnNe0U4MxaN84N2iOL8ehfQ",
+  "@HDblog": "UCdufkvMrmyR1TMhDG8PhsJw",
   "dm:hdblog.it": null,
   "@DAZNItalia": "UC7N8IuYFhU8Hs1ruCTsXTbg",
   "dm:dazn.com/it-IT": null,
@@ -2643,5 +2643,6 @@
   "checked:@FRANCE24": "2026-12-17",
   "checked:canalplus.com/sport": "2026-12-17",
   "checked:leroymerlin.fr": "2026-12-17",
-  "checked:kommersant.ru": "2026-12-17"
+  "checked:kommersant.ru": "2026-12-17",
+  "checked:@HDblog": "2026-12-17"
 }
