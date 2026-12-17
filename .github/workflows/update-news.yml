@@ -74,7 +74,7 @@ jobs:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID || '17841454257342890' }}
       - name: Save the new stories
         run: |
           git config user.name "news-bot"

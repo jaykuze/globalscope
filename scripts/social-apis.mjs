@@ -54,8 +54,8 @@ export async function igViral() {
     for (const name of names) {
       const fields = `business_discovery.username(${name}){name,username,media.limit(12){id,media_type,media_product_type,caption,permalink,thumbnail_url,timestamp,like_count,comments_count}}`;
       try {
-        const r = await fetch(`https://graph.facebook.com/v21.0/${me}?fields=${encodeURIComponent(fields)}&access_token=${token}`, { signal: AbortSignal.timeout(20000) });
-        if (!r.ok) { console.log('Instagram:', name, r.status); continue; }
+        const r = await fetch(`https://graph.facebook.com/v27.0/${me}?fields=${encodeURIComponent(fields)}&access_token=${token}`, { signal: AbortSignal.timeout(20000) });
+        if (!r.ok) { console.log('Instagram:', name, r.status, (await r.text()).slice(0, 200)); continue; }
         const bd = (await r.json()).business_discovery; if (!bd) continue;
         for (const m of bd.media?.data || []) {
           if (m.media_type !== 'VIDEO') continue;
