@@ -1871,7 +1871,8 @@ function visibleCards(track) {
     if (pop.open && pop.card && c.dataset.id === pop.card.dataset.id) return false;   // the one playing in the pop-out
     if (pop.box) { const b = pop.box; if (r.right > b.left - 4 && r.left < b.right + 4 && r.bottom > b.top - 4 && r.top < b.bottom + 4) return false; }   // under the pop-out player
     // the whole card must be on screen: top to bottom, side to side, and not under the chat bar or the ticker
-    const chat = document.querySelector('html.gchat-open .gchat'), chatL = chat ? chat.getBoundingClientRect().left : innerWidth;
+    const chat = document.querySelector('html.gchat-open .gchat'), cr = chat && chat.getBoundingClientRect();
+    const chatL = cr && r.bottom > cr.top ? cr.left : innerWidth;   // only cards level with the chat box can be hidden by it
     const tick = document.querySelector('.gticker:not([hidden])'), bottom = tick ? tick.getBoundingClientRect().top : innerHeight;
     const vis = (Math.min(r.bottom, bottom) - Math.max(r.top, top)) / r.height;
     const hor = (Math.min(r.right, t.right, innerWidth, chatL) - Math.max(r.left, t.left, 0)) / r.width;
