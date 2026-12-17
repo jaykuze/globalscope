@@ -1865,10 +1865,23 @@ function previewNext() {
   clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0;
   if (document.hidden || !sheet.hidden) { stop(); return; }
   if (calm.matches) { stop(); return; }   // no automatic video for people who turn motion off
+  // The mouse touched a video in a row: carry on down that row, one after another, to the end of it
+  if (mode === 'row' && !rowAuto && rowTrack && document.body.contains(rowTrack)) {
+    const step = rowAfter(rowTrack, current);
+    if (step) {
+      if (bringIntoView(step)) {          // slide the row so the next one is fully in view, then play it
+        const token = ++stepToken, track = rowTrack;
+        setTimeout(() => { if (token !== stepToken || mode !== 'row' || rowTrack !== track) return; play(step); armTimer(PREVIEW_MS); }, 600);
+        return;
+      }
+      play(step); armTimer(PREVIEW_MS); return;
+    }
+    // end of the row: back to random picks
+  }
   const next = randomVisible();
-  if (!next) { stop(); mode = 'random'; rowTrack = null; sound.duck(false); main.unhush('row'); return; }
-  if (mode === 'row' && !trioSeen()) rowTrack = next.closest('.track');   // big videos off screen: the preview keeps the sound
-  else { mode = 'random'; rowTrack = null; sound.duck(false); main.unhush('row'); }
+  if (!next) { stop(); mode = 'random'; rowTrack = null; rowAuto = false; sound.duck(false); main.unhush('row'); return; }
+  if (mode === 'row' && !trioSeen()) { rowTrack = next.closest('.track'); rowAuto = true; }   // big videos off screen: random previews keep the sound
+  else { mode = 'random'; rowTrack = null; rowAuto = false; sound.duck(false); main.unhush('row'); }
   play(next);
   armTimer(mode === 'row' ? PREVIEW_MS : RANDOM_MS);
 }
@@ -1990,6 +2003,12 @@ function randomVisible() {
   if (c) { recentPlayed.push(c.dataset.id); if (recentPlayed.length > 12) recentPlayed.shift(); }
   return c || null;
 }
+// the next playable video after c in its row, left to right; null at the end of the row (no going round again)
+function rowAfter(track, c) {
+  const all = [...track.querySelectorAll('.card:not(.adcard)')], i = all.indexOf(c);
+  for (let j = i + 1; j < all.length; j++) { const x = all[j]; if (x.dataset.src !== 'x' && x.dataset.src !== 'ig' && !noPlay.has(x.dataset.id) && !inPanes(x.dataset.id)) return x; }
+  return null;
+}
 function nextInRow(track, c, k = 1) {
   const all = [...track.querySelectorAll('.card:not(.adcard)')], n = all.length, i = all.indexOf(c);
   let found = 0;
@@ -2026,6 +2045,7 @@ function soundOwner() {
   if (!sound.active || calm.matches) return;
   if (mode === 'row') {
     if (rowAuto && panes) { rowAuto = false; restartPreviews(400); return; }   // back to the big videos
+    if (!rowAuto && rowTrack && document.body.contains(rowTrack) && rowSeen(rowTrack)) return;   // a row the mouse picked keeps going while it's on screen
     if (current && document.body.contains(current) && visibleCards().includes(current)) return;   // the playing preview keeps it while it's fully in view
     if (panes) { rowAuto = false; restartPreviews(400); return; }
     const t = firstSeenRow(); if (t) startRowAt(t);
@@ -2034,7 +2054,7 @@ function soundOwner() {
   if (!panes) { const t = firstSeenRow(); if (t) startRowAt(t); }
 }
 function startRowAt(track, auto = true) {   // a random video that can be fully seen right now
-  const c = randomVisible() || visibleCards(track)[0]; if (!c) return;
+  const c = auto ? (randomVisible() || visibleCards(track)[0]) : (visibleCards(track)[0] || rowCards(track)[0]); if (!c) return;   // row arrows: start that row
   startRow(c); rowAuto = auto;
 }
 setInterval(soundOwner, 500);
