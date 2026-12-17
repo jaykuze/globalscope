@@ -1492,10 +1492,9 @@ function warm(c) {
 function warmNext() {
   let next = null;
   if (mode === 'row' && rowTrack) {
-    const list = rowCards(rowTrack), i = list.indexOf(current);
-    const a = list[(i + 1) % list.length], b = list[(i + 2) % list.length];
-    if (b && b !== current && b !== a) warm(b);   // the one after next too, so the row never waits
-    next = a !== current ? a : null;
+    const a = nextInRow(rowTrack, current, 1), b = nextInRow(rowTrack, current, 2);
+    if (b && b !== a) warm(b);   // the one after next too, so the row never waits
+    next = a;
   }
   if (!next) { const list = visibleCards().filter(c => c !== current && !c.querySelector('iframe')); next = list[Math.floor(Math.random() * list.length)]; nextPick = next; }
   warm(next);
@@ -1582,8 +1581,7 @@ function previewNext() {
   let next = null;
   if (mode === 'row' && rowTrack && document.body.contains(rowTrack)) {
     // the row keeps the sound: on to the next video in it, all the way to the end, then from the start again
-    const list = rowCards(rowTrack), i = list.indexOf(current);
-    next = list[(i + 1) % list.length];
+    next = nextInRow(rowTrack, current, 1) || (noPlay.has(current?.dataset.id) ? null : current);
     if (next && next === current) { stop(); }   // a row of one: play it again
     if (next && bringIntoView(next)) {          // slide the row so the next one can be seen, then play it
       const token = ++stepToken, track = rowTrack;
@@ -1676,6 +1674,13 @@ addEventListener('message', e => {
 });
 let stepToken = 0, autoScrollAt = 0, rowAuto = false;
 const rowCards = track => [...track.querySelectorAll('.card:not(.adcard)')].filter(c => !noPlay.has(c.dataset.id));   // skip videos YouTube won't play here
+// the next playable video after a card in its row (k = 1 next, 2 the one after), wrapping to the start
+function nextInRow(track, c, k = 1) {
+  const all = [...track.querySelectorAll('.card:not(.adcard)')], n = all.length, i = all.indexOf(c);
+  let found = 0;
+  for (let step = 1; step <= n; step++) { const x = all[(i + step + n) % n]; if (x !== c && !noPlay.has(x.dataset.id) && ++found === k) return x; }
+  return null;
+}
 // slide a row sideways until a card is fully in view; true if it had to move
 function bringIntoView(c) {
   const track = c.closest('.track'); if (!track) return false;
