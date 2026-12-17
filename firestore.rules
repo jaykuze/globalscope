@@ -10,13 +10,13 @@ service cloud.firestore {
     function validRoom(r) { return r.matches('^(guest|st-[A-Z]{2}|ct-[A-Z]{2}-[a-z0-9-]{1,40}|lc-[0-9b-hjkmnp-z]{4})$'); }
     function cleanText(t) { return t is string && t.size() >= 1 && t.size() <= 300 && !t.lower().matches('.*(https?://|www[.]).*'); }
 
-    // profiles: nickname only, 13+ to join, 18+ flag for the Local room
+    // profiles: nickname only, 18+ to join
     match /users/{u} {
       allow read: if (signedIn() && uid() == u) || admin();
       allow create: if signedIn() && uid() == u
         && request.resource.data.keys().hasOnly(['nick', 'age13', 'adult', 'created', 'last'])
         && request.resource.data.nick is string && request.resource.data.nick.matches('^[A-Za-z0-9_ ]{3,20}$')
-        && request.resource.data.age13 == true && request.resource.data.adult == false;
+        && request.resource.data.age13 == true && request.resource.data.adult == true;
       allow update: if signedIn() && uid() == u
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adult', 'last'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['adult']) || request.resource.data.adult == true)

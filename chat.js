@@ -1,6 +1,6 @@
 // Global Scope chat: a side bar of rooms (Guest, Local nearby, every state and its top 10 cities)
 // plus a ticker along the bottom showing the busiest room. Messages live in Firebase (free plan).
-// Safety: Google sign-in with nicknames only, 13+ to chat, 18+ and location on for Local,
+// Safety: Google sign-in with nicknames only, 18+ to chat, location on for Local,
 // no links/phone numbers/emails, a word filter, report and block buttons, admin delete and ban.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
@@ -298,14 +298,14 @@ async function signIn() {
 function nickForm() {
   gate(`<form class="gc-nick"><p><b>Pick a chat nickname.</b> Your real name and email are never shown.</p>
     <input name="n" maxlength="20" minlength="3" required pattern="[A-Za-z0-9_ ]{3,20}" placeholder="Nickname (3–20 letters or numbers)">
-    <label class="gc-check"><input type="checkbox" name="a" required> I am 13 or older and I’ll follow the <a href="privacy.html#chat" target="_blank" rel="noopener">chat rules</a></label>
+    <label class="gc-check"><input type="checkbox" name="a" required> I am 18 or older and I’ll follow the <a href="privacy.html#chat" target="_blank" rel="noopener">chat rules</a></label>
     <button class="gc-btn">Start chatting</button></form>`);
   $('.gc-nick', els.gate).onsubmit = async e => {
     e.preventDefault(); const f = e.target, nick = f.n.value.trim().replace(/\s+/g, ' ');
     if (SLUR_RE.test(nick) || BAD_RE.test(nick)) { BAD_RE.lastIndex = 0; return flash('Pick a different nickname.'); }
     BAD_RE.lastIndex = 0;
-    await setDoc(doc(db, 'users', user.uid), { nick, age13: true, adult: false, created: serverTimestamp(), last: Timestamp.fromMillis(0) });
-    profile = { nick, adult: false }; els.gate.hidden = true; showMe(); join(room);
+    await setDoc(doc(db, 'users', user.uid), { nick, age13: true, adult: true, created: serverTimestamp(), last: Timestamp.fromMillis(0) });
+    profile = { nick, adult: true }; els.gate.hidden = true; showMe(); join(room);
   };
 }
 function showMe() {
