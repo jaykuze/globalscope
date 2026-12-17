@@ -276,7 +276,7 @@ async function articleStories(domain) {
 // every other run and topic channels every fourth run, so everything fits in the time we have.
 // Between fetches an outlet keeps the videos it already had.
 const TURN = Math.floor(Date.now() / (15 * 60 * 1000));
-async function build([name, domain, handle, daily, src], max, order, every = 1) {
+async function build([name, domain, handle, daily, src], max, order, every = 1, videosOnly = false) {
   const o = { id: slug(domain + '-' + name), name, domain, rank: rankOf(domain), order,
     daily: daily ?? null, dailySource: daily ? cfg.sources[src] : null, stories: [] };
   const key = handle || domain;
@@ -293,7 +293,7 @@ async function build([name, domain, handle, daily, src], max, order, every = 1) 
   for (const v of [...(previous.get(domain) || []), ...fresh]) { const k = (v.src || 'yt') + ':' + v.id; all.set(k, withDaily({ ...v, desc: short(v.desc) }, all.get(k))); }
   let videos = [...all.values()].filter(v => v.src !== 'article' && newestAge([v]) <= MAX_AGE_DAYS);
   let stories = videos;
-  if (videos.length < MIN_VIDEOS && !overBudget()) {
+  if (videos.length < MIN_VIDEOS && !overBudget() && !videosOnly) {   // article cards only for newsrooms, not subject channels
     const arts = await articleStories(domain);
     if (arts.length) console.log(`  + ${name}: ${arts.length} story shorts from its articles`);
     stories = videos.concat(arts.map(a => ({ ...a, desc: short(a.desc) })));
@@ -348,7 +348,7 @@ for (const [code, c] of Object.entries(cfg.countries).sort((a, b) => hasData(a[0
   const general = sortRank(await pool(c.outlets, 1, (o, i) => build(o, 100, i, i < 3 ? 1 : 2)));
   // Topic channels (sports, markets, tech...) only show in their topic tabs
   const topical = sortRank(await pool(c.topical || [], 1, async ([name, domain, handle, topics], i) =>
-    ({ ...(await build([name, domain, handle], 100, 100 + i, 4)), topical: topics.split(' ') })));
+    ({ ...(await build([name, domain, handle], 100, 100 + i, 4, true)), topical: topics.split(' ') })));
   national[code] = [...general, ...topical];
   await write(`data/national/${code}.json`, { updated, rankSource, outlets: national[code] });
 }
@@ -413,7 +413,7 @@ for (const [n, m] of cfg.local.entries()) {
     console.log('Local:', m.city, m.state);
     outs = sortRank(await pool(m.outlets, 1, (o, i) => build(o, 30, i)));
     const topical = await pool(m.topical || [], 1, async ([name, domain, handle, topics], i) =>
-      ({ ...(await build([name, domain, handle], 30, 100 + i, 2)), topical: topics.split(' ') }));
+      ({ ...(await build([name, domain, handle], 30, 100 + i, 2, true)), topical: topics.split(' ') }));
     outs = [...outs, ...topical.filter(o => o.stories.length)];
   }
   // what's going viral in this state (fetched once per state)
