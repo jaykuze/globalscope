@@ -1327,6 +1327,7 @@ onCards('click', e => {
   if (b) { const t = b.parentElement.querySelector('.track'); t.scrollBy({left: (b.classList.contains('next') ? 1 : -1) * (t.clientWidth + 10), behavior: 'smooth'}); setTimeout(() => { if (rowSeen(t)) startRowAt(t, false); }, 700); return; }
   const c = e.target.closest('.card');
   if (!c || c.classList.contains('adcard')) return;
+  if (c.dataset.src === 'ig' && pop.can(c)) { e.preventDefault(); pop.show(c); return; }
   if (matchMedia('(hover: none)').matches && current !== c) { e.preventDefault(); startRow(c); return; }
   if (pop.can(c)) { e.preventDefault(); pop.show(c); return; }
   if (c.getAttribute('href') === '#') { e.preventDefault(); if (current !== c) startRow(c); return; }
@@ -1786,7 +1787,8 @@ const main = {
     for (const v of idx) { let n = 0; for (const t of want) if (v.hay.includes(' ' + t)) n++; if (n) scored.push([n, v]); }
     const best = Math.max(0, ...scored.map(x => x[0]));
     const need = want.length <= 2 ? want.length : Math.max(best, Math.ceil(want.length * 0.6));   // every word, or most of them for long searches
-    const hits = scored.filter(x => x[0] >= need).sort((a, b) => b[0] - a[0] || b[1].daily - a[1].daily || b[1].views - a[1].views).map(x => x[1]);
+    const hits = scored.filter(x => x[0] >= need).map(x => [x[0], x[1], isEnglish(x[1].title) ? 1 : 0])
+      .sort((a, b) => b[0] - a[0] || b[2] - a[2] || b[1].daily - a[1].daily || b[1].views - a[1].views).map(x => x[1]);   // English first
     const left = hits.filter(v => !noPlay.has(v.id)), right = left.filter(v => v.news);
     this.search = { q, lists: [left, null, right.filter(v => v.id !== left[0]?.id)], pos: [0, 0, 0] };
     $('psclear').hidden = false;
@@ -2218,7 +2220,7 @@ function startRow(c) {
 const pop = {
   open: false, box: null, card: null,
   el: null, dim: null,
-  can(c) { return ['yt', 'dm', undefined].includes(c.dataset.src) && c.dataset.id && !/^https?:/.test(c.dataset.id); },
+  can(c) { return (['yt', 'dm', undefined].includes(c.dataset.src) && c.dataset.id && !/^https?:/.test(c.dataset.id)) || (c.dataset.src === 'ig' && /instagram\.com\/(reel|p|tv)\//.test(c.getAttribute('href') || '')); },
   build() {
     if (this.el) return;
     this.dim = document.createElement('div'); this.dim.className = 'popdim'; this.dim.hidden = true;
@@ -2235,8 +2237,8 @@ const pop = {
       e.preventDefault(); hd.setPointerCapture(e.pointerId);
       const sx = e.clientX, sy = e.clientY, w0 = this.w, kx = hd.dataset.x === 'l' ? -1 : 1, ky = hd.dataset.y === 't' ? -1 : 1;
       this.el.classList.add('sizing'); this.el.style.transition = 'none';
-      const move = ev => { const dx = (ev.clientX - sx) * kx, dy = (ev.clientY - sy) * ky * 16 / 9; this.w = w0 + 2 * Math.max(dx, dy); this.place(false); };
-      const up = () => { hd.removeEventListener('pointermove', move); this.el.classList.remove('sizing'); store.set('globalscope-popw', Math.round(this.w)); };
+      const move = ev => { const dx = (ev.clientX - sx) * kx, dy = (ev.clientY - sy) * ky * (this.ratio || 16 / 9); this.w = w0 + 2 * Math.max(dx, dy); this.place(false); };
+      const up = () => { hd.removeEventListener('pointermove', move); this.el.classList.remove('sizing'); store.set(this.ratio < 1 ? 'globalscope-popw-ig' : 'globalscope-popw', Math.round(this.w)); };
       hd.addEventListener('pointermove', move); hd.addEventListener('pointerup', up, { once: true }); hd.addEventListener('pointercancel', up, { once: true });
     }));
   },
@@ -2249,13 +2251,14 @@ const pop = {
     const chatSeen = cr && cr.width && (Math.min(cr.bottom, innerHeight) - Math.max(cr.top, 0)) > 80;
     const right = chatSeen ? cr.left : innerWidth;
     this.cx = right / 2; this.cy = innerHeight / 2;
-    this.w = store.get('globalscope-popw', null) || Math.max(320, right - 2 * this.EDGE);
+    this.w = store.get(this.ratio < 1 ? 'globalscope-popw-ig' : 'globalscope-popw', null) || (this.ratio < 1 ? (innerHeight - 2 * this.EDGE - this.BAR) * this.ratio : Math.max(320, right - 2 * this.EDGE));
   },
   target() {
     const E = this.EDGE, bar = this.BAR;
-    const maxW = Math.max(240, Math.min(innerWidth - 2 * E, (innerHeight - 2 * E - bar) * 16 / 9));
+    const ratio = this.ratio || 16 / 9;   // width ÷ height of the video (Instagram posts are tall)
+    const maxW = Math.max(240, Math.min(innerWidth - 2 * E, (innerHeight - 2 * E - bar) * ratio));
     this.w = Math.min(Math.max(this.w || 640, 240), maxW);
-    const w = this.w, h = w * 9 / 16 + bar;
+    const w = this.w, h = w / ratio + bar;
     const left = Math.min(Math.max(this.cx - w / 2, E), innerWidth - E - w);
     const top = Math.min(Math.max(this.cy - h / 2, E), innerHeight - E - h);
     return { left, top, width: w, height: h, right: left + w, bottom: top + h };
@@ -2267,16 +2270,19 @@ const pop = {
   },
   show(c, opt = {}) {
     this.build();
-    const id = opt.id || c.dataset.id, dm = !opt.id && c.dataset.src === 'dm', start = Math.floor(opt.start || 0);
+    const id = opt.id || c.dataset.id, dm = !opt.id && c.dataset.src === 'dm', ig = !opt.id && c.dataset.src === 'ig', start = Math.floor(opt.start || 0);
+    this.ratio = ig ? 0.62 : 16 / 9;
+    const igUrl = ig ? (c.getAttribute('href') || '').split('?')[0].replace(/\/?$/, '/') : '';
     const title = opt.title ?? (c.querySelector('.info h3, .info .t, h3, .title')?.textContent || c.getAttribute('aria-label') || '');
     this.el.querySelector('.poptitle').textContent = title.trim();
-    const yt = this.el.querySelector('.popyt'); yt.hidden = dm; yt.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+    const yt = this.el.querySelector('.popyt'); yt.hidden = dm;
+    yt.href = ig ? igUrl : 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); yt.textContent = ig ? 'Open on Instagram' : 'Open on YouTube';
     const box = this.el.querySelector('.popvid'); box.innerHTML = '';
     const f = document.createElement('iframe');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = title;
-    f.src = dm ? `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=false`
+    f.src = ig ? igUrl + 'embed/captioned/' : dm ? `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=false`
                : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=0&controls=1&playsinline=1&rel=0${start > 2 ? '&start=' + start : ''}&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-    if (!dm) f.addEventListener('load', () => { [300, 1200, 3000].forEach(ms => setTimeout(() => { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); sound.cmd(f, 'playVideo'); }, ms)); });
+    if (!dm && !ig) f.addEventListener('load', () => { [300, 1200, 3000].forEach(ms => setTimeout(() => { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); sound.cmd(f, 'playVideo'); }, ms)); });
     box.append(f);
     // the card's preview stops; everything else keeps previewing at random, with no sound
     this.open = true; this.card = c; this.id = id;
