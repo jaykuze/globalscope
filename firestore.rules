@@ -23,20 +23,11 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['last']) || request.resource.data.last == request.time);
     }
 
-    // messages: anyone can read public rooms; only signed-in 18+ can read nearby (lc-) rooms
+    // messages: anyone can read public rooms; only signed-in adults can read nearby (lc-) rooms
     match /rooms/{room}/messages/{m} {
       allow read: if validRoom(room) && (!room.matches('^lc-.*') || (signedIn() && userDoc().adult == true));
-      allow create: if signedIn() && !banned() && validRoom(room)
-        && request.resource.data.keys().hasOnly(['uid', 'nick', 'text', 'ts', 'lat', 'lng'])
-        && request.resource.data.uid == uid()
-        && request.resource.data.nick == userDoc().nick
-        && cleanText(request.resource.data.text)
-        && request.resource.data.ts == request.time
-        && getAfter(/databases/$(database)/documents/users/$(uid())).data.last == request.time
-        && userDoc().last < request.time - duration.value(3, 's')
-        && (room.matches('^lc-.*')
-              ? (userDoc().adult == true && request.resource.data.lat is number && request.resource.data.lng is number)
-              : !('lat' in request.resource.data));
+      // messages are only written by the AI chat monitor (server), never straight from a browser
+      allow create: if false;
       allow delete: if admin();
     }
 
