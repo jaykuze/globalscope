@@ -561,7 +561,11 @@ function ago(iso) {
   return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : m < 60 * 24 * 60 ? Math.round(m / 1440) + 'd' : Math.round(m / 43200) + 'mo';
 }
 function stat(o) {
-  if (o.topical && topic === 'podcasts' && o.topical.includes('podcasts')) return 'Video podcast · ranked by YouTube watch time (YouTube podcast charts)';
+  if (o.dailyViews != null && SPECIAL.has(topic)) {
+    const v = `<b>${compact(o.dailyViews)}</b> views today`;
+    if (o.channels) return `${v} · from ${o.channels.slice(0, 4).map(esc).join(', ')}${o.channels.length > 4 ? ' and more' : ''}`;
+    return topic === 'podcasts' ? `Podcast · ${v}` : `${v} on this channel`;
+  }
   if (o.viral) return `What people are searching for right now${o.terms?.length ? ': ' + o.terms.slice(0, 6).map(t => `<b>${esc(t.term)}</b>`).join(' · ') : ''} · from Google Trends`;
   if (o.code && o.mentions != null) return `In <b>${o.mentions.toLocaleString()}</b> news stories worldwide in the last ${o.hours || 48} hours · videos about ${esc(o.name)} from outlets around the world${o.hasOutlets ? ' and its own newsrooms' : ''}`;
   if (o.code) return `GDP <b>$${o.gdp >= 1000 ? (o.gdp / 1000).toFixed(1) + ' trillion' : Math.round(o.gdp) + ' billion'}</b> · ${esc(cfg.gdpSource || 'IMF')} · stories ordered by outlet traffic`;
@@ -695,12 +699,30 @@ $('topics').addEventListener('click', e => {
   render();
 });
 
+// Subject tabs that show only channels specialising in that subject (no general news), ranked by views today
+const SPECIAL = new Set(['sports', 'stocks', 'finance', 'tech', 'health', 'diy', 'entertainment', 'podcasts']);
+const topicCache = {};
+let localNational = null;   // the country's specialist channels, for subject tabs on the Local page
+async function loadTopic(t) { try { topicCache[t] = await getJSON(`data/topics/${t}.json`); } catch { topicCache[t] = { rows: [] }; } }
+const viewsToday = o => o.topicDaily ?? (o.stories || []).reduce((t, x) => t + (x.daily || 0), 0);
 function render() {
   stop();
   const label = TOPICS.find(t => t[0] === topic)[1];
+  const special = SPECIAL.has(topic);
+  let base = outlets;
+  if (special) {
+    if (view === 'global') {
+      if (!topicCache[topic]) { $('topstories').innerHTML = ''; $('rows').innerHTML = '<p class="empty">Loading…</p>'; loadTopic(topic).then(() => render()); return; }
+      base = topicCache[topic].rows.map((r, i) => ({ id: 'topic-' + r.code, code: r.code, name: r.name, order: i, topicDaily: r.daily, channels: r.channels, stories: r.stories, topical: [topic] }));
+    } else {
+      const seenDom = new Set();
+      base = [...outlets, ...(view === 'local' ? localNational || [] : [])]
+        .filter(o => o.topical?.includes(topic) && !seenDom.has(o.domain) && seenDom.add(o.domain));
+    }
+  }
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
   let n = 0;
-  let rows = outlets.filter(o => !hidden.has(o.id))
+  let rows = base.filter(o => !hidden.has(o.id))
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
     .filter(o => !o.topical || (topic !== 'top' && o.topical.includes(topic)))
     .map(o => ({ ...o, rankNo: o.viral ? '🔥' : o.added ? '+' : ++n,
@@ -713,7 +735,7 @@ function render() {
   let topPicks = [];
   {
     const pool = [], seen = new Set();
-    for (const o of outlets) {
+    for (const o of base) {
       if (hidden.has(o.id) || (o.topical && (topic === 'top' || !o.topical.includes(topic)))) continue;
       for (const x of o.stories) {
         if (x.src === 'article' || x.ad || !x.id || seen.has(x.id)) continue;
@@ -724,7 +746,7 @@ function render() {
     }
     pool.sort((a, b) => (b.daily || 0) - (a.daily || 0) || String(b.published).localeCompare(String(a.published)));   // most-watched today first
     // then the same subject from the Global page: this country's row first, then the rest of the world
-    if (view !== 'global' && globalRows) {
+    if (view !== 'global' && globalRows && !special) {
       const home = view === 'national' ? country : 'US';
       const more = [];
       for (const g of [...globalRows.filter(g => g.code === home), ...globalRows.filter(g => g.code !== home)])
@@ -744,8 +766,8 @@ function render() {
       rows.splice(0, rows.length, ...keep);
     }
     const rank = o => o.viral ? 0 : (o.topical && topic !== 'top') ? 1 : 2;
-    // specialist channels keep their listed order (for Podcasts, YouTube's own watch-time ranking)
-    rows.sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.order ?? 0) - (b.order ?? 0) : 0));
+    if (special) { rows.forEach(o => { o.dailyViews = viewsToday(o); }); rows.sort((a, b) => b.dailyViews - a.dailyViews); }   // most watched today first
+    else rows.sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.order ?? 0) - (b.order ?? 0) : 0));
     { let k = 0; for (const o of rows) if (!o.viral && !o.added) o.rankNo = ++k; }
     // As few repeats as possible: the Shorts row picks one story per row first, then each row
     // takes its own stories nobody above has shown, then unused videos on the same subject.
@@ -781,8 +803,9 @@ function render() {
     const area = view === 'national' ? (cfg.countries[country]?.name || '') : (localSel?.label || '');
     // the Shorts row's picks were chosen above (one story per row, none repeated)
     const picks = topPicks;
-    const h = g ? 'Top stories around the world' : `Latest from ${area}`;
-    const sub = g ? 'The newest story about each of the most talked-about countries, most talked-about first' : 'The newest story from each top outlet, ranked by traffic';
+    const h = special ? (g ? `Top ${label} around the world` : `Top ${label} in ${area}`) : g ? 'Top stories around the world' : `Latest from ${area}`;
+    const sub = special ? (g ? `The most-watched ${label.toLowerCase()} video today from each country, countries ranked by views today` : `The most-watched video today from each ${label.toLowerCase()} channel, ranked by views today`)
+      : g ? 'The newest story about each of the most talked-about countries, most talked-about first' : 'The newest story from each top outlet, ranked by traffic';
     if (picks.length) top = `
     <section class="row toprow" aria-label="${esc(h)}">
       <header><div><h2>${esc(h)}</h2><p>${sub}</p></div></header>
@@ -953,6 +976,7 @@ async function showLocal() {
   lists.flat().forEach((o, i) => { if (!seen.has(o.domain)) seen.set(o.domain, {...o, order: i}); });
   outlets = sortRank([...seen.values()]);
   if (!outlets.length) return message(`<p class="empty">No local stories yet. Check back after the next update.</p>`);
+  if (!localNational) { try { localNational = (await getJSON('data/national/US.json')).outlets.filter(o => o.topical); } catch { localNational = []; } }
   await withTopAndAdded();
   render();
 }
@@ -1218,6 +1242,25 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
 // English news videos worldwide (spoken English or English subtitles). Every 3 minutes all
 // three change together; the sound goes to one of them, moving left to right each time.
 // The top-200 list is reloaded every hour; all 200 play once (shuffled) before any repeats. An ad in one silent pane every few rounds, 30 s at most.
+// Roughly where the visitor is (country, and state in the US), from their internet address, to pick
+// local news for the big videos. Asked once a day; kept only in this browser. Falls back to the world list.
+async function visitorPlace() {
+  const kept = store.get('globalscope-place');
+  if (kept && Date.now() - kept.at < 864e5) return kept;
+  let place = { at: Date.now(), country: '', state: '' };
+  try {
+    const r = await fetch('https://get.geojs.io/v1/ip/geo.json', { signal: AbortSignal.timeout(4000) });
+    const j = await r.json();
+    place.country = (j.country_code || '').toUpperCase();
+    if (place.country === 'US') place.state = Object.keys(STATES).find(k => STATES[k] === j.region) || '';
+  } catch {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana)/.test(tz) || tz === 'Pacific/Honolulu') place.country = 'US';
+  }
+  if (!cfg.countries[place.country]) place.country = '';
+  store.set('globalscope-place', place);
+  return place;
+}
 const main = {
   api: null, list: [], panes: [], active: 0, muted: true, held: false, hushed: false, hushFor: new Set(),
   PANES: 3,
@@ -1241,7 +1284,12 @@ const main = {
   async fromPage() {
     if (preview) return;
     if (!this.viral || Date.now() - this.viralAt > 60 * 60e3) {
-      try { this.viral = ((await getJSON('data/top-viral.json')).videos || []); this.viralAt = Date.now(); } catch { this.viral = this.viral || []; }
+      // tailored to where the visitor is: their state's local news first (US), then their country's, then the world's
+      const where = await visitorPlace();
+      const files = [where.state && `data/top-news/US-${where.state}.json`, where.country && `data/top-news/${where.country}.json`, 'data/top-viral.json'].filter(Boolean);
+      const lists = await Promise.all(files.map(f => getJSON(f).then(j => j.videos || []).catch(() => [])));
+      if (lists.some(l => l.length)) { this.viral = lists.flat(); this.viralAt = Date.now(); this.place = where; }
+      else this.viral = this.viral || [];
     }
     const seen = new Set(), list = [];
     const add = v => { if (v.id && !seen.has(v.id) && !this.noEnglish.has(v.id) && isEnglish(v.title)) { seen.add(v.id); list.push(v); } };

@@ -192,7 +192,7 @@ if (SHARDS && !SHARD_DIR) {
     for (const [name, domain, handle] of c.outlets) targets.set(handle || domain, [name, domain, handle]);
     for (const [name, domain, handle] of c.topical || []) targets.set(handle || domain, [name, domain, handle]);
   }
-  for (const m of cfg.local) for (const [name, domain, handle] of m.outlets) targets.set(handle || domain, [name, domain, handle]);
+  for (const m of cfg.local) for (const [name, domain, handle] of [...m.outlets, ...(m.topical || [])]) targets.set(handle || domain, [name, domain, handle]);
   const mine = [...targets].filter(([k]) => hashKey(k) % SHARDS === SHARD);
   console.log(`Collector ${SHARD + 1} of ${SHARDS}: ${mine.length} channels`);
   const found = {}, idsBefore = JSON.stringify(ids);
@@ -402,6 +402,7 @@ const stateTrends = {};
 const STATE_NAMES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'Washington, DC',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
 // Local TV: a quarter of the areas each run (each area refreshes about hourly) Every area's viral row is refreshed every run.
 const turn = Math.floor(Date.now() / (15 * 60 * 1000)) % 4;
+const stateNews = {};   // each state's local news videos (for the big videos at the top, tailored to where a visitor is)
 for (const [n, m] of cfg.local.entries()) {
   const file = `data/local/${slug(m.city + '-' + m.state)}.json`;
   let exists = true; try { await readFile(new URL(file, ROOT)); } catch { exists = false; }
@@ -411,6 +412,9 @@ for (const [n, m] of cfg.local.entries()) {
   } else {
     console.log('Local:', m.city, m.state);
     outs = sortRank(await pool(m.outlets, 1, (o, i) => build(o, 30, i)));
+    const topical = await pool(m.topical || [], 1, async ([name, domain, handle, topics], i) =>
+      ({ ...(await build([name, domain, handle], 30, 100 + i, 2)), topical: topics.split(' ') }));
+    outs = [...outs, ...topical.filter(o => o.stories.length)];
   }
   // what's going viral in this state (fetched once per state)
   const geo = 'US-' + m.state;
@@ -418,6 +422,7 @@ for (const [n, m] of cfg.local.entries()) {
   const local = outs.flatMap(o => (o.stories || []).map(x => ({ ...x, outlet: o.name })));
   const v = viralRow(STATE_NAMES[m.state] || m.state, stateTrends[geo].length ? stateTrends[geo] : await trends('US'), [...local, ...allStories]);
   if (v.stories.length) outs = [viralOutlet(geo, STATE_NAMES[m.state] || m.state, v), ...outs];
+  for (const o of outs) if (!o.viral && !o.topical) for (const st of o.stories || []) (stateNews[m.state] = stateNews[m.state] || []).push({ ...st, outlet: st.outlet || o.name });
   await write(file, { updated, rankSource, outlets: outs });
 }
 
@@ -432,6 +437,41 @@ for (const [n, m] of cfg.local.entries()) {
   const top = topNews(news.filter(x => isEnglish(x.title)), 300);   // the page plays the top 200 (the rest are spares)
   if (top.length) await write('data/top-viral.json', { updated, rankedBy: 'views in the last 24 hours (YouTube view counts), news outlets only, videos from the last week', videos: top });
   console.log(`Top news: ${top.length} videos from ${news.length} news stories`);
+}
+// Tailored to where a visitor is: the most-watched English news videos today for each country, and
+// for each US state from its local stations (the page adds the country's and the world's after them)
+{
+  const slim = v => ({ id: v.id, title: v.title, outlet: v.outlet, perDay: v.perDay });
+  const NEWSY = new Set(['stocks', 'finance']);
+  for (const [code, outs] of Object.entries(national)) {
+    const news = [];
+    for (const o of outs) { if (o.viral || (o.topical || []).some(t => !NEWSY.has(t))) continue; for (const st of o.stories || []) news.push({ ...st, outlet: st.outlet || o.name }); }
+    const top = topNews(news.filter(x => isEnglish(x.title)), 200).map(slim);
+    if (top.length) await write(`data/top-news/${code}.json`, { updated, videos: top });
+  }
+  for (const [st, news] of Object.entries(stateNews)) {
+    const top = topNews(news.filter(x => isEnglish(x.title)), 200).map(slim);
+    if (top.length) await write(`data/top-news/US-${st}.json`, { updated, videos: top });
+  }
+}
+// Topic tabs on the Global page: each country's own specialist channels for that subject (sports
+// networks, business TV, hospitals...), its most-watched videos today first, countries ranked the same way
+{
+  const TOPIC_TABS = ['sports', 'stocks', 'finance', 'tech', 'health', 'diy', 'entertainment', 'podcasts'];
+  const slim = ({ vh, desc, ...x }) => ({ ...x, desc: (desc || '').slice(0, 120) });
+  for (const topic of TOPIC_TABS) {
+    const rows = [];
+    for (const [code, outs] of Object.entries(national)) {
+      const own = outs.filter(o => (o.topical || []).includes(topic));
+      const seen = new Set(), stories = [];
+      for (const o of own) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id)) { seen.add(x.id); stories.push({ ...x, outlet: x.outlet || o.name }); }
+      stories.sort((a, b) => (b.daily || 0) - (a.daily || 0));
+      const daily = stories.reduce((t, x) => t + (x.daily || 0), 0);
+      if (stories.length) rows.push({ code, name: cfg.countries[code].name, daily, channels: own.map(o => o.name), stories: stories.slice(0, 24).map(slim) });
+    }
+    rows.sort((a, b) => b.daily - a.daily);
+    await write(`data/topics/${topic}.json`, { updated, rows });
+  }
 }
 console.log('Feed errors this run:', JSON.stringify(feedErrors));
 await write('data/updated.json', { updated, rankSource, feedErrors, fetched: SHARDED ? cache.size : Object.keys(feedOk).length, collectors: SHARDED ? 'parallel' : 'single', failed: failedNames });

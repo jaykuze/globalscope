@@ -468,6 +468,246 @@
      "tigerbelly.com",
      "TigerBelly",
      "podcasts"
+    ],
+    [
+     "NFL",
+     "nfl.com",
+     "NFL",
+     "sports"
+    ],
+    [
+     "NBA",
+     "nba.com",
+     "NBA",
+     "sports"
+    ],
+    [
+     "MLB",
+     "mlb.com",
+     "MLB",
+     "sports"
+    ],
+    [
+     "NHL",
+     "nhl.com",
+     "NHL",
+     "sports"
+    ],
+    [
+     "FOX Sports",
+     "foxsports.com",
+     "FOXSports",
+     "sports"
+    ],
+    [
+     "NBC Sports",
+     "nbcsports.com",
+     "NBCSports",
+     "sports"
+    ],
+    [
+     "Bleacher Report",
+     "bleacherreport.com",
+     "BleacherReport",
+     "sports"
+    ],
+    [
+     "House of Highlights",
+     "houseofhighlights.com",
+     "HouseofHighlights",
+     "sports"
+    ],
+    [
+     "Schwab Network",
+     "schwabnetwork.com",
+     "SchwabNetwork",
+     "stocks"
+    ],
+    [
+     "The Wall Street Journal",
+     "wsj.com",
+     "wsj",
+     "finance"
+    ],
+    [
+     "Bloomberg Originals",
+     "bloomberg.com/originals",
+     "business",
+     "finance"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "WIRED",
+     "wired.com",
+     "WIRED",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "OpenAI",
+     "openai.com",
+     "OpenAI",
+     "tech"
+    ],
+    [
+     "Google DeepMind",
+     "deepmind.google",
+     "googledeepmind",
+     "tech"
+    ],
+    [
+     "NVIDIA",
+     "nvidia.com",
+     "NVIDIA",
+     "tech"
+    ],
+    [
+     "Bloomberg Technology",
+     "bloomberg.com/technology",
+     "BloombergTechnology",
+     "tech"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "Mass General Brigham",
+     "massgeneralbrigham.org",
+     "MassGeneralBrigham",
+     "health"
+    ],
+    [
+     "Stanford Medicine",
+     "med.stanford.edu",
+     "StanfordMedicine",
+     "health"
+    ],
+    [
+     "CDC",
+     "cdc.gov",
+     "CDCStreamingHealth",
+     "health"
+    ],
+    [
+     "MD Anderson Cancer Center",
+     "mdanderson.org",
+     "MDAndersonCancerCenter",
+     "health"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "The Home Depot",
+     "homedepot.com",
+     "homedepot",
+     "diy"
+    ],
+    [
+     "Lowe's Home Improvement",
+     "lowes.com",
+     "loweshomeimprovement",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Bon Appétit",
+     "bonappetit.com",
+     "BonAppetit",
+     "diy"
+    ],
+    [
+     "Netflix",
+     "netflix.com",
+     "Netflix",
+     "entertainment"
+    ],
+    [
+     "Vevo",
+     "vevo.com",
+     "Vevo",
+     "entertainment"
+    ],
+    [
+     "Warner Bros. Pictures",
+     "warnerbros.com",
+     "WarnerBrosPictures",
+     "entertainment"
+    ],
+    [
+     "Universal Pictures",
+     "universalpictures.com",
+     "UniversalPictures",
+     "entertainment"
+    ],
+    [
+     "Saturday Night Live",
+     "nbc.com/saturday-night-live",
+     "SaturdayNightLive",
+     "entertainment"
+    ],
+    [
+     "The Tonight Show Starring Jimmy Fallon",
+     "tonightshow.com",
+     "FallonTonight",
+     "entertainment"
+    ],
+    [
+     "Genius",
+     "genius.com",
+     "Genius",
+     "entertainment"
+    ],
+    [
+     "Recording Academy / GRAMMYs",
+     "grammy.com",
+     "recordingacademy",
+     "entertainment"
     ]
    ]
   },
@@ -529,6 +769,126 @@
      "chinascience.cn",
      "ChinaScience",
      "tech health"
+    ],
+    [
+     "Caixin Global",
+     "caixinglobal.com",
+     "CaixinGlobal",
+     "finance"
+    ],
+    [
+     "Yicai Global",
+     "yicaiglobal.com",
+     "YicaiGlobal",
+     "stocks finance"
+    ],
+    [
+     "SCMP Business",
+     "scmp.com/business",
+     "",
+     "finance"
+    ],
+    [
+     "TechNode",
+     "technode.com",
+     "TechNode",
+     "tech"
+    ],
+    [
+     "Pandaily",
+     "pandaily.com",
+     "Pandaily",
+     "tech"
+    ],
+    [
+     "Huawei",
+     "huawei.com",
+     "Huawei",
+     "tech"
+    ],
+    [
+     "Xiaomi",
+     "mi.com",
+     "Xiaomi",
+     "tech"
+    ],
+    [
+     "iQIYI",
+     "iqiyi.com",
+     "iQIYI",
+     "entertainment"
+    ],
+    [
+     "WeTV",
+     "wetv.vip",
+     "WeTVofficial",
+     "entertainment"
+    ],
+    [
+     "Youku",
+     "youku.com",
+     "",
+     "entertainment"
+    ],
+    [
+     "Li Ziqi",
+     "liziqi.com",
+     "cnliziqi",
+     "diy"
+    ],
+    [
+     "Dianxi Xiaoge",
+     "dianxixiaoge.com",
+     "DianxiXiaoge",
+     "diy"
+    ],
+    [
+     "CCTV Sports",
+     "sports.cctv.com",
+     "",
+     "sports"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
     ]
    ]
   },
@@ -649,6 +1009,120 @@
      "hotelmatze.de",
      "HotelMatze",
      "podcasts"
+    ],
+    [
+     "DER AKTIONÄR TV",
+     "deraktionaer.tv",
+     "deraktionaertv",
+     "stocks"
+    ],
+    [
+     "Börse Frankfurt",
+     "boerse-frankfurt.de",
+     "",
+     "stocks"
+    ],
+    [
+     "finanzen.net",
+     "finanzen.net",
+     "",
+     "stocks finance"
+    ],
+    [
+     "Bundesliga",
+     "bundesliga.com",
+     "bundesliga",
+     "sports"
+    ],
+    [
+     "DAZN Deutschland",
+     "dazn.com/de-DE",
+     "",
+     "sports"
+    ],
+    [
+     "heise online",
+     "heise.de",
+     "heiseonline",
+     "tech"
+    ],
+    [
+     "COMPUTER BILD",
+     "computerbild.de",
+     "COMPUTERBILD",
+     "tech"
+    ],
+    [
+     "Charité",
+     "charite.de",
+     "",
+     "health"
+    ],
+    [
+     "NDR Visite",
+     "ndr.de/visite",
+     "",
+     "health"
+    ],
+    [
+     "Netflix Deutschland",
+     "netflix.com/de",
+     "",
+     "entertainment"
+    ],
+    [
+     "ProSieben",
+     "prosieben.de",
+     "ProSieben",
+     "entertainment"
+    ],
+    [
+     "Universal Music Deutschland",
+     "universal-music.de",
+     "",
+     "entertainment"
+    ],
+    [
+     "OBI",
+     "obi.de",
+     "",
+     "diy"
+    ],
+    [
+     "HORNBACH",
+     "hornbach.de",
+     "HORNBACH",
+     "diy"
+    ],
+    [
+     "Chefkoch",
+     "chefkoch.de",
+     "",
+     "diy"
+    ],
+    [
+     "toom Baumarkt",
+     "toom.de",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
     ]
    ]
   },
@@ -733,6 +1207,102 @@
      "oricon.co.jp",
      "oricon",
      "entertainment"
+    ],
+    [
+     "日経電子版 Nikkei",
+     "nikkei.com",
+     "nikkei",
+     "stocks finance"
+    ],
+    [
+     "Bloomberg Japan",
+     "bloomberg.co.jp",
+     "",
+     "finance"
+    ],
+    [
+     "パ・リーグTV",
+     "pacificleague.jp",
+     "PacificLeagueTV",
+     "sports"
+    ],
+    [
+     "Jリーグ",
+     "jleague.jp",
+     "",
+     "sports"
+    ],
+    [
+     "NHKスポーツ",
+     "nhk.or.jp/sports",
+     "",
+     "sports"
+    ],
+    [
+     "Impress Watch",
+     "watch.impress.co.jp",
+     "",
+     "tech"
+    ],
+    [
+     "ギズモード・ジャパン",
+     "gizmodo.jp",
+     "",
+     "tech"
+    ],
+    [
+     "国立がん研究センター",
+     "ncc.go.jp",
+     "",
+     "health"
+    ],
+    [
+     "NHK健康",
+     "nhk.or.jp/kenko",
+     "",
+     "health"
+    ],
+    [
+     "Netflix Japan",
+     "netflix.com/jp",
+     "",
+     "entertainment"
+    ],
+    [
+     "THE FIRST TAKE",
+     "thefirsttake.jp",
+     "The_FirstTake",
+     "entertainment"
+    ],
+    [
+     "東宝MOVIEチャンネル",
+     "toho.co.jp",
+     "",
+     "entertainment"
+    ],
+    [
+     "カインズ CAINZ",
+     "cainz.com",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
     ]
    ]
   },
@@ -894,6 +1464,126 @@
      "theoverlap.tv",
      "TheOverlap",
      "podcasts"
+    ],
+    [
+     "The Economist",
+     "economist.com",
+     "TheEconomist",
+     "finance"
+    ],
+    [
+     "Interactive Investor",
+     "ii.co.uk",
+     "",
+     "stocks"
+    ],
+    [
+     "AJ Bell",
+     "ajbell.co.uk",
+     "",
+     "stocks"
+    ],
+    [
+     "Hargreaves Lansdown",
+     "hl.co.uk",
+     "",
+     "stocks"
+    ],
+    [
+     "Premier League",
+     "premierleague.com",
+     "premierleague",
+     "sports"
+    ],
+    [
+     "TNT Sports",
+     "tntsports.co.uk",
+     "tntsports",
+     "sports"
+    ],
+    [
+     "Mrwhosetheboss",
+     "mrwhosetheboss.com",
+     "Mrwhosetheboss",
+     "tech"
+    ],
+    [
+     "BBC Click",
+     "bbc.co.uk/click",
+     "",
+     "tech"
+    ],
+    [
+     "NHS",
+     "nhs.uk",
+     "",
+     "health"
+    ],
+    [
+     "Great Ormond Street Hospital",
+     "gosh.nhs.uk",
+     "",
+     "health"
+    ],
+    [
+     "Guy's and St Thomas'",
+     "guysandstthomas.nhs.uk",
+     "",
+     "health"
+    ],
+    [
+     "Netflix UK & Ireland",
+     "netflix.com/gb",
+     "",
+     "entertainment"
+    ],
+    [
+     "The Graham Norton Show",
+     "bbc.co.uk/programmes/b006zxgy",
+     "",
+     "entertainment"
+    ],
+    [
+     "BRIT Awards",
+     "brits.co.uk",
+     "",
+     "entertainment"
+    ],
+    [
+     "B&Q",
+     "diy.com",
+     "",
+     "diy"
+    ],
+    [
+     "Screwfix",
+     "screwfix.com",
+     "",
+     "diy"
+    ],
+    [
+     "Jamie Oliver",
+     "jamieoliver.com",
+     "JamieOliver",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
     ]
    ]
   },
@@ -1042,6 +1732,96 @@
      "rajshamani.com",
      "RajShamani",
      "podcasts"
+    ],
+    [
+     "BCCI",
+     "bcci.tv",
+     "",
+     "sports"
+    ],
+    [
+     "Sports Tak",
+     "sportstak.com",
+     "",
+     "sports"
+    ],
+    [
+     "Trakin Tech",
+     "trakintech.com",
+     "TrakinTech",
+     "tech"
+    ],
+    [
+     "Beebom",
+     "beebom.com",
+     "Beebom",
+     "tech"
+    ],
+    [
+     "Apollo Hospitals",
+     "apollohospitals.com",
+     "",
+     "health"
+    ],
+    [
+     "Medanta",
+     "medanta.org",
+     "",
+     "health"
+    ],
+    [
+     "Max Healthcare",
+     "maxhealthcare.in",
+     "",
+     "health"
+    ],
+    [
+     "Zee Music Company",
+     "zeemusiccompany.com",
+     "zeemusiccompany",
+     "entertainment"
+    ],
+    [
+     "Netflix India",
+     "netflix.com/in",
+     "",
+     "entertainment"
+    ],
+    [
+     "Sony Music India",
+     "sonymusic.co.in",
+     "sonymusicindia",
+     "entertainment"
+    ],
+    [
+     "Kabita's Kitchen",
+     "kabitaskitchen.com",
+     "KabitasKitchen",
+     "diy"
+    ],
+    [
+     "Your Food Lab",
+     "yourfoodlab.com",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
     ]
    ]
   },
@@ -1148,6 +1928,102 @@
      "konbini.com",
      "KonbiniFR",
      "entertainment social"
+    ],
+    [
+     "Zone Bourse",
+     "zonebourse.com",
+     "",
+     "stocks"
+    ],
+    [
+     "Boursorama",
+     "boursorama.com",
+     "",
+     "stocks"
+    ],
+    [
+     "Ligue 1",
+     "ligue1.com",
+     "",
+     "sports"
+    ],
+    [
+     "CANAL+ Sport",
+     "canalplus.com/sport",
+     "",
+     "sports"
+    ],
+    [
+     "Numerama",
+     "numerama.com",
+     "",
+     "tech"
+    ],
+    [
+     "Micode",
+     "micode.fr",
+     "Micode",
+     "tech"
+    ],
+    [
+     "AP-HP",
+     "aphp.fr",
+     "",
+     "health"
+    ],
+    [
+     "Allô Docteurs",
+     "allodocteurs.fr",
+     "",
+     "health"
+    ],
+    [
+     "Netflix France",
+     "netflix.com/fr",
+     "",
+     "entertainment"
+    ],
+    [
+     "AlloCiné",
+     "allocine.fr",
+     "",
+     "entertainment"
+    ],
+    [
+     "NRJ",
+     "nrj.fr",
+     "",
+     "entertainment"
+    ],
+    [
+     "Leroy Merlin France",
+     "leroymerlin.fr",
+     "",
+     "diy"
+    ],
+    [
+     "Castorama",
+     "castorama.fr",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
     ]
    ]
   },
@@ -1218,6 +2094,114 @@
      "wylsa.com",
      "Wylsacom",
      "tech"
+    ],
+    [
+     "Т—Ж (Т-Банк Журнал)",
+     "journal.tinkoff.ru",
+     "",
+     "finance"
+    ],
+    [
+     "БКС Мир инвестиций",
+     "bcs.ru",
+     "",
+     "stocks"
+    ],
+    [
+     "Финам",
+     "finam.ru",
+     "",
+     "stocks"
+    ],
+    [
+     "Sports.ru",
+     "sports.ru",
+     "",
+     "sports"
+    ],
+    [
+     "Rozetked",
+     "rozetked.me",
+     "Rozetked",
+     "tech"
+    ],
+    [
+     "iXBT.com",
+     "ixbt.com",
+     "",
+     "tech"
+    ],
+    [
+     "Доктор Комаровский",
+     "komarovskiy.net",
+     "",
+     "health"
+    ],
+    [
+     "Кинопоиск",
+     "kinopoisk.ru",
+     "",
+     "entertainment"
+    ],
+    [
+     "Comedy Club",
+     "comedyclub.ru",
+     "",
+     "entertainment"
+    ],
+    [
+     "Гараж 54",
+     "garage54.ru",
+     "",
+     "diy"
+    ],
+    [
+     "Сталик Ханкишиев",
+     "stalic.ru",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
     ]
    ]
   },
@@ -1312,6 +2296,102 @@
      "raiplay.it/raikids",
      "RaiKids",
      "children"
+    ],
+    [
+     "Milano Finanza",
+     "milanofinanza.it",
+     "",
+     "stocks finance"
+    ],
+    [
+     "Borsa Italiana",
+     "borsaitaliana.it",
+     "",
+     "stocks"
+    ],
+    [
+     "Lega Serie A",
+     "legaseriea.it",
+     "",
+     "sports"
+    ],
+    [
+     "Andrea Galeazzi",
+     "andreagaleazzi.com",
+     "",
+     "tech"
+    ],
+    [
+     "Humanitas",
+     "humanitas.it",
+     "",
+     "health"
+    ],
+    [
+     "Ospedale Bambino Gesù",
+     "ospedalebambinogesu.it",
+     "",
+     "health"
+    ],
+    [
+     "Netflix Italia",
+     "netflix.com/it",
+     "",
+     "entertainment"
+    ],
+    [
+     "Radio Italia",
+     "radioitalia.it",
+     "",
+     "entertainment"
+    ],
+    [
+     "Leroy Merlin Italia",
+     "leroymerlin.it",
+     "",
+     "diy"
+    ],
+    [
+     "Fatto in casa da Benedetta",
+     "fattoincasadabenedetta.it",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -1411,6 +2491,108 @@
      "podpah.com.br",
      "Podpah",
      "podcasts"
+    ],
+    [
+     "Valor Econômico",
+     "valor.globo.com",
+     "",
+     "finance"
+    ],
+    [
+     "Me Poupe!",
+     "mepoupe.com",
+     "",
+     "finance"
+    ],
+    [
+     "Primo Rico",
+     "primorico.com.br",
+     "",
+     "stocks"
+    ],
+    [
+     "CazéTV",
+     "cazetv.com.br",
+     "CazeTV",
+     "sports"
+    ],
+    [
+     "TNT Sports Brasil",
+     "tntsports.com.br",
+     "",
+     "sports"
+    ],
+    [
+     "Canaltech",
+     "canaltech.com.br",
+     "",
+     "tech"
+    ],
+    [
+     "Olhar Digital",
+     "olhardigital.com.br",
+     "",
+     "tech"
+    ],
+    [
+     "Hospital Israelita Albert Einstein",
+     "einstein.br",
+     "",
+     "health"
+    ],
+    [
+     "Hospital Sírio-Libanês",
+     "hospitalsiriolibanes.org.br",
+     "",
+     "health"
+    ],
+    [
+     "Netflix Brasil",
+     "netflix.com/br",
+     "",
+     "entertainment"
+    ],
+    [
+     "Globoplay",
+     "globoplay.globo.com",
+     "",
+     "entertainment"
+    ],
+    [
+     "Som Livre",
+     "somlivre.com",
+     "",
+     "entertainment"
+    ],
+    [
+     "Manual do Mundo",
+     "manualdomundo.com.br",
+     "manualdomundo",
+     "diy"
+    ],
+    [
+     "Leroy Merlin Brasil",
+     "leroymerlin.com.br",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
     ]
    ]
   },
@@ -1508,6 +2690,78 @@
      "spittinchiclets.com",
      "SpittinChiclets",
      "podcasts"
+    ],
+    [
+     "Financial Post",
+     "financialpost.com",
+     "",
+     "finance"
+    ],
+    [
+     "Unbox Therapy",
+     "unboxtherapy.com",
+     "unboxtherapy",
+     "tech"
+    ],
+    [
+     "Linus Tech Tips",
+     "linustechtips.com",
+     "LinusTechTips",
+     "tech"
+    ],
+    [
+     "SickKids",
+     "sickkids.ca",
+     "",
+     "health"
+    ],
+    [
+     "University Health Network",
+     "uhn.ca",
+     "",
+     "health"
+    ],
+    [
+     "CBC Music",
+     "cbc.ca/music",
+     "",
+     "entertainment"
+    ],
+    [
+     "JUNO Awards",
+     "junoawards.ca",
+     "",
+     "entertainment"
+    ],
+    [
+     "Canadian Tire",
+     "canadiantire.ca",
+     "",
+     "diy"
+    ],
+    [
+     "The Home Depot Canada",
+     "homedepot.ca",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
     ]
    ]
   },
@@ -1630,6 +2884,108 @@
      "mnet.com",
      "MnetKpop",
      "entertainment"
+    ],
+    [
+     "삼프로TV",
+     "3protv.com",
+     "",
+     "stocks"
+    ],
+    [
+     "매일경제",
+     "mk.co.kr",
+     "",
+     "finance"
+    ],
+    [
+     "KBO",
+     "koreabaseball.com",
+     "",
+     "sports"
+    ],
+    [
+     "UnderKG",
+     "underkg.co.kr",
+     "",
+     "tech"
+    ],
+    [
+     "Samsung",
+     "samsung.com",
+     "Samsung",
+     "tech"
+    ],
+    [
+     "서울아산병원",
+     "amc.seoul.kr",
+     "",
+     "health"
+    ],
+    [
+     "삼성서울병원",
+     "samsunghospital.com",
+     "",
+     "health"
+    ],
+    [
+     "세브란스병원",
+     "sev.severance.healthcare",
+     "",
+     "health"
+    ],
+    [
+     "Netflix Korea",
+     "netflix.com/kr",
+     "",
+     "entertainment"
+    ],
+    [
+     "JTBC Entertainment",
+     "jtbc.co.kr",
+     "",
+     "entertainment"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
     ]
    ]
   },
@@ -1729,6 +3085,114 @@
      "escorpiondorado.mx",
      "ElEscorpionDorado",
      "podcasts"
+    ],
+    [
+     "El Financiero",
+     "elfinanciero.com.mx",
+     "",
+     "stocks finance"
+    ],
+    [
+     "Liga MX",
+     "ligamx.net",
+     "",
+     "sports"
+    ],
+    [
+     "Xataka México",
+     "xataka.com.mx",
+     "",
+     "tech"
+    ],
+    [
+     "Tecnonauta",
+     "tecnonauta.com",
+     "",
+     "tech"
+    ],
+    [
+     "IMSS",
+     "imss.gob.mx",
+     "",
+     "health"
+    ],
+    [
+     "Netflix Latinoamérica",
+     "netflix.com/mx",
+     "",
+     "entertainment"
+    ],
+    [
+     "Kiwilimón",
+     "kiwilimon.com",
+     "",
+     "diy"
+    ],
+    [
+     "The Home Depot México",
+     "homedepot.com.mx",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -1820,6 +3284,114 @@
      "shamelesspod.com",
      "ShamelessPodcast",
      "podcasts"
+    ],
+    [
+     "ausbiz",
+     "ausbiz.com.au",
+     "",
+     "stocks"
+    ],
+    [
+     "AFL",
+     "afl.com.au",
+     "",
+     "sports"
+    ],
+    [
+     "NRL",
+     "nrl.com",
+     "",
+     "sports"
+    ],
+    [
+     "CHOICE",
+     "choice.com.au",
+     "",
+     "tech"
+    ],
+    [
+     "The Royal Children's Hospital",
+     "rch.org.au",
+     "",
+     "health"
+    ],
+    [
+     "healthdirect",
+     "healthdirect.gov.au",
+     "",
+     "health"
+    ],
+    [
+     "Netflix ANZ",
+     "netflix.com/au",
+     "",
+     "entertainment"
+    ],
+    [
+     "Bunnings Warehouse",
+     "bunnings.com.au",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -1931,6 +3503,126 @@
      "lapijaylaquinqui.com",
      "LaPijayLaQuinqui",
      "podcasts"
+    ],
+    [
+     "Cinco Días",
+     "cincodias.elpais.com",
+     "",
+     "stocks finance"
+    ],
+    [
+     "Intereconomía",
+     "intereconomia.com",
+     "",
+     "stocks"
+    ],
+    [
+     "LaLiga",
+     "laliga.com",
+     "LaLiga",
+     "sports"
+    ],
+    [
+     "Topes de Gama",
+     "topesdegama.com",
+     "",
+     "tech"
+    ],
+    [
+     "Hospital Clínic Barcelona",
+     "clinicbarcelona.org",
+     "",
+     "health"
+    ],
+    [
+     "Quirónsalud",
+     "quironsalud.com",
+     "",
+     "health"
+    ],
+    [
+     "Netflix España",
+     "netflix.com/es",
+     "",
+     "entertainment"
+    ],
+    [
+     "El Hormiguero",
+     "antena3.com/programas/el-hormiguero",
+     "",
+     "entertainment"
+    ],
+    [
+     "Leroy Merlin España",
+     "leroymerlin.es",
+     "",
+     "diy"
+    ],
+    [
+     "Karlos Arguiñano",
+     "hogarmania.com",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2001,6 +3693,108 @@
      "bloomberght.com",
      "BloombergHT",
      "stocks finance"
+    ],
+    [
+     "TRT Spor",
+     "trtspor.com.tr",
+     "",
+     "sports"
+    ],
+    [
+     "ShiftDelete.Net",
+     "shiftdelete.net",
+     "",
+     "tech"
+    ],
+    [
+     "Acıbadem",
+     "acibadem.com.tr",
+     "",
+     "health"
+    ],
+    [
+     "TRT 1",
+     "trt1.com.tr",
+     "",
+     "entertainment"
+    ],
+    [
+     "Netflix Türkiye",
+     "netflix.com/tr",
+     "",
+     "entertainment"
+    ],
+    [
+     "Refika'nın Mutfağı",
+     "refika.com",
+     "",
+     "diy"
+    ],
+    [
+     "Koçtaş",
+     "koctas.com.tr",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2071,6 +3865,102 @@
      "vidio.com/sports",
      "VidioSport",
      "sports"
+    ],
+    [
+     "IDX Channel",
+     "idxchannel.com",
+     "",
+     "stocks"
+    ],
+    [
+     "Jagat Review",
+     "jagatreview.com",
+     "",
+     "tech"
+    ],
+    [
+     "Siloam Hospitals",
+     "siloamhospitals.com",
+     "",
+     "health"
+    ],
+    [
+     "Kementerian Kesehatan RI",
+     "kemkes.go.id",
+     "",
+     "health"
+    ],
+    [
+     "Netflix Indonesia",
+     "netflix.com/id",
+     "",
+     "entertainment"
+    ],
+    [
+     "Devina Hermawan",
+     "devinahermawan.com",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2142,6 +4032,108 @@
      "npo.nl/zapp",
      "NPOZapp",
      "children teens"
+    ],
+    [
+     "BNR Nieuwsradio",
+     "bnr.nl",
+     "",
+     "finance"
+    ],
+    [
+     "Ziggo Sport",
+     "ziggosport.nl",
+     "",
+     "sports"
+    ],
+    [
+     "Erasmus MC",
+     "erasmusmc.nl",
+     "",
+     "health"
+    ],
+    [
+     "UMC Utrecht",
+     "umcutrecht.nl",
+     "",
+     "health"
+    ],
+    [
+     "Netflix Nederland",
+     "netflix.com/nl",
+     "",
+     "entertainment"
+    ],
+    [
+     "Praxis",
+     "praxis.nl",
+     "",
+     "diy"
+    ],
+    [
+     "Allerhande",
+     "ah.nl/allerhande",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2196,6 +4188,96 @@
      "alarabiya.net/aswaq",
      "AlArabiyaBusiness",
      "stocks finance"
+    ],
+    [
+     "Argaam",
+     "argaam.com",
+     "",
+     "stocks finance"
+    ],
+    [
+     "Saudi Pro League",
+     "spl.com.sa",
+     "",
+     "sports"
+    ],
+    [
+     "King Faisal Specialist Hospital",
+     "kfshrc.edu.sa",
+     "",
+     "health"
+    ],
+    [
+     "MBC",
+     "mbc.net",
+     "",
+     "entertainment"
+    ],
+    [
+     "Shahid",
+     "shahid.mbc.net",
+     "",
+     "entertainment"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2255,6 +4337,96 @@
      "handelszeitung.ch",
      "",
      "stocks finance"
+    ],
+    [
+     "cash.ch",
+     "cash.ch",
+     "",
+     "stocks finance"
+    ],
+    [
+     "SRF Sport",
+     "srf.ch/sport",
+     "",
+     "sports"
+    ],
+    [
+     "Digitec Galaxus",
+     "galaxus.ch",
+     "",
+     "tech"
+    ],
+    [
+     "Universitätsspital Zürich",
+     "usz.ch",
+     "",
+     "health"
+    ],
+    [
+     "Betty Bossi",
+     "bettybossi.ch",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2300,6 +4472,90 @@
      "rte.ie/rtejr",
      "RTEjr",
      "children"
+    ],
+    [
+     "The 42",
+     "the42.ie",
+     "",
+     "sports"
+    ],
+    [
+     "HSE Ireland",
+     "hse.ie",
+     "",
+     "health"
+    ],
+    [
+     "The Late Late Show",
+     "rte.ie/entertainment/latelateshow",
+     "",
+     "entertainment"
+    ],
+    [
+     "Woodie's",
+     "woodies.ie",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2344,6 +4600,108 @@
      "moneyweb.co.za",
      "Moneyweb",
      "stocks finance"
+    ],
+    [
+     "CNBC Africa",
+     "cnbcafrica.com",
+     "",
+     "stocks finance"
+    ],
+    [
+     "Business Day TV",
+     "businessday.co.za",
+     "",
+     "finance"
+    ],
+    [
+     "MyBroadband",
+     "mybroadband.co.za",
+     "",
+     "tech"
+    ],
+    [
+     "TechCentral",
+     "techcentral.co.za",
+     "",
+     "tech"
+    ],
+    [
+     "Netcare",
+     "netcare.co.za",
+     "",
+     "health"
+    ],
+    [
+     "Showmax",
+     "showmax.com",
+     "",
+     "entertainment"
+    ],
+    [
+     "Builders Warehouse",
+     "builders.co.za",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2394,6 +4752,102 @@
      "pulse.ng",
      "PulseNigeria",
      "entertainment"
+    ],
+    [
+     "BusinessDay Nigeria",
+     "businessday.ng",
+     "",
+     "finance"
+    ],
+    [
+     "TechCabal",
+     "techcabal.com",
+     "",
+     "tech"
+    ],
+    [
+     "Techpoint Africa",
+     "techpoint.africa",
+     "",
+     "tech"
+    ],
+    [
+     "NCDC",
+     "ncdc.gov.ng",
+     "",
+     "health"
+    ],
+    [
+     "Netflix Naija",
+     "netflix.com/ng",
+     "",
+     "entertainment"
+    ],
+    [
+     "Sisi Yemmie",
+     "sisiyemmie.com",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2444,6 +4898,108 @@
      "entertainment.abs-cbn.com",
      "ABSCBNEntertainment",
      "entertainment"
+    ],
+    [
+     "BusinessWorld",
+     "bworldonline.com",
+     "",
+     "finance"
+    ],
+    [
+     "PBA",
+     "pba.ph",
+     "",
+     "sports"
+    ],
+    [
+     "St. Luke's Medical Center",
+     "stlukes.com.ph",
+     "",
+     "health"
+    ],
+    [
+     "Department of Health",
+     "doh.gov.ph",
+     "",
+     "health"
+    ],
+    [
+     "GMA Network",
+     "gmanetwork.com",
+     "gmanetwork",
+     "entertainment"
+    ],
+    [
+     "Netflix Philippines",
+     "netflix.com/ph",
+     "",
+     "entertainment"
+    ],
+    [
+     "Panlasang Pinoy",
+     "panlasangpinoy.com",
+     "",
+     "diy"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2475,6 +5031,104 @@
      "united24media.com",
      "United24media"
     ]
+   ],
+   "topical": [
+    [
+     "Forbes Ukraine",
+     "forbes.ua",
+     "",
+     "finance"
+    ],
+    [
+     "Мінфін",
+     "minfin.com.ua",
+     "",
+     "stocks"
+    ],
+    [
+     "Setanta Sports Ukraine",
+     "setantasports.com/uk",
+     "",
+     "sports"
+    ],
+    [
+     "ITC.ua",
+     "itc.ua",
+     "",
+     "tech"
+    ],
+    [
+     "Доктор Комаровський",
+     "komarovskiy.net/ua",
+     "",
+     "health"
+    ],
+    [
+     "Квартал 95",
+     "kvartal95.com",
+     "",
+     "entertainment"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
+    ]
    ]
   },
   "IL": {
@@ -2505,6 +5159,116 @@
      "kan.org.il",
      "kannews"
     ]
+   ],
+   "topical": [
+    [
+     "Globes",
+     "globes.co.il",
+     "",
+     "stocks finance"
+    ],
+    [
+     "TheMarker",
+     "themarker.com",
+     "",
+     "finance"
+    ],
+    [
+     "Sport5",
+     "sport5.co.il",
+     "",
+     "sports"
+    ],
+    [
+     "ONE",
+     "one.co.il",
+     "",
+     "sports"
+    ],
+    [
+     "Geektime",
+     "geektime.co.il",
+     "",
+     "tech"
+    ],
+    [
+     "Sheba Medical Center",
+     "shebaonline.org",
+     "",
+     "health"
+    ],
+    [
+     "Hadassah Medical Center",
+     "hadassah.org.il",
+     "",
+     "health"
+    ],
+    [
+     "Keshet 12",
+     "mako.co.il",
+     "",
+     "entertainment"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
+    ]
    ]
   },
   "IR": {
@@ -2525,6 +5289,92 @@
      "manototv.com",
      "manototv"
     ]
+   ],
+   "topical": [
+    [
+     "Varzesh3",
+     "varzesh3.com",
+     "",
+     "sports"
+    ],
+    [
+     "Zoomit",
+     "zoomit.ir",
+     "",
+     "tech"
+    ],
+    [
+     "Radio Javan",
+     "radiojavan.com",
+     "",
+     "entertainment"
+    ],
+    [
+     "Manoto",
+     "manototv.com",
+     "",
+     "entertainment"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
+    ]
    ]
   },
   "VE": {
@@ -2544,6 +5394,86 @@
      "Globovisión",
      "globovision.com",
      "Globovision"
+    ]
+   ],
+   "topical": [
+    [
+     "Banca y Negocios",
+     "bancaynegocios.com",
+     "",
+     "finance"
+    ],
+    [
+     "Meridiano",
+     "meridiano.net",
+     "",
+     "sports"
+    ],
+    [
+     "Venevisión",
+     "venevision.com",
+     "",
+     "entertainment"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   },
@@ -2569,6 +5499,104 @@
      "Noticias RCN",
      "noticiasrcn.com",
      "NoticiasRCN"
+    ]
+   ],
+   "topical": [
+    [
+     "Valora Analitik",
+     "valoraanalitik.com",
+     "",
+     "stocks finance"
+    ],
+    [
+     "La República",
+     "larepublica.co",
+     "",
+     "finance"
+    ],
+    [
+     "Win Sports",
+     "winsports.co",
+     "",
+     "sports"
+    ],
+    [
+     "ENTER.CO",
+     "enter.co",
+     "",
+     "tech"
+    ],
+    [
+     "Fundación Santa Fe de Bogotá",
+     "fsfb.org.co",
+     "",
+     "health"
+    ],
+    [
+     "Caracol Televisión",
+     "caracoltv.com",
+     "",
+     "entertainment"
+    ],
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ],
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ],
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ],
+    [
+     "5-Minute Crafts",
+     "5-minute-crafts.com",
+     "5MinuteCraftsYouTube",
+     "diy"
+    ],
+    [
+     "ChrisFix",
+     "chrisfix.com",
+     "ChrisFix",
+     "diy"
+    ],
+    [
+     "Home RenoVision DIY",
+     "homerenovision.com",
+     "HomeRenoVisionDIY",
+     "diy"
+    ],
+    [
+     "Howcast",
+     "howcast.com",
+     "Howcast",
+     "diy"
+    ],
+    [
+     "Marques Brownlee",
+     "mkbhd.com",
+     "mkbhd",
+     "tech"
+    ],
+    [
+     "Two Minute Papers",
+     "twominutepapers.com",
+     "TwoMinutePapers",
+     "tech"
+    ],
+    [
+     "TechCrunch",
+     "techcrunch.com",
+     "TechCrunch",
+     "tech"
     ]
    ]
   }
@@ -2603,6 +5631,26 @@
      "news12.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "NewYork-Presbyterian",
+     "nyp.org",
+     "NewYorkPresbyterian",
+     "health"
+    ],
+    [
+     "Mount Sinai",
+     "mountsinai.org",
+     "MountSinaiNYC",
+     "health"
+    ],
+    [
+     "NYU Langone Health",
+     "nyulangone.org",
+     "NYULangone",
+     "health"
+    ]
    ]
   },
   {
@@ -2623,6 +5671,26 @@
      "WKBW 7",
      "wkbw.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "NewYork-Presbyterian",
+     "nyp.org",
+     "NewYorkPresbyterian",
+     "health"
+    ],
+    [
+     "Mount Sinai",
+     "mountsinai.org",
+     "MountSinaiNYC",
+     "health"
+    ],
+    [
+     "NYU Langone Health",
+     "nyulangone.org",
+     "NYULangone",
+     "health"
     ]
    ]
   },
@@ -2650,6 +5718,20 @@
      "foxla.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Cedars-Sinai",
+     "cedars-sinai.org",
+     "CedarsSinai",
+     "health"
+    ],
+    [
+     "UCLA Health",
+     "uclahealth.org",
+     "UCLAHealth",
+     "health"
+    ]
    ]
   },
   {
@@ -2676,6 +5758,20 @@
      "kron4.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "UCSF Health",
+     "ucsfhealth.org",
+     "UCSFHealth",
+     "health"
+    ],
+    [
+     "Stanford Medicine",
+     "med.stanford.edu",
+     "StanfordMedicine",
+     "health"
+    ]
    ]
   },
   {
@@ -2697,6 +5793,14 @@
      "fox5sandiego.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "UC San Diego Health",
+     "health.ucsd.edu",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -2717,6 +5821,14 @@
      "FOX40",
      "fox40.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "UC Davis Health",
+     "health.ucdavis.edu",
+     "",
+     "health"
     ]
    ]
   },
@@ -2744,6 +5856,20 @@
      "fox32chicago.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Northwestern Medicine",
+     "nm.org",
+     "NorthwesternMedicine",
+     "health"
+    ],
+    [
+     "Rush University Medical Center",
+     "rush.edu",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -2765,6 +5891,20 @@
      "fox29.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Penn Medicine",
+     "pennmedicine.org",
+     "PennMedicine",
+     "health"
+    ],
+    [
+     "Children's Hospital of Philadelphia",
+     "chop.edu",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -2780,6 +5920,14 @@
      "WPXI 11",
      "wpxi.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "UPMC",
+     "upmc.com",
+     "UPMC",
+     "health"
     ]
    ]
   },
@@ -2801,6 +5949,14 @@
      "FOX 4 Dallas",
      "fox4news.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "UT Southwestern Medical Center",
+     "utsouthwestern.edu",
+     "",
+     "health"
     ]
    ]
   },
@@ -2828,6 +5984,20 @@
      "fox26houston.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Houston Methodist",
+     "houstonmethodist.org",
+     "HoustonMethodist",
+     "health"
+    ],
+    [
+     "MD Anderson Cancer Center",
+     "mdanderson.org",
+     "MDAndersonCancerCenter",
+     "health"
+    ]
    ]
   },
   {
@@ -2843,6 +6013,14 @@
      "KENS 5",
      "kens5.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "University Health",
+     "universityhealth.com",
+     "",
+     "health"
     ]
    ]
   },
@@ -2864,6 +6042,14 @@
      "FOX 7 Austin",
      "fox7austin.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Dell Children's",
+     "dellchildrens.net",
+     "",
+     "health"
     ]
    ]
   },
@@ -2891,6 +6077,20 @@
      "wjla.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "MedStar Health",
+     "medstarhealth.org",
+     "",
+     "health"
+    ],
+    [
+     "Children's National Hospital",
+     "childrensnational.org",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -2917,6 +6117,14 @@
      "atlantanewsfirst.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Emory Healthcare",
+     "emoryhealthcare.org",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -2937,6 +6145,20 @@
      "WSVN 7",
      "wsvn.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Jackson Health System",
+     "jacksonhealth.org",
+     "",
+     "health"
+    ],
+    [
+     "Baptist Health South Florida",
+     "baptisthealth.net",
+     "",
+     "health"
     ]
    ]
   },
@@ -2964,6 +6186,14 @@
      "fox35orlando.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "AdventHealth",
+     "adventhealth.com",
+     "AdventHealth",
+     "health"
+    ]
    ]
   },
   {
@@ -2990,6 +6220,14 @@
      "abcactionnews.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Moffitt Cancer Center",
+     "moffitt.org",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -3010,6 +6248,20 @@
      "Action News Jax",
      "actionnewsjax.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Jackson Health System",
+     "jacksonhealth.org",
+     "",
+     "health"
+    ],
+    [
+     "Baptist Health South Florida",
+     "baptisthealth.net",
+     "",
+     "health"
     ]
    ]
   },
@@ -3037,6 +6289,20 @@
      "whdh.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Mass General Brigham",
+     "massgeneralbrigham.org",
+     "MassGeneralBrigham",
+     "health"
+    ],
+    [
+     "Boston Children's Hospital",
+     "childrenshospital.org",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -3062,6 +6328,14 @@
      "FOX 10 Phoenix",
      "fox10phoenix.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Banner Health",
+     "bannerhealth.com",
+     "BannerHealth",
+     "health"
     ]
    ]
   },
@@ -3089,6 +6363,14 @@
      "fox13seattle.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "UW Medicine",
+     "uwmedicine.org",
+     "UWMedicine",
+     "health"
+    ]
    ]
   },
   {
@@ -3115,6 +6397,14 @@
      "kptv.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "OHSU",
+     "ohsu.edu",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -3135,6 +6425,14 @@
      "FOX31 Denver",
      "kdvr.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "UCHealth",
+     "uchealth.org",
+     "",
+     "health"
     ]
    ]
   },
@@ -3162,6 +6460,14 @@
      "fox5vegas.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "UMC Southern Nevada",
+     "umcsn.com",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -3182,6 +6488,14 @@
      "FOX 13 Utah",
      "fox13now.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Intermountain Health",
+     "intermountainhealthcare.org",
+     "",
+     "health"
     ]
    ]
   },
@@ -3204,6 +6518,14 @@
      "fox9.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Mayo Clinic",
+     "mayoclinic.org",
+     "mayoclinic",
+     "health"
+    ]
    ]
   },
   {
@@ -3225,6 +6547,20 @@
      "fox2detroit.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Henry Ford Health",
+     "henryford.com",
+     "HenryFordHealth",
+     "health"
+    ],
+    [
+     "Michigan Medicine",
+     "michiganmedicine.org",
+     "MichiganMedicine",
+     "health"
+    ]
    ]
   },
   {
@@ -3240,6 +6576,20 @@
      "13 ON YOUR SIDE",
      "wzzm13.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Henry Ford Health",
+     "henryford.com",
+     "HenryFordHealth",
+     "health"
+    ],
+    [
+     "Michigan Medicine",
+     "michiganmedicine.org",
+     "MichiganMedicine",
+     "health"
     ]
    ]
   },
@@ -3262,6 +6612,14 @@
      "fox8.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ]
    ]
   },
   {
@@ -3282,6 +6640,14 @@
      "ABC 6",
      "abc6onyourside.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Ohio State Wexner Medical Center",
+     "wexnermedical.osu.edu",
+     "",
+     "health"
     ]
    ]
   },
@@ -3304,6 +6670,14 @@
      "local12.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Cleveland Clinic",
+     "clevelandclinic.org",
+     "ClevelandClinic",
+     "health"
+    ]
    ]
   },
   {
@@ -3324,6 +6698,14 @@
      "KMOV 4",
      "kmov.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "BJC HealthCare",
+     "bjc.org",
+     "",
+     "health"
     ]
    ]
   },
@@ -3351,6 +6733,14 @@
      "kctv5.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "The University of Kansas Health System",
+     "kansashealthsystem.com",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -3372,6 +6762,14 @@
      "fox59.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "IU Health",
+     "iuhealth.org",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -3392,6 +6790,14 @@
      "FOX6 Milwaukee",
      "fox6now.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Froedtert & Medical College of Wisconsin",
+     "froedtert.com",
+     "",
+     "health"
     ]
    ]
   },
@@ -3419,6 +6825,14 @@
      "fox17.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Vanderbilt University Medical Center",
+     "vumc.org",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -3439,6 +6853,14 @@
      "Local 24",
      "localmemphis.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "St. Jude Children's Research Hospital",
+     "stjude.org",
+     "stjude",
+     "health"
     ]
    ]
   },
@@ -3466,6 +6888,14 @@
      "qcnews.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Atrium Health",
+     "atriumhealth.org",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -3486,6 +6916,14 @@
      "CBS 17",
      "cbs17.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Duke Health",
+     "dukehealth.org",
+     "DukeHealth",
+     "health"
     ]
    ]
   },
@@ -3508,6 +6946,14 @@
      "foxbaltimore.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Johns Hopkins Medicine",
+     "hopkinsmedicine.org",
+     "JohnsHopkinsMedicine",
+     "health"
+    ]
    ]
   },
   {
@@ -3528,6 +6974,14 @@
      "FOX 8 Live",
      "fox8live.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "Ochsner Health",
+     "ochsner.org",
+     "",
+     "health"
     ]
    ]
   },
@@ -3571,6 +7025,14 @@
      "whas11.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Norton Healthcare",
+     "nortonhealthcare.com",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -3591,6 +7053,14 @@
      "WVTM 13",
      "wvtm13.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "UAB Medicine",
+     "uabmedicine.org",
+     "",
+     "health"
     ]
    ]
   },
@@ -3655,6 +7125,14 @@
      "3newsnow.com",
      ""
     ]
+   ],
+   "topical": [
+    [
+     "Nebraska Medicine",
+     "nebraskamed.com",
+     "",
+     "health"
+    ]
    ]
   },
   {
@@ -3696,6 +7174,14 @@
      "KHON 2",
      "khon2.com",
      ""
+    ]
+   ],
+   "topical": [
+    [
+     "The Queen's Health System",
+     "queens.org",
+     "",
+     "health"
     ]
    ]
   },
