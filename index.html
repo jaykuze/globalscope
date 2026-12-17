@@ -2141,11 +2141,10 @@ const pop = {
     if (!dm) f.addEventListener('load', () => { [300, 1200, 3000].forEach(ms => setTimeout(() => { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); sound.cmd(f, 'playVideo'); }, ms)); });
     box.append(f);
     // the card's preview stops; everything else keeps previewing at random, with no sound
-    if (current === c) stop();
     this.open = true; this.card = c;
     mode = 'random'; rowTrack = null; rowAuto = false;
     main.hush('pop'); sound.duck(true);
-    if (current) { const pf = current.querySelector('iframe'); if (pf) sound.cmd(pf, 'mute'); const tv = current.querySelector('video.tgv'); if (tv) tv.muted = true; }
+    stop();   // whatever was previewing with sound stops; the silent random previews start fresh around the player
     // grow out of the card
     const from = c.getBoundingClientRect();
     this.el.style.transition = 'none';
