@@ -5,7 +5,7 @@
 // outlet gets its Tranco popularity rank. The GitHub workflow downloads it.
 import { talkedAbout, COUNTRIES } from './talked-about.mjs';
 import { trends, viralRow, youtubePopular } from './viral.mjs';
-import { topNews } from './top-viral.mjs';
+import { topNews, topToday } from './top-viral.mjs';
 import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
@@ -426,17 +426,14 @@ for (const [n, m] of cfg.local.entries()) {
   await write(file, { updated, rankSource, outlets: outs });
 }
 
-// the most-watched news videos worldwide (English, top 300; the page plays the top 200), for the three big videos at the top of the site
+// the most-viewed videos today of any kind (top 300 played, the rest spares), for the three big videos
 {
-  const NEWSY = new Set(['stocks', 'finance']);
-  const news = [];
-  for (const [code, outs] of Object.entries(national)) for (const o of outs) {
-    if (o.viral || (o.topical || []).some(t => !NEWSY.has(t))) continue;
-    for (const st of o.stories || []) news.push({ ...st, outlet: st.outlet || o.name, country: code });
-  }
-  const top = topNews(news.filter(x => isEnglish(x.title)), 300);   // the page plays the top 200 (the rest are spares)
-  if (top.length) await write('data/top-viral.json', { updated, rankedBy: 'views in the last 24 hours (YouTube view counts), news outlets only, videos from the last week', videos: top });
-  console.log(`Top news: ${top.length} videos from ${news.length} news stories`);
+  const every = [];
+  for (const outs of Object.values(national)) for (const o of outs) if (!o.viral) for (const st of o.stories || []) every.push({ ...st, outlet: st.outlet || o.name });
+  for (const list of Object.values(stateNews)) every.push(...list);
+  const top = await topToday(every, isEnglish, 400);
+  if (top.length) await write('data/top-viral.json', { updated, rankedBy: 'views in the last 24 hours: YouTube 24-hour charts (kworb.net) and YouTube view counts of every channel the site follows', videos: top });
+  console.log(`Top today: ${top.length} videos`);
 }
 // Tailored to where a visitor is: the most-watched English news videos today for each country, and
 // for each US state from its local stations (the page adds the country's and the world's after them)
@@ -457,12 +454,12 @@ for (const [n, m] of cfg.local.entries()) {
 // Topic tabs on the Global page: each country's own specialist channels for that subject (sports
 // networks, business TV, hospitals...), its most-watched videos today first, countries ranked the same way
 {
-  const TOPIC_TABS = ['sports', 'stocks', 'finance', 'tech', 'health', 'diy', 'entertainment', 'podcasts'];
+  const TOPIC_TABS = ['sports', 'stocks', 'finance', 'tech', 'health', 'diy', 'entertainment', 'podcasts', 'social'];
   const slim = ({ vh, desc, ...x }) => ({ ...x, desc: (desc || '').slice(0, 120) });
   for (const topic of TOPIC_TABS) {
     const rows = [];
     for (const [code, outs] of Object.entries(national)) {
-      const own = outs.filter(o => (o.topical || []).includes(topic));
+      const own = topic === 'social' ? outs.filter(o => !o.viral) : outs.filter(o => (o.topical || []).includes(topic));   // Social media: everything, most-watched today
       const seen = new Set(), stories = [];
       for (const o of own) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id)) { seen.add(x.id); stories.push({ ...x, outlet: x.outlet || o.name }); }
       stories.sort((a, b) => (b.daily || 0) - (a.daily || 0));

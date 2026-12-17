@@ -700,7 +700,7 @@ $('topics').addEventListener('click', e => {
 });
 
 // Subject tabs that show only channels specialising in that subject (no general news), ranked by views today
-const SPECIAL = new Set(['sports', 'stocks', 'finance', 'tech', 'health', 'diy', 'entertainment', 'podcasts']);
+const SPECIAL = new Set(['sports', 'stocks', 'finance', 'tech', 'health', 'diy', 'entertainment', 'podcasts', 'social']);
 const topicCache = {};
 let localNational = null;   // the country's specialist channels, for subject tabs on the Local page
 async function loadTopic(t) { try { topicCache[t] = await getJSON(`data/topics/${t}.json`); } catch { topicCache[t] = { rows: [] }; } }
@@ -718,6 +718,14 @@ function render() {
       const seenDom = new Set();
       base = [...outlets, ...(view === 'local' ? localNational || [] : [])]
         .filter(o => o.topical?.includes(topic) && !seenDom.has(o.domain) && seenDom.add(o.domain));
+      if (topic === 'social') {
+        // Social media (YouTube): what's going viral (Google Trends), then the most-watched YouTube videos today here
+        const area = view === 'national' ? (cfg.countries[country]?.name || '') : (localSel?.label || '');
+        const seen = new Set(), all = [];
+        for (const o of outlets) if (!o.viral) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id)) { seen.add(x.id); all.push({ ...x, outlet: x.outlet || o.name }); }
+        all.sort((a, b) => (b.daily || 0) - (a.daily || 0));
+        base = [...outlets.filter(o => o.viral), { id: 'mostwatched', name: `Most watched on YouTube today in ${area}`, domain: 'youtube.com', topical: ['social'], stories: all.slice(0, 40) }, ...base];
+      }
     }
   }
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
@@ -766,7 +774,7 @@ function render() {
       rows.splice(0, rows.length, ...keep);
     }
     const rank = o => o.viral ? 0 : (o.topical && topic !== 'top') ? 1 : 2;
-    if (special) { rows.forEach(o => { o.dailyViews = viewsToday(o); }); rows.sort((a, b) => b.dailyViews - a.dailyViews); }   // most watched today first
+    if (special) { rows.forEach(o => { o.dailyViews = o.viral ? null : viewsToday(o); }); rows.sort((a, b) => (!!b.viral - !!a.viral) || ((b.dailyViews || 0) - (a.dailyViews || 0))); }   // what's going viral, then most watched today
     else rows.sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.order ?? 0) - (b.order ?? 0) : 0));
     { let k = 0; for (const o of rows) if (!o.viral && !o.added) o.rankNo = ++k; }
     // As few repeats as possible: the Shorts row picks one story per row first, then each row
@@ -1238,7 +1246,7 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
 
 // Main player (top right): full videos, back to back, from one country's outlets.
 // United States by default; follows the nation picked on the National tab (Local stays US).
-// Three big videos side by side under the title, picked at random from the 200 most-watched
+// Three big videos side by side under the title, picked at random from the 300 most-viewed videos today
 // English news videos worldwide (spoken English or English subtitles). Every 3 minutes all
 // three change together; the sound goes to one of them, moving left to right each time.
 // The top-200 list is reloaded every hour; all 200 play once (shuffled) before any repeats. An ad in one silent pane every few rounds, 30 s at most.
@@ -1265,7 +1273,7 @@ const main = {
   api: null, list: [], panes: [], active: 0, muted: true, held: false, hushed: false, hushFor: new Set(),
   PANES: 3,
   ROUND_SECONDS: 180, // all three change together every 3 minutes
-  TOP: 200,          // the 200 most-watched news videos
+  TOP: 300,          // the 300 most-viewed videos today
   AD_EVERY: 3,        // an ad in one silent pane every 3 rounds
   round: 0, roundT: 0, recent: [],
   AD_SECONDS: 15,     // ads never run longer than 30 seconds
@@ -1288,7 +1296,7 @@ const main = {
       const where = await visitorPlace();
       const files = [where.state && `data/top-news/US-${where.state}.json`, where.country && `data/top-news/${where.country}.json`, 'data/top-viral.json'].filter(Boolean);
       const lists = await Promise.all(files.map(f => getJSON(f).then(j => j.videos || []).catch(() => [])));
-      if (lists.some(l => l.length)) { this.viral = lists.flat(); this.viralAt = Date.now(); this.place = where; }
+      if (lists.some(l => l.length)) { const world = lists.pop(); this.viral = [...lists.flat().slice(0, 50), ...world]; this.viralAt = Date.now(); this.place = where; }
       else this.viral = this.viral || [];
     }
     const seen = new Set(), list = [];
@@ -1332,7 +1340,7 @@ const main = {
     clearInterval(this.tick); this.tick = setInterval(() => this.everySecond(), 1000);
   },
   // What every other pane is playing or about to play: a pane may never take one of these
-  taken(pane) { return new Set(this.panes.filter(p => p !== pane).flatMap(p => [p.id, p.next]).filter(Boolean)); },
+  taken(pane) { const t = new Set(this.panes.filter(p => p !== pane).flatMap(p => [p.id, p.next]).filter(Boolean)); const pv = current?.dataset.id; if (pv) t.add(pv); return t; },   // also never the preview that's playing
   // Every one of the current top 200 plays once before any of them repeats (new arrivals join in)
   pick(pane) {
     const busy = this.taken(pane); busy.add(pane.id);
@@ -1557,6 +1565,7 @@ let previewPaused = false;
 function play(c) {
   if (current === c) return;
   stop(); current = c; c.classList.add('on'); sound.level();
+  { const dup = main.panes.find(p => p.id && p.id === c.dataset.id); if (dup) main.change(dup, main.pick(dup)); }   // a big video showing the same one moves on
   if (c.closest('.wide') && !c.querySelector('.ppause')) c.insertAdjacentHTML('beforeend',
     '<button type="button" class="ppause" aria-label="Pause"><svg class="pa" viewBox="0 0 36 36"><path d="M12 26h4V10h-4zm9 0h4V10h-4z"/></svg><svg class="pl" viewBox="0 0 36 36"><path d="M12 26l6.5-4V14L12 10zm6.5-4L25 18l-6.5-4z"/></svg></button>');
   const id = c.dataset.id;
@@ -1619,7 +1628,7 @@ function visibleCards(track) {
   const top = 0;   // the header scrolls with the page now
   const cards = track ? [...track.querySelectorAll('.card:not(.adcard)')] : [...document.querySelectorAll('#rows .card:not(.adcard), #topstories .card:not(.adcard)')];
   return cards.filter(c => {
-    if (noPlay.has(c.dataset.id)) return false;
+    if (noPlay.has(c.dataset.id) || inPanes(c.dataset.id)) return false;
     const r = c.getBoundingClientRect(), t = (c.closest('.track') || c.parentElement).getBoundingClientRect();
     if (!r.width || !r.height) return false;
     // at least 70% of the card showing, up-down and side to side (inside its row)
@@ -1745,10 +1754,11 @@ addEventListener('message', e => {
 let stepToken = 0, autoScrollAt = 0, rowAuto = false;
 const rowCards = track => [...track.querySelectorAll('.card:not(.adcard)')].filter(c => !noPlay.has(c.dataset.id));   // skip videos YouTube won't play here
 // the next playable video after a card in its row (k = 1 next, 2 the one after), wrapping to the start
+const inPanes = id => !!id && main.panes.some(p => p.id === id || p.next === id);   // a big video is showing it right now
 function nextInRow(track, c, k = 1) {
   const all = [...track.querySelectorAll('.card:not(.adcard)')], n = all.length, i = all.indexOf(c);
   let found = 0;
-  for (let step = 1; step <= n; step++) { const x = all[(i + step + n) % n]; if (x !== c && !noPlay.has(x.dataset.id) && ++found === k) return x; }
+  for (let step = 1; step <= n; step++) { const x = all[(i + step + n) % n]; if (x !== c && !noPlay.has(x.dataset.id) && !inPanes(x.dataset.id) && ++found === k) return x; }
   return null;
 }
 // slide a row sideways until a card is fully in view; true if it had to move

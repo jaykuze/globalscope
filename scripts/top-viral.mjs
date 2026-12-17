@@ -15,3 +15,37 @@ export function topNews(stories, max = 50) {
   }
   return [...best.values()].sort((a, b) => b.perDay - a.perDay).slice(0, max);
 }
+
+// The most-viewed videos today of any kind, for the three big videos: kworb.net's YouTube charts
+// (most-viewed in the past 24 hours, worldwide and English-language) plus every video the site collects,
+// ranked by views in the last 24 hours.
+const UA = { 'user-agent': 'Mozilla/5.0 (compatible; GlobalScopeBot/1.0; +https://jaykuze.github.io/globalscope/)' };
+const decode = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+async function chart(url) {
+  try {
+    const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) return [];
+    const html = await r.text(), out = [];
+    for (const row of html.split(/<tr[\s>]/i).slice(1)) {
+      const a = row.match(/<a[^>]+href="[^"]*(?:video\/|watch\?v=)([\w-]{11})[^"]*"[^>]*>([\s\S]*?)<\/a>/i);
+      if (!a) continue;
+      const nums = [...row.slice(row.indexOf(a[0]) + a[0].length).matchAll(/>\s*([\d,]{4,})\s*</g)].map(m => +m[1].replace(/,/g, '')).filter(Boolean);
+      if (!nums.length) continue;
+      const title = decode(a[2]), dash = title.indexOf(' - ');
+      out.push({ id: a[1], title, outlet: dash > 0 ? title.slice(0, dash) : '', perDay: Math.max(...nums) });
+    }
+    return out;
+  } catch { return []; }
+}
+export async function topToday(stories, isEnglish, max = 400) {
+  const best = new Map(), now = Date.now();
+  const add = v => { const o = best.get(v.id); if (!o || v.perDay > o.perDay) best.set(v.id, v); };
+  for (const url of ['https://kworb.net/youtube/', 'https://kworb.net/youtube/realtime_anglo.html']) (await chart(url)).forEach(add);
+  for (const s of stories) {
+    if ((s.src && s.src !== 'yt') || !s.daily || !s.published) continue;
+    if ((now - Date.parse(s.published)) / 864e5 > 14) continue;
+    if (/\b(live ?stream|24\/7|en vivo|en direct|ao vivo)\b/i.test(s.title)) continue;
+    add({ id: s.id, title: s.title, outlet: s.outlet || '', perDay: s.daily });
+  }
+  return [...best.values()].filter(v => isEnglish(v.title)).sort((a, b) => b.perDay - a.perDay).slice(0, max);
+}
