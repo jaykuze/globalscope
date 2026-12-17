@@ -624,7 +624,7 @@ function articleCard(s) {
   return `<a class="card art" href="${esc(safeUrl(s.id) || '#')}" target="_blank" rel="noopener" data-src="article">
     ${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="ph" style="--h:${(s.title.length * 37) % 360}"></div>
     <time>${ago(s.published)}</time><span class="tag" title="The outlet's own headline, summary and photo">article</span>
-    <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
+    <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src notranslate" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 const SITES = new Map();   // outlet name -> website, from outlets.json
 const siteOf = name => SITES.get(name) || '';
@@ -654,7 +654,7 @@ function card(s) {
   const href = !s.id ? '#' : dm ? 'https://www.dailymotion.com/video/' + v : 'https://www.youtube.com/watch?v=' + v;
   return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}"${isEnglish(s.title + ' ' + (s.desc || '').slice(0, 160)) ? ' data-en="1"' : ''}>
     ${media}<time>${ago(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} today` : ''}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
-    <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
+    <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src notranslate" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 // Topic tabs. A story belongs to a topic when its headline or description
 // mentions one of these words (English plus common words in other languages).
@@ -827,7 +827,7 @@ function render() {
   $('rows').innerHTML = rows.map(o => `
     <section class="row" aria-label="${esc(o.name)}">
       <header><span class="rank">${o.rankNo}</span>
-        <div>${o.added ? `<p class="addedtag">Added by you · ${esc(o.where || '')}</p>` : ''}<h2>${o.code && cfg.countries[o.code] ? `<a href="#national" data-country="${esc(o.code)}">${esc(o.name)}</a>` : o.code ? esc(o.name) : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${esc(o.name)}</a>`}</h2><p>${stat(o)}</p></div>
+        <div>${o.added ? `<p class="addedtag">Added by you · ${esc(o.where || '')}</p>` : ''}<h2 class="${o.code ? '' : 'notranslate'}">${o.code && cfg.countries[o.code] ? `<a href="#national" data-country="${esc(o.code)}">${esc(o.name)}</a>` : o.code ? esc(o.name) : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${esc(o.name)}</a>`}</h2><p>${stat(o)}</p></div>
         ${o.code && cfg.countries[o.code] ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : o.code ? '' : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${o.viral ? 'See all trends ›' : 'Visit site ›'}</a>`}</header>
       ${o.stories.length ? `<div class="wrap">
         <button class="nav prev" aria-label="Previous stories" hidden>‹</button>
