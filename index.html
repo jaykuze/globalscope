@@ -105,7 +105,7 @@ button{cursor:pointer}
 .pbox iframe,#mainPlayer{position:absolute;inset:0;width:100%;height:100%;border:0;transition:opacity .7s}
 .pbox.fading iframe{opacity:0}
 .trio[hidden]{display:none}
-.psearch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:rgba(6,8,16,.85);border-bottom:1px solid var(--line)}
+.psearch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:rgba(6,8,16,.85);border-top:1px solid var(--line)}
 .psearch input{flex:1 1 260px;min-width:0;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px}
 .psearch input:focus{outline:2px solid var(--red);outline-offset:1px}
 .psearch button{height:36px;padding:0 16px;border-radius:999px;border:0;background:var(--red);color:#fff;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
@@ -323,18 +323,18 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
     </svg><span class="btxt"><h1>Global Scope</h1><span class="tagline">Top stories, in video, from the biggest newsrooms</span><small id="updated"></small></span></a>
   </div>
 <div class="trio" id="hero" hidden aria-label="Top videos">
-  <form class="psearch" id="psearch" role="search" autocomplete="off">
-    <input id="psq" type="search" placeholder="Search the top 3 videos: a person, place, event, song…" aria-label="Search the top 3 videos" maxlength="100">
-    <button type="submit">Search</button>
-    <button type="button" id="psclear" hidden>✕ Clear</button>
-    <span id="psmsg" aria-live="polite"></span>
-  </form>
   <div class="panes" id="panes"></div>
   <div class="pctl" aria-label="Player controls">
     <button type="button" id="pPrev" aria-label="Previous video">‹ Prev</button>
     <button type="button" id="pMute" aria-pressed="false">Unmute video</button>
     <button type="button" id="pNext" aria-label="Next video">Next ›</button>
   </div>
+  <form class="psearch" id="psearch" role="search" autocomplete="off">
+    <input id="psq" type="search" placeholder="Search the top 3 videos: a person, place, event, song…" aria-label="Search the top 3 videos" maxlength="100">
+    <button type="submit">Search</button>
+    <button type="button" id="psclear" hidden>✕ Clear</button>
+    <span id="psmsg" aria-live="polite"></span>
+  </form>
 </div>
 <div class="hlow">
   <div class="tabbar">
