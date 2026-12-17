@@ -8,6 +8,7 @@ import { getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, query
   serverTimestamp, writeBatch, Timestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 const FIREBASE = window.GS_FIREBASE || {};
+const MONITOR = (window.GS_CHAT_MONITOR || '').replace(/\/$/, '');   // the AI monitor's address, once it's switched on
 const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
 const CITIES = window.STATE_CITIES || {};
 const RADII = [10, 15, 20, 25];
@@ -267,10 +268,17 @@ els.form.onsubmit = async e => {
   if (!/^(guest|st-[A-Z]{2}|ct-[A-Z]{2}-[a-z0-9-]+|lc-[0-9b-hjkmnp-z]{4})$/.test(target)) return;
   els.input.value = ''; lastSend = Date.now();
   try {
-    const b = writeBatch(db);
-    b.set(doc(collection(db, 'rooms', target, 'messages')), { uid: user.uid, nick: profile.nick, text, ts: serverTimestamp(), ...extra });
-    b.update(doc(db, 'users', user.uid), { last: serverTimestamp() });
-    await b.commit();
+    if (MONITOR) {   // the AI chat monitor checks every message before it's saved
+      const r = await fetch(MONITOR + '/send', { method: 'POST', headers: { authorization: 'Bearer ' + await user.getIdToken(), 'content-type': 'application/json' },
+        body: JSON.stringify({ room: target, text, ...extra }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { if (r.status !== 429 && r.status !== 500) els.input.value = ''; else els.input.value = text; if (j.banned) { profile.banned = true; setComposer(); } return flash(j.error || 'Message not sent.'); }
+    } else {
+      const b = writeBatch(db);
+      b.set(doc(collection(db, 'rooms', target, 'messages')), { uid: user.uid, nick: profile.nick, text, ts: serverTimestamp(), ...extra });
+      b.update(doc(db, 'users', user.uid), { last: serverTimestamp() });
+      await b.commit();
+    }
   } catch (err) { els.input.value = text; showError(err); }
 };
 function flash(msg) {

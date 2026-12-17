@@ -1,0 +1,155 @@
+// Global Scope chat monitor (Cloudflare Worker, free plan)
+// Every chat message is sent here first. The bot checks who is sending it, applies the chat
+// rules, asks an AI safety model (Llama Guard on Cloudflare Workers AI) whether it is safe,
+// and only then saves it to the chat. Unsafe messages are blocked and earn a strike;
+// 3 strikes and the account is banned automatically.
+//
+// Settings (Cloudflare dashboard → this Worker → Settings):
+//   Variables:  FIREBASE_PROJECT = globalscope-chat
+//               ALLOWED_ORIGIN   = https://jaykuze.github.io
+//   Secret:     FIREBASE_SERVICE_ACCOUNT = the whole service-account JSON file from Firebase
+//   Binding:    AI  (Workers AI)
+
+const STRIKES_TO_BAN = 3;
+const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|gg|me|ly|co|app|xyz|tv|link)\b|@[a-z0-9_.]{3,}\b|\b[\w.+-]+@[\w-]+\.[\w.]+\b|(\+?\d[\s().-]?){9,})/i;
+const SLUR_RE = /\b(nigger|nigga|fag|faggot|kike|spic|chink|tranny|kys)\w*/i;
+const ROOM_RE = /^(guest|st-[A-Z]{2}|ct-[A-Z]{2}-[a-z0-9-]{1,40}|lc-[0-9b-hjkmnp-z]{4})$/;
+// Llama Guard's hazard categories, in plain words for the person who was blocked
+const CATS = { S1: 'violence', S2: 'crime', S3: 'sexual exploitation', S4: 'child safety', S5: 'defamation', S6: 'dangerous advice',
+  S7: 'sharing private information', S8: 'intellectual property', S9: 'weapons', S10: 'hate', S11: 'self-harm', S12: 'sexual content',
+  S13: 'elections', S14: 'code abuse' };
+const IGNORE = new Set(['S5', 'S8', 'S13', 'S14']);   // normal chat about news, music or politics shouldn't be blocked for these
+
+export default {
+  async fetch(req, env) {
+    const cors = { 'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || '*', 'Access-Control-Allow-Headers': 'authorization, content-type',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Vary': 'Origin' };
+    const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'content-type': 'application/json' } });
+    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
+    const url = new URL(req.url);
+    if (url.pathname === '/health') return reply(200, { ok: true });
+    if (req.method !== 'POST' || url.pathname !== '/send') return reply(404, { error: 'not found' });
+    try {
+      const project = env.FIREBASE_PROJECT || 'globalscope-chat';
+      const uid = await verifyIdToken((req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''), project);
+      if (!uid) return reply(401, { error: 'Please sign in again.' });
+      const body = await req.json().catch(() => ({}));
+      let room = String(body.room || ''), text = String(body.text || '').trim().replace(/\s+/g, ' ');
+      if (!ROOM_RE.test(room)) return reply(400, { error: 'Unknown room.' });
+      if (!text || text.length > 300) return reply(400, { error: 'Messages can be up to 300 characters.' });
+
+      const fs = await firestore(env, project);
+      const [user, banned] = await Promise.all([fs.get(`users/${uid}`), fs.get(`banned/${uid}`)]);
+      if (!user) return reply(403, { error: 'Pick a nickname first.' });
+      if (banned) return reply(403, { error: 'You can’t chat right now.', banned: true });
+      const last = user.last ? Date.parse(user.last) : 0;
+      if (Date.now() - last < 3000) return reply(429, { error: 'Slow down a little.' });
+      let lat = null, lng = null;
+      if (room.startsWith('lc-')) {
+        if (user.adult !== true) return reply(403, { error: 'Local is for adults only.' });
+        lat = Number(body.lat); lng = Number(body.lng);
+        if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return reply(400, { error: 'Location is needed for Local.' });
+        lat = Math.round(lat * 1000) / 1000; lng = Math.round(lng * 1000) / 1000;
+      }
+
+      // the rules: no contact details or links, no slurs
+      if (LINK_RE.test(text)) return reply(400, { error: 'Links, @handles, emails and phone numbers aren’t allowed in chat.' });
+      let verdict = SLUR_RE.test(text) ? { safe: false, why: 'hate' } : await aiCheck(env, text, user.nick);
+      if (!verdict.safe) {
+        const strikes = (user.strikes || 0) + 1;
+        await fs.patch(`users/${uid}`, { strikes: { integerValue: String(strikes) } });
+        await fs.create('modlog', { uid: { stringValue: uid }, nick: { stringValue: user.nick || '' }, room: { stringValue: room },
+          text: { stringValue: text.slice(0, 300) }, why: { stringValue: verdict.why }, strikes: { integerValue: String(strikes) } }, ['ts']);
+        if (strikes >= STRIKES_TO_BAN) {
+          await fs.set(`banned/${uid}`, { by: { stringValue: 'monitor' }, why: { stringValue: verdict.why } }, ['ts']);
+          return reply(403, { error: 'You’ve been removed from chat for breaking the rules.', banned: true });
+        }
+        return reply(400, { error: `That message was blocked by the chat monitor (${verdict.why}). Strike ${strikes} of ${STRIKES_TO_BAN}.` });
+      }
+
+      // safe: save it
+      const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+      const fields = { uid: { stringValue: uid }, nick: { stringValue: user.nick }, text: { stringValue: text } };
+      if (lat !== null) { fields.lat = { doubleValue: lat }; fields.lng = { doubleValue: lng }; }
+      await fs.commit([
+        { update: { name: fs.name(`rooms/${room}/messages/${id}`), fields }, currentDocument: { exists: false },
+          updateTransforms: [{ fieldPath: 'ts', setToServerValue: 'REQUEST_TIME' }] },
+        { transform: { document: fs.name(`users/${uid}`), fieldTransforms: [{ fieldPath: 'last', setToServerValue: 'REQUEST_TIME' }] } },
+      ]);
+      return reply(200, { ok: true, id });
+    } catch (e) {
+      console.log('monitor error', e && e.stack || e);
+      return reply(500, { error: 'Chat had a hiccup. Try again.' });
+    }
+  },
+};
+
+// ---------- AI safety check ----------
+async function aiCheck(env, text, nick) {
+  if (!env.AI) return { safe: true };
+  try {
+    const out = await env.AI.run('@cf/meta/llama-guard-3-8b', { messages: [{ role: 'user', content: text }] });
+    const r = out && (out.response ?? out.result ?? out);
+    let safe = true, cats = [];
+    if (typeof r === 'string') { safe = !/^\s*unsafe/i.test(r); cats = r.match(/S\d+/g) || []; }
+    else if (r && typeof r === 'object') { safe = r.safe !== false; cats = r.categories || []; }
+    cats = cats.filter(c => !IGNORE.has(c));
+    if (!safe && cats.length === 0 && typeof r === 'string' && /S\d+/.test(r)) return { safe: true };   // only ignored categories
+    return safe ? { safe: true } : { safe: false, why: cats.map(c => CATS[c] || c).join(', ') || 'unsafe' };
+  } catch (e) { console.log('ai error', e); return { safe: true }; }   // if the AI is down, the word filters still apply
+}
+
+// ---------- Firebase sign-in check ----------
+let jwks = null, jwksAt = 0;
+async function verifyIdToken(token, project) {
+  const parts = token.split('.'); if (parts.length !== 3) return null;
+  const head = JSON.parse(b64urlText(parts[0])), claims = JSON.parse(b64urlText(parts[1]));
+  const now = Date.now() / 1000;
+  if (claims.aud !== project || claims.iss !== `https://securetoken.google.com/${project}` || !claims.sub || claims.exp < now || claims.iat > now + 300) return null;
+  if (!jwks || Date.now() - jwksAt > 3600e3) {
+    jwks = (await (await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com')).json()).keys; jwksAt = Date.now();
+  }
+  const jwk = jwks.find(k => k.kid === head.kid); if (!jwk || head.alg !== 'RS256') return null;
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlBytes(parts[2]), new TextEncoder().encode(parts[0] + '.' + parts[1]));
+  return ok ? claims.sub : null;
+}
+
+// ---------- Firestore (as the server, with the service account) ----------
+let token = null, tokenExp = 0;
+async function firestore(env, project) {
+  if (!token || Date.now() > tokenExp) {
+    const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+    const now = Math.floor(Date.now() / 1000);
+    const enc = o => b64url(new TextEncoder().encode(JSON.stringify(o)));
+    const unsigned = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore',
+      aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+    const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----|\s/g, '')), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+    const sig = b64url(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(unsigned))));
+    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${unsigned}.${sig}` });
+    const j = await r.json(); if (!j.access_token) throw new Error('token: ' + JSON.stringify(j));
+    token = j.access_token; tokenExp = Date.now() + 50 * 60e3;
+  }
+  const root = `projects/${project}/databases/(default)/documents`, api = `https://firestore.googleapis.com/v1/${root}`;
+  const call = async (method, path, body) => {
+    const r = await fetch(path.startsWith('http') ? path : `${api}/${path}`, { method, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+    if (r.status === 404) return null;
+    const j = await r.json(); if (!r.ok) throw new Error(`firestore ${r.status}: ${JSON.stringify(j).slice(0, 300)}`); return j;
+  };
+  const plain = doc => { if (!doc) return null; const o = {}; for (const [k, v] of Object.entries(doc.fields || {})) o[k] = v.stringValue ?? v.booleanValue ?? (v.integerValue != null ? +v.integerValue : undefined) ?? v.doubleValue ?? v.timestampValue ?? null; return o; };
+  const fs = {
+    name: p => `${root}/${p}`,
+    get: async p => plain(await call('GET', p)),
+    patch: (p, fields) => call('PATCH', `${p}?${Object.keys(fields).map(k => 'updateMask.fieldPaths=' + k).join('&')}`, { fields }),
+    set: (p, fields, stamp = []) => fs.commit([{ update: { name: fs.name(p), fields }, updateTransforms: stamp.map(f => ({ fieldPath: f, setToServerValue: 'REQUEST_TIME' })) }]),
+    create: (col, fields, stamp = []) => fs.set(`${col}/${crypto.randomUUID().replace(/-/g, '').slice(0, 20)}`, fields, stamp),
+    commit: writes => call('POST', `${api}:commit`, { writes }),
+  };
+  return fs;
+}
+
+function b64url(bytes) { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64urlBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+function b64urlText(s) { return new TextDecoder().decode(b64urlBytes(s)); }
