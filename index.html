@@ -430,6 +430,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .card h3{margin:0 0 4px;font-size:clamp(13px,1vw,15px);line-height:1.2;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card p{margin:0;font-size:13px;line-height:1.3;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card time{position:absolute;top:8px;left:8px;z-index:3;font-size:13px;background:rgba(0,0,0,.6);padding:1px 7px;border-radius:4px}
+.card time{white-space:nowrap;max-width:calc(100% - 52px);overflow:hidden;text-overflow:ellipsis}#topstories .card time{font-size:11px;padding:1px 5px}
 .card .play{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;transition:opacity .2s}
 .card .play::before{content:"";border-left:9px solid #fff;border-block:6px solid transparent;margin-left:2px}
 .card.on .play{opacity:0}
@@ -637,6 +638,8 @@ function isEnglish(text) {
   if (ascii < letters.length) return en >= 3 && en > other * 3;   // has accented letters: needs to be clearly English
   return en >= 1 && en > other;
 }
+// 45,300 -> 45K, 1,250,000 -> 1.3M (views in the last 24 hours, shown on each video)
+const compact = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
 function card(s) {
   const v = encodeURIComponent(s.id);
   if (s.src === 'article') return articleCard(s);
@@ -646,7 +649,7 @@ function card(s) {
     : `<img src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" srcset="https://i.ytimg.com/vi/${v}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${v}/hqdefault.jpg 480w" sizes="(max-width: 600px) 48vw, 300px" alt="" loading="lazy" decoding="async">`;
   const href = !s.id ? '#' : dm ? 'https://www.dailymotion.com/video/' + v : 'https://www.youtube.com/watch?v=' + v;
   return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}"${isEnglish(s.title + ' ' + (s.desc || '').slice(0, 160)) ? ' data-en="1"' : ''}>
-    ${media}<time>${ago(s.published)}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
+    ${media}<time>${ago(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} today` : ''}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
     <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 // Topic tabs. A story belongs to a topic when its headline or description

@@ -49,7 +49,7 @@ export function viralRow(place, list, pool, popular = []) {
   for (const tr of list) {
     const test = matcher(tr.term);
     const vids = pool.filter(s => s.src !== 'article' && test(`${s.title} ${s.desc || ''}`))
-      .sort((a, b) => String(b.published).localeCompare(String(a.published))).slice(0, 4);
+      .sort((a, b) => (b.daily || 0) - (a.daily || 0) || String(b.published).localeCompare(String(a.published))).slice(0, 4);   // most-watched today first
     vids.forEach(v => add({ ...v, where: `Trending: ${tr.term}`, topics: ['social'], viral: tr.term }));
     // no video yet: the news story behind the trend, as the outlet published it
     if (!vids.length) for (const n of tr.news.slice(0, 2)) add({ id: n.url, src: 'article', title: n.title, desc: `Trending search in ${place}${tr.traffic ? ` · ${tr.traffic} searches` : ''}`,

@@ -143,9 +143,9 @@ async function dmUser(name, domain) {
 }
 async function dmStories(user) {
   try {
-    const j = JSON.parse(await get(`https://api.dailymotion.com/user/${user}/videos?fields=id,title,description,created_time&sort=recent&limit=100`));
+    const j = JSON.parse(await get(`https://api.dailymotion.com/user/${user}/videos?fields=id,title,description,created_time,views_total&sort=recent&limit=100`));
     return (j.list || []).map(v => ({ id: v.id, src: 'dm', title: v.title, desc: firstLine(v.description || ''),
-      published: new Date(v.created_time * 1000).toISOString() }));
+      published: new Date(v.created_time * 1000).toISOString(), views: v.views_total || 0 }));
   } catch { return []; }
 }
 
@@ -290,7 +290,7 @@ async function build([name, domain, handle, daily, src], max, order, every = 1) 
   if (!fresh.length && !resting) failedNames.push(name);
   // Add to what we already had, so rows keep filling up between updates
   const all = new Map();
-  for (const v of [...(previous.get(domain) || []), ...fresh]) all.set((v.src || 'yt') + ':' + v.id, { ...v, desc: short(v.desc) });
+  for (const v of [...(previous.get(domain) || []), ...fresh]) { const k = (v.src || 'yt') + ':' + v.id; all.set(k, withDaily({ ...v, desc: short(v.desc) }, all.get(k))); }
   let videos = [...all.values()].filter(v => v.src !== 'article' && newestAge([v]) <= MAX_AGE_DAYS);
   let stories = videos;
   if (videos.length < MIN_VIDEOS && !overBudget()) {
@@ -298,8 +298,29 @@ async function build([name, domain, handle, daily, src], max, order, every = 1) 
     if (arts.length) console.log(`  + ${name}: ${arts.length} story shorts from its articles`);
     stories = videos.concat(arts.map(a => ({ ...a, desc: short(a.desc) })));
   }
-  o.stories = stories.sort((a, b) => b.published.localeCompare(a.published)).slice(0, max);
+  // most-watched today first (views in the last 24 hours), newest first among the rest
+  o.stories = stories.sort((a, b) => (b.daily || 0) - (a.daily || 0) || b.published.localeCompare(a.published)).slice(0, max);
   return o;
+}
+// Daily views: YouTube's feeds only give a video's total views, so each video keeps a small history
+// of its total (one reading every 3 hours, the last 27 hours). Views today = total now minus the
+// total 24 hours ago. A video less than a day old: all its views are today's. Until a video has a
+// few hours of history, its views per day since it was posted stand in.
+const HOUR = Math.floor(Date.now() / 3600e3);
+function withDaily(v, old) {
+  if (v.src === 'article') return v;
+  const views = v.views || old?.views || 0;
+  let vh = (old?.vh || v.vh || []).filter(([h]) => HOUR - h <= 27);
+  if (views && (!vh.length || HOUR - vh[vh.length - 1][0] >= 3)) vh = vh.concat([[HOUR, views]]);
+  const ageH = (Date.now() - Date.parse(v.published)) / 3600e3;
+  let daily = 0;
+  if (views) {
+    const base = vh.find(([h]) => HOUR - h <= 25), span = base ? HOUR - base[0] : 0;
+    if (ageH <= 24) daily = views;
+    else if (span >= 3) daily = Math.max(0, Math.round((views - base[1]) / span * 24));
+    else daily = Math.round(views / Math.max(ageH / 24, 1));
+  }
+  return { ...v, views, vh, daily };
 }
 // Rank: Tranco position first (lower = more traffic); unknown keeps listed order
 const sortRank = list => list.sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || a.order - b.order);
@@ -409,7 +430,7 @@ for (const [n, m] of cfg.local.entries()) {
     for (const st of o.stories || []) news.push({ ...st, outlet: st.outlet || o.name, country: code });
   }
   const top = topNews(news.filter(x => isEnglish(x.title)), 300);   // the page plays the top 200 (the rest are spares)
-  if (top.length) await write('data/top-viral.json', { updated, rankedBy: 'views per day since posted (YouTube view counts), news outlets only, last 48 hours', videos: top });
+  if (top.length) await write('data/top-viral.json', { updated, rankedBy: 'views in the last 24 hours (YouTube view counts), news outlets only, videos from the last week', videos: top });
   console.log(`Top news: ${top.length} videos from ${news.length} news stories`);
 }
 console.log('Feed errors this run:', JSON.stringify(feedErrors));
