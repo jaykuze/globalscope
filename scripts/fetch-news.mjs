@@ -12,8 +12,15 @@ import { xViral, igViral } from './social-apis.mjs';
 import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { musicChart, ytChart, genreRows, dailyViews } from './music-genres.mjs';
-// "the latest and most viewed today": videos from the last 24 hours, widening to 48 hours only when there are too few (never older)
-const freshest = (list, min = 12) => { for (const days of [1, 2]) { const r = list.filter(x => Date.now() - new Date(x.published) < days * 864e5); if (r.length >= min || days === 2) return r; } };
+// "the latest and most viewed today": videos from the last 36 hours first; if there are fewer than `min`,
+// filled with videos from the past 7 days (most watched today first), marked older so they sort after the fresh ones
+const freshest = (list, min = 12) => {
+  const age = x => Date.now() - new Date(x.published);
+  const fresh = list.filter(x => age(x) < 36 * 36e5);
+  if (fresh.length >= min) return fresh;
+  const older = list.filter(x => age(x) >= 36 * 36e5 && age(x) < 7 * 864e5).sort((a, b) => (b.daily || 0) - (a.daily || 0));
+  return [...fresh, ...older.slice(0, min - fresh.length).map(x => ({ ...x, older: true }))];
+};
 
 const ROOT = new URL('../', import.meta.url);
 const IDS_FILE = new URL('scripts/channel-ids.json', ROOT);
@@ -569,8 +576,8 @@ for (const [n, m] of cfg.local.entries()) {
       const keep = x => topic !== 'women' || WOMEN.test(`${x.title} ${(x.desc || '').slice(0, 200)}`) || !MEN.test(x.title);
       const tk = x => (x.title || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 80);   // same video posted twice under different IDs
       for (const o of own) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id) && !seen.has(tk(x)) && keep(x)) { seen.add(x.id); if (tk(x).length >= 12) seen.add(tk(x)); stories.push({ ...x, outlet: x.outlet || o.name }); }
-      const latest = freshest(stories, 8); stories.length = 0; stories.push(...latest);
-      stories.sort((a, b) => (b.daily || 0) - (a.daily || 0));
+      const latest = freshest(stories, 24); stories.length = 0; stories.push(...latest);
+      stories.sort((a, b) => (!!a.older - !!b.older) || (b.daily || 0) - (a.daily || 0));
       const daily = stories.reduce((t, x) => t + (x.daily || 0), 0);
       if (stories.length) rows.push({ code, name: cfg.countries[code].name, daily, channels: own.map(o => o.name), stories: stories.slice(0, 60).map(slim) });
     }

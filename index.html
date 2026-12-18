@@ -633,16 +633,27 @@ const sortRank = list => list.sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) |
 // ---------- rendering ----------
 // no hover tooltips: a title becomes a screen-reader label instead of a box popping up after a moment
 document.addEventListener('mouseover', e => { for (let el = e.target; el && el.getAttribute; el = el.parentElement) { const t = el.getAttribute('title'); if (t != null && el.tagName !== 'IFRAME') { if (!el.hasAttribute('aria-label') && t) el.setAttribute('aria-label', t); el.removeAttribute('title'); } } }, true);
-// Only today's videos: anything posted more than 36 hours ago is left out everywhere (music chart hits excepted:
+// Today's videos first: anything posted more than 36 hours ago only fills short rows (see smartFill) (music chart hits excepted:
 // the chart itself is today's, so those show their views today instead of when they were first posted)
 const titleKey = x => { const t = (x.title || '').toLowerCase().replace(/#\w+/g, '').replace(/\bshorts?\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); return t.length >= 12 ? 't:' + t.slice(0, 80) : ''; };
 const FRESH_MS = 36 * 3600e3;
 const isFresh = x => x.chart || x.live || !x.published || Date.now() - Date.parse(x.published) < FRESH_MS || isNaN(Date.parse(x.published));
+// Smart fill: a row shows its videos from the last 36 hours first; if that's fewer than a screenful, it's filled
+// with the same row's videos from the past 7 days (most watched today first). Nothing older than 7 days.
+const FILL_MAX = 7 * 864e5;
+function smartFill(list) {
+  const want = Math.max(8, Math.ceil(innerWidth / 250) + 2);
+  const fresh = list.filter(isFresh);
+  if (fresh.length >= want) return fresh;
+  const older = list.filter(x => !isFresh(x) && Date.now() - Date.parse(x.published) < FILL_MAX)
+    .sort((a, b) => (b.daily || 0) - (a.daily || 0));
+  return [...fresh, ...older.slice(0, want - fresh.length)];
+}
 const agoL = iso => { const a = ago(iso); return a ? a + ' ago' : ''; };
 function ago(iso) {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
   if (!isFinite(m)) return '';
-  return m < 60 ? m + 'm' : m < 2880 ? Math.round(m / 60) + 'h' : m < 60 * 24 * 60 ? Math.round(m / 1440) + 'd' : Math.round(m / 43200) + 'mo';
+  return m < 60 ? m + 'm' : m < 10080 ? Math.round(m / 60) + 'h' : m < 60 * 24 * 60 ? Math.round(m / 1440) + 'd' : Math.round(m / 43200) + 'mo';
 }
 function stat(o) {
   if (o.chart) return `<b>${compact(viewsToday(o))}</b> views today · the most-watched new videos on all of YouTube right now, from YouTube’s trending chart`;
@@ -974,7 +985,7 @@ function render() {
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
     .filter(o => !o.topical || o.social || (topic !== 'top' && hasTopic(o, topic)))
     .map(o => ({ ...o, rankNo: o.viral ? '🔥' : o.added ? '+' : ++n,
-      stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(x => (o.ownPlace || inPlace(x)) && isFresh(x))) }));   // the city's own stations are local already
+      stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(x => o.ownPlace || inPlace(x)))) })).map(o => ({ ...o, stories: smartFill(o.stories) }));   // the city's own stations are local already
   // Every row gets at least MIN_ROW videos: a row short on its own matching videos is topped up
   // with other videos on the same subject from this page (each card still names its real outlet).
   // enough to fill the screen's width plus one to scroll to (about 6 on a laptop, 8 on a wide screen)
