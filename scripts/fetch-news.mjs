@@ -414,7 +414,7 @@ const charts = {};   // country -> category id -> today's chart videos (with vie
     for (const code of codes) {
       if (quota) break;
       for (const cat of Object.keys(CHART_CATS)) {
-        try { const v = await ytChart(code, YT_KEY, get, cat, 1); ((cc.regions[code] ||= {})[cat] = v); ok++; }
+        try { const v = await ytChart(code, YT_KEY, get, cat, 2); ((cc.regions[code] ||= {})[cat] = v); ok++; }
         catch (e) { if (/\b403\b/.test(e.message)) { quota = true; console.log('Charts: YouTube quota used up'); break; } }   // 400/404 = no such chart there
       }
     }
@@ -450,10 +450,10 @@ function chartFor(code, topic) {
 for (const code of Object.keys(national)) {
   const name = cfg.countries[code]?.name || code, add = [];
   const news = chartFor(code, 'top');
-  if (news.length) add.push({ id: 'chart-news', name: `Trending news on YouTube in ${name}`, domain: 'youtube.com', chart: true, rank: 0, stories: news.slice(0, 40) });
+  if (news.length) add.push({ id: 'chart-news', name: `Trending news on YouTube in ${name}`, domain: 'youtube.com', chart: true, rank: 0, stories: news.slice(0, 60) });
   for (const topic of Object.keys(TOPIC_CHART)) {
     const v = chartFor(code, topic);
-    if (v.length) add.push({ id: 'chart-' + topic, name: `Trending on YouTube in ${name}`, domain: 'youtube.com', chart: true, topical: [topic], stories: v.slice(0, 40) });
+    if (v.length) add.push({ id: 'chart-' + topic, name: `Trending on YouTube in ${name}`, domain: 'youtube.com', chart: true, topical: [topic], stories: v.slice(0, 60) });
   }
   if (add.length) national[code] = [...add, ...national[code]];
 }
@@ -572,7 +572,7 @@ for (const [n, m] of cfg.local.entries()) {
       const latest = freshest(stories, 8); stories.length = 0; stories.push(...latest);
       stories.sort((a, b) => (b.daily || 0) - (a.daily || 0));
       const daily = stories.reduce((t, x) => t + (x.daily || 0), 0);
-      if (stories.length) rows.push({ code, name: cfg.countries[code].name, daily, channels: own.map(o => o.name), stories: stories.slice(0, 24).map(slim) });
+      if (stories.length) rows.push({ code, name: cfg.countries[code].name, daily, channels: own.map(o => o.name), stories: stories.slice(0, 60).map(slim) });
     }
     rows.sort((a, b) => b.daily - a.daily);
     await write(`data/topics/${topic}.json`, { updated, rows });
