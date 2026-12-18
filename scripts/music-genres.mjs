@@ -62,7 +62,7 @@ export async function musicChart(region, key, get) {
 }
 
 // sort a list of videos (chart + the country's music channels) into ranked genre rows
-export function genreRows(videos, max = 30) {
+export function genreRows(videos, max = 30, pool = [], min = 12) {
   const byChannel = {};   // a channel's videos that name no genre take that channel's usual genre
   for (const v of videos) { const g = genreOf(v); v._g = g; if (g) (byChannel[v.outlet] ||= {})[g] = ((byChannel[v.outlet] ||= {})[g] || 0) + 1; }
   const groups = {};
@@ -75,9 +75,20 @@ export function genreRows(videos, max = 30) {
     const { _g, tags, descFull, ...clean } = v;
     (groups[g] ||= []).push(clean);
   }
+  // top up: fill each genre to at least `min` videos from the pool (sorted by views today), marked as from elsewhere
+  if (pool.length) {
+    const extra = [...pool].sort((a, b) => (b.daily || 0) - (a.daily || 0));
+    for (const v of extra) {
+      if (seen.has(v.id)) continue;
+      const g = genreOf(v); if (!g || !groups[g] || groups[g].length >= min) continue;
+      seen.add(v.id); const { tags, descFull, _g, ...clean } = v; groups[g].push({ ...clean, elsewhere: true });
+    }
+  }
   return Object.entries(groups).map(([genre, list]) => {
-    list.sort((a, b) => (b.daily || 0) - (a.daily || 0));
-    return { genre, daily: list.reduce((t, x) => t + (x.daily || 0), 0), stories: list.slice(0, max) };
+    const local = list.filter(x => !x.elsewhere);   // a genre's rank here counts only this country's own chart views
+    list.sort((a, b) => (!!a.elsewhere - !!b.elsewhere) || (b.daily || 0) - (a.daily || 0));
+    list.forEach(x => delete x.elsewhere);
+    return { genre, daily: local.reduce((t, x) => t + (x.daily || 0), 0), stories: list.slice(0, max) };
   }).filter(r => r.stories.length >= 2 || r.genre !== OTHER)
     .sort((a, b) => (a.genre === OTHER) - (b.genre === OTHER) || b.daily - a.daily);
 }

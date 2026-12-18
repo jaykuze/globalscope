@@ -505,6 +505,9 @@ for (const [n, m] of cfg.local.entries()) {
     await write(`data/topics/${topic}.json`, { updated, rows });
   }
 }
+// record labels / performance channels post music videos, not news; titles like these are songs, not talk
+const MUSIC_LABEL = /\b(t-series|colors|hybe|smtown|lyrical lemonade|vevo|universal music|sony music|warner|the first take|tiny desk|zee music|saregama|speed records|tips)\b/i;
+const MUSIC_VIDEO = /(official (music )?video|official audio|official mv|m\/v|\bmv\b|lyric video|lyrics|visualizer|\(audio\)|\bversion\b|\bfeat\.|\bft\.|\bremix\b|tiny desk concert|the first take)/i;
 const NOT_MUSIC = /\b(interview|podcast|episode|ep\.? ?\d|reacts?|reaction|review|explained|breakdown|analysis|documentary|trailer|teaser|behind the scenes|bts footage|talks (about|with)|in conversation|q ?& ?a|vlog|unboxing|tutorial|lesson|how to|tiktok compilation|compilation|stream highlights?|livestream|live stream|full show|press conference|speech|award(s)? (show|speech)|red carpet|announcement|shorts?\b.*#)\b/i;
 // Music tab: each country's top genres ranked by today's views, and the most-viewed videos today in each genre
 // (YouTube's official Music chart for that country every 3 hours, plus the country's music channels)
@@ -541,11 +544,13 @@ const NOT_MUSIC = /\b(interview|podcast|episode|ep\.? ?\d|reacts?|reaction|revie
     // strictly music videos: only YouTube's Music chart (music category), minus talk, interviews, podcasts, reactions
     const all = chart.filter(v => !NOT_MUSIC.test(v.title));
     world.push(...all);
-    const genres = genreRows(all).map(g => ({ ...g, stories: g.stories.map(slimM) }));
+    // a genre with only a few chart videos here is topped up with the same genre's biggest videos today from other countries' charts
+    const pool = Object.entries(cache.regions).filter(([c]) => c !== code).flatMap(([, v]) => v).filter(v => !NOT_MUSIC.test(v.title));
+    const genres = genreRows(all, 30, pool).map(g => ({ ...g, stories: g.stories.map(slimM) }));
     // Music news row: music news, podcasts, interviews, award shows and concert news from the music channels
     // (Billboard, Rolling Stone, GRAMMYs, MTV, BET, Genius...) plus the chart's own talk videos, newest + most watched today
     const talk = [...chart.filter(v => NOT_MUSIC.test(v.title))];
-    for (const o of national[code] || []) if ((o.topical || []).includes('music')) for (const x of o.stories || []) if (x.id && x.src !== 'article') talk.push({ ...x, outlet: x.outlet || o.name });
+    for (const o of national[code] || []) if ((o.topical || []).includes('music')) for (const x of o.stories || []) if (x.id && x.src !== 'article' && (NOT_MUSIC.test(x.title) || (!MUSIC_LABEL.test(o.name) && !MUSIC_VIDEO.test(x.title)))) talk.push({ ...x, outlet: x.outlet || o.name });
     const tseen = new Set(), news = freshest(talk.filter(x => !tseen.has(x.id) && tseen.add(x.id)), 12).sort((a, b) => (b.daily || 0) - (a.daily || 0)).slice(0, 30)
       .map(({ tags, descFull, ...x }) => slimM(x));
     worldNews.push(...news);
