@@ -502,6 +502,7 @@ for (const [n, m] of cfg.local.entries()) {
     await write(`data/topics/${topic}.json`, { updated, rows });
   }
 }
+const NOT_MUSIC = /\b(interview|podcast|episode|ep\.? ?\d|reacts?|reaction|review|explained|breakdown|analysis|documentary|trailer|teaser|behind the scenes|bts footage|talks (about|with)|in conversation|q ?& ?a|vlog|unboxing|tutorial|lesson|how to|tiktok compilation|compilation|stream highlights?|livestream|live stream|full show|press conference|speech|award(s)? (show|speech)|red carpet|announcement|shorts?\b.*#)\b/i;
 // Music tab: each country's top genres ranked by today's views, and the most-viewed videos today in each genre
 // (YouTube's official Music chart for that country every 3 hours, plus the country's music channels)
 {
@@ -534,10 +535,9 @@ for (const [n, m] of cfg.local.entries()) {
   const world = [];
   for (const code of codes) {
     const chart = (cache.regions[code] || []).map(v => ({ ...v, where: 'YouTube Music chart' }));
-    const own = [];
-    for (const o of national[code] || []) if ((o.topical || []).includes('music')) for (const x of o.stories || []) if (x.id && x.src !== 'article') own.push({ ...x, outlet: x.outlet || o.name });
-    const all = [...chart, ...own.filter(x => !chart.some(c => c.id === x.id))];
-    world.push(...chart);
+    // strictly music videos: only YouTube's Music chart (music category), minus talk, interviews, podcasts, reactions
+    const all = chart.filter(v => !NOT_MUSIC.test(v.title));
+    world.push(...all);
     const genres = genreRows(all).map(g => ({ ...g, stories: g.stories.map(slimM) }));
     if (genres.length) await write(`data/music/${code}.json`, { updated, name: cfg.countries[code].name, genres });
   }

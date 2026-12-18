@@ -924,9 +924,10 @@ function render() {
   const special = SPECIAL.has(topic);
   placeRe = PLACE_TABS.has(topic) ? localPlaceRe() : null;   // a chosen city/state narrows only these tabs
   let base = outlets;
-  if (special && topic === 'music' && musicGenres() !== false) {
-    // Music: this place's top genres ranked by today's views, each with its most-viewed videos today
+  if (special && topic === 'music') {
+    // Music: this place's top genres ranked by today's views, each with its most-viewed music videos today (music videos only)
     const mg = musicGenres();
+    if (mg === false) { $('topstories').innerHTML = ''; $('rows').innerHTML = '<p class="empty">The music chart for this place isn’t ready yet. Try the Global page or check back soon.</p>'; return; }
     if (!mg) { $('topstories').innerHTML = ''; $('rows').innerHTML = '<p class="empty">Loading…</p>'; return; }
     base = mg.genres.map((g, i) => ({ id: 'genre-' + g.genre.replace(/\W+/g, '-').toLowerCase(), mixed: true, last: g.genre === 'More top hits', order: i,
       name: `${g.genre} · ${mg.name}`, domain: 'youtube.com', topicDaily: g.daily, topical: ['music'],
