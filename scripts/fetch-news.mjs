@@ -436,7 +436,7 @@ function mix(outlets, max) {
 // The most popular videos right now on all of YouTube (any channel), ranked by YouTube on how fast they're
 // being watched - mostly brand-new videos. Each topic tab gets its category's chart; Top news gets News & Politics.
 // Refreshed every 3 hours (1 quota unit per country per category), kept in data/charts/_cache.json.
-const CHART_CATS = { 17: 'Sports', 20: 'Gaming', 26: 'Howto & Style', 28: 'Science & Technology', 24: 'Entertainment', 1: 'Film & Animation', 23: 'Comedy', 27: 'Education', 22: 'People & Blogs', 25: 'News & Politics' };
+const CHART_CATS = { 0: 'All (the most popular videos of any kind)', 17: 'Sports', 20: 'Gaming', 26: 'Howto & Style', 28: 'Science & Technology', 24: 'Entertainment', 1: 'Film & Animation', 23: 'Comedy', 27: 'Education', 22: 'People & Blogs', 25: 'News & Politics' };
 // Only charts whose YouTube category IS the subject (no keyword guessing: a keyword match put news about
 // politicians into Kids). Subjects without their own YouTube category get no chart videos.
 const TOPIC_CHART = {
@@ -450,12 +450,12 @@ const charts = {};   // country -> category id -> today's chart videos (with vie
   try { cc = JSON.parse(await readFile(new URL('data/charts/_cache.json', ROOT), 'utf8')); } catch {}
   try { csnap = JSON.parse(await readFile(new URL('data/charts/_snap.json', ROOT), 'utf8')); } catch {}
   const codes = Object.keys(cfg.countries);
-  if (YT_KEY && now - (cc.at || 0) > 2.75 * 36e5) {
+  if (YT_KEY && (now - (cc.at || 0) > 2.75 * 36e5 || Object.values(cc.regions || {}).some(r => !r[0]))) {
     let ok = 0, quota = false;
     for (const code of codes) {
       if (quota) break;
       for (const cat of Object.keys(CHART_CATS)) {
-        try { const v = await ytChart(code, YT_KEY, get, cat, 2); ((cc.regions[code] ||= {})[cat] = v); ok++; }
+        try { const v = await ytChart(code, YT_KEY, get, +cat, +cat === 0 ? 4 : 1); ((cc.regions[code] ||= {})[cat] = v); ok++; }   // 'All': 200 deep, for the three big videos
         catch (e) { if (/\b403\b/.test(e.message)) { quota = true; console.log('Charts: YouTube quota used up'); break; } }   // 400/404 = no such chart there
       }
     }
@@ -576,6 +576,8 @@ for (const [n, m] of cfg.local.entries()) {
   const every = [];
   for (const outs of Object.values(national)) for (const o of outs) if (!o.viral) for (const st of o.stories || []) every.push({ ...st, outlet: st.outlet || o.name });
   for (const list of Object.values(stateNews)) every.push(...list);
+  // YouTube's own 'most popular right now' list for every country (any kind of video) joins the pool
+  for (const [code, cats] of Object.entries(charts)) for (const v of cats[0] || []) every.push({ ...v, src: 'yt', country: code });
   const top = await topToday(every, isEnglish, 400);
   if (top.length) await write('data/top-viral.json', { updated, rankedBy: 'views in the last 24 hours: YouTube 24-hour charts (kworb.net) and YouTube view counts of every channel the site follows', videos: top });
   console.log(`Top today: ${top.length} videos`);
@@ -589,7 +591,11 @@ for (const [n, m] of cfg.local.entries()) {
     const news = [];
     // the country's own outlets only (news and topic channels, any language): the top 3 big videos on its National page
     for (const o of outs) { if (o.viral) continue; for (const st of o.stories || []) if (st.src !== 'article') news.push({ ...st, outlet: st.outlet || o.name }); }
-    const top = topNews(news, 300).map(slim);
+    // plus YouTube's own most-popular-right-now list for this country (any kind of video), from this country's channels
+    for (const v of charts[code]?.[0] || []) if (!(v.ch && chanCountry[v.ch] && chanCountry[v.ch] !== code)) news.push({ ...v, src: 'yt' });
+    const tk = x => (x.title || '').toLowerCase().replace(/#\w+/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 80);
+    const seenT = new Set();
+    const top = topNews(news, 400).filter(x => { const k = tk(x); if (k.length >= 12 && seenT.has(k)) return false; seenT.add(k); return true; }).slice(0, 300).map(slim);
     if (top.length) await write(`data/top-news/${code}.json`, { updated, videos: top });
   }
   for (const [st, news] of Object.entries(stateNews)) {

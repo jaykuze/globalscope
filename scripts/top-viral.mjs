@@ -47,5 +47,9 @@ export async function topToday(stories, isEnglish, max = 400) {
     if (/\b(live ?stream|24\/7|en vivo|en direct|ao vivo)\b/i.test(s.title)) continue;
     add({ id: s.id, title: s.title, outlet: s.outlet || '', perDay: s.daily });
   }
-  return [...best.values()].filter(v => isEnglish(v.title)).sort((a, b) => b.perDay - a.perDay).slice(0, max);
+  // one copy of each video: the same video posted twice (a Short and a regular upload) counts once
+  const tk = v => (v.title || '').toLowerCase().replace(/#\w+/g, '').replace(/\bshorts?\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 80);
+  const seen = new Set();
+  return [...best.values()].filter(v => isEnglish(v.title)).sort((a, b) => b.perDay - a.perDay)
+    .filter(v => { const k = tk(v); if (k.length >= 12 && seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
 }

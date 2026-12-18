@@ -49,7 +49,7 @@ export async function ytChart(region, key, get, cat, pages = 1) {
   const out = [];
   let page = '';
   for (let p = 0; p < pages; p++) {
-    const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status,contentDetails&chart=mostPopular&videoCategoryId=${cat}&maxResults=50&regionCode=${region}&key=${key}${page ? '&pageToken=' + page : ''}`;
+    const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status,contentDetails&chart=mostPopular${cat ? '&videoCategoryId=' + cat : ''}&maxResults=50&regionCode=${region}&key=${key}${page ? '&pageToken=' + page : ''}`;
     let j; try { j = JSON.parse(await get(url)); } catch (e) { if (!out.length) throw e; break; }
     for (const v of j.items || []) {
       const st = v.status || {};
