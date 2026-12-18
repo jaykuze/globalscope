@@ -1128,7 +1128,7 @@ function render() {
   }
   // every row on every tab is ranked by how many views its videos got today (Music news stays first on Music)
   {
-    const v = o => o.stories.reduce((t, x) => t + (x.daily || 0), 0);
+    const v = o => o.hilite ? o.dailyViews : (o.dailyViews ?? viewsToday(o));   // the same number the row shows
     rows.forEach(o => { o._v = v(o); });
     rows.sort((a, b) => (!!b.first - !!a.first) || (!!a.last - !!b.last) || b._v - a._v);
     let k = 0; for (const o of rows) if (!o.viral && !o.added) o.rankNo = ++k;
