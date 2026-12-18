@@ -524,6 +524,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .pop:not(.has-row) .popnav{display:none}
 @media (hover:none){.popnav{opacity:.85}}
 .popvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.popvid iframe.igcrop{inset:auto;top:-54px;left:-1px;width:calc(100% + 2px);height:calc(100% + 230px)}
 .popvid .popv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .pop{overflow:visible}.popbar{border-radius:14px 14px 0 0}.popvid{border-radius:0 0 14px 14px;overflow:hidden}
 .poprs{position:absolute;z-index:3;width:22px;height:22px;touch-action:none}
@@ -2352,7 +2353,7 @@ const pop = {
   loadMedia(c, opt = {}) {
     const id = opt.id || c.dataset.id, dm = !opt.id && c.dataset.src === 'dm', ig = !opt.id && c.dataset.src === 'ig', start = Math.floor(opt.start || 0);
     const igVid = ig && !opt.noFile && c.dataset.video;   // the video file itself (from Instagram's official API): just the video, playing by itself
-    this.ratio = igVid ? 9 / 16 : ig ? 0.62 : 16 / 9;
+    this.ratio = igVid ? 9 / 16 : ig ? 0.8 : 16 / 9;   // Instagram's player shows posts 4:5
     const igUrl = ig ? (c.getAttribute('href') || '').split('?')[0].replace(/\/?$/, '/') : '';
     const title = opt.title ?? (c.querySelector('.info h3, .info .t, h3, .title')?.textContent || c.getAttribute('aria-label') || '');
     this.el.querySelector('.poptitle').textContent = title.trim();
@@ -2373,7 +2374,8 @@ const pop = {
     }
     const f = document.createElement('iframe');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = title;
-    f.src = ig ? igUrl + 'embed/captioned/' : dm ? `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=false`
+    if (ig) f.className = 'igcrop';   // only the video: Instagram's header, caption, buttons and border are cut off
+    f.src = ig ? igUrl + 'embed/' : dm ? `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=false`
                : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=0&controls=1&playsinline=1&rel=0${start > 2 ? '&start=' + start : ''}&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     if (!dm && !ig) f.addEventListener('load', () => {
       [300, 1200, 3000].forEach(ms => setTimeout(() => { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); sound.cmd(f, 'playVideo'); }, ms));
