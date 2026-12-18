@@ -457,10 +457,10 @@ function chartFor(code, topic) {
 for (const code of Object.keys(national)) {
   const name = cfg.countries[code]?.name || code, add = [];
   const news = chartFor(code, 'top');
-  if (news.length) add.push({ id: 'chart-news', name: `Trending news on YouTube in ${name}`, domain: 'youtube.com', chart: true, rank: 0, stories: news.slice(0, 60) });
+  if (news.length) add.push({ id: 'chart-news', name: `Trending news on YouTube in ${name}`, domain: 'youtube.com', chart: true, rank: 0, stories: news.slice(0, 40) });
   for (const topic of Object.keys(TOPIC_CHART)) {
     const v = chartFor(code, topic);
-    if (v.length) add.push({ id: 'chart-' + topic, name: `Trending on YouTube in ${name}`, domain: 'youtube.com', chart: true, topical: [topic], stories: v.slice(0, 60) });
+    if (v.length) add.push({ id: 'chart-' + topic, name: `Trending on YouTube in ${name}`, domain: 'youtube.com', chart: true, topical: [topic], stories: v.slice(0, 40) });
   }
   if (add.length) national[code] = [...add, ...national[code]];
 }
@@ -579,7 +579,7 @@ for (const [n, m] of cfg.local.entries()) {
       const latest = freshest(stories, 24); stories.length = 0; stories.push(...latest);
       stories.sort((a, b) => (!!a.older - !!b.older) || (b.daily || 0) - (a.daily || 0));
       const daily = stories.reduce((t, x) => t + (x.daily || 0), 0);
-      if (stories.length) rows.push({ code, name: cfg.countries[code].name, daily, channels: own.map(o => o.name), stories: stories.slice(0, 60).map(slim) });
+      if (stories.length) rows.push({ code, name: cfg.countries[code].name, daily, channels: own.map(o => o.name), stories: stories.slice(0, 40).map(slim) });
     }
     rows.sort((a, b) => b.daily - a.daily);
     await write(`data/topics/${topic}.json`, { updated, rows });

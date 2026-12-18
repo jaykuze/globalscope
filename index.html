@@ -641,6 +641,7 @@ const isFresh = x => x.chart || x.live || !x.published || Date.now() - Date.pars
 // Smart fill: a row shows its videos from the last 36 hours first; if that's fewer than a screenful, it's filled
 // with the same row's videos from the past 7 days (most watched today first). Nothing older than 7 days.
 const FILL_MAX = 7 * 864e5;
+const ROW_MAX = 40;   // …and at most 40 (the standard for every row in every tab)
 function smartFill(list) {
   const want = Math.max(8, Math.ceil(innerWidth / 250) + 2);
   const fresh = list.filter(isFresh);
@@ -989,7 +990,7 @@ function render() {
   // Every row gets at least MIN_ROW videos: a row short on its own matching videos is topped up
   // with other videos on the same subject from this page (each card still names its real outlet).
   // enough to fill the screen's width plus one to scroll to (about 6 on a laptop, 8 on a wide screen)
-  const MIN_ROW = Math.max(6, Math.ceil(innerWidth / 250));
+  const MIN_ROW = Math.max(8, Math.ceil(innerWidth / 250));   // standard: every row at least 8 videos…
   const used = new Set();
   let topPicks = [];
   {
@@ -1060,7 +1061,7 @@ function render() {
     for (const o of rows) o.stories = o.stories.filter(x => {
       const k = titleKey(x); if (seenV.has(x.id) || (k && seenV.has(k))) return false;
       seenV.add(x.id); if (k) seenV.add(k); return true;
-    });
+    }).slice(0, ROW_MAX);
   }
   rows.splice(0, rows.length, ...rows.filter(o => o.stories.length));
   // on National/Local topic tabs, a row left with none of its own videos (after removing repeats) is dropped
