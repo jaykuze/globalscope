@@ -643,7 +643,8 @@ function breakingFor() {
   const st = view === 'local' && localSel ? (localSel.state || (localSel.ids || [])[0]?.split('-').pop()?.toUpperCase()) : null;
   const here = view === 'national' ? breaking.countries?.[country] || [] : st ? [...(breaking.states?.[st] || []), ...(breaking.countries?.US || [])] : [];
   const out = [], seen = new Set();
-  for (const x of [...here, ...(breaking.world || [])]) { if (seen.has(x.id)) continue; seen.add(x.id); out.push(x); if (out.length >= 40) break; }
+  // a country or state page shows only breaking news from or about that place - never other countries'
+  for (const x of view === 'global' ? breaking.world || [] : here) { if (seen.has(x.id)) continue; seen.add(x.id); out.push(x); if (out.length >= 40) break; }
   return out;
 }
 const titleKey = x => { const t = (x.title || '').toLowerCase().replace(/#\w+/g, '').replace(/\bshorts?\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); return t.length >= 12 ? 't:' + t.slice(0, 80) : ''; };
@@ -1155,7 +1156,7 @@ function render() {
     const bn = breakingFor();
     const picks = bn.map(x => ({ ...x, where: x.where || '' }));
     const h = 'Breaking news';
-    const sub = g ? 'Every video titled “Breaking news”, newest first' : `Every video titled “Breaking news”: ${esc(area)} first, then the rest of the world, newest first`;
+    const sub = g ? 'Every video titled “Breaking news”, newest first' : `Every video titled “Breaking news” from or about ${esc(area)}, newest first`;
     if (picks.length) top = `
     <section class="row toprow" aria-label="${esc(h)}">
       <header><div><h2>${esc(h)}</h2><p>${sub}</p></div></header>

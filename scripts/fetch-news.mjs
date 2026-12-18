@@ -628,6 +628,15 @@ for (const [n, m] of cfg.local.entries()) {
   }
   const states = {};
   for (const [st, news] of Object.entries(stateNews)) { states[st] = pick(news); world.push(...news); }
+  // a country's bar also takes breaking news from anywhere that is clearly ABOUT that country (its name in the title)
+  const ABOUT = { US: 'united states|u\\.s\\.a?\\.?|usa|america|american|americans|washington|white house|pentagon|congress|trump|biden', GB: 'united kingdom|u\\.k\\.|uk|britain|british|england|london|starmer', IN: 'india|indian|modi|delhi|mumbai', CA: 'canada|canadian|ottawa|carney', AU: 'australia|australian|canberra|sydney', JP: 'japan|japanese|tokyo', CN: 'china|chinese|beijing|xi jinping', RU: 'russia|russian|moscow|putin|kremlin', DE: 'germany|german|berlin', FR: 'france|french|paris|macron', BR: 'brazil|brazilian|lula', MX: 'mexico|mexican|sheinbaum', KR: 'south korea|korean|seoul', IL: 'israel|israeli|netanyahu|gaza', UA: 'ukraine|ukrainian|kyiv|zelensky', ID: 'indonesia|indonesian|jakarta|prabowo', NG: 'nigeria|nigerian|lagos|abuja', ZA: 'south africa|south african|johannesburg|ramaphosa', PH: 'philippines|filipino|manila|marcos', TR: 'turkey|turkish|türkiye|ankara|erdogan', SA: 'saudi', IT: 'italy|italian|rome|meloni', ES: 'spain|spanish|madrid', NL: 'netherlands|dutch|amsterdam', IE: 'ireland|irish|dublin', PK: 'pakistan|pakistani|islamabad', EG: 'egypt|egyptian|cairo', AR: 'argentina|argentine|milei', CH: 'switzerland|swiss' };
+  for (const code of Object.keys(countries)) {
+    const words = ABOUT[code] || (cfg.countries[code]?.name || '').toLowerCase().replace(/[^a-z ]/g, '');
+    if (!words) continue;
+    const re = new RegExp('(^|[^\\p{L}])(' + words + ')([^\\p{L}]|$)', 'iu');
+    const own = new Set(countries[code].map(x => x.id));
+    countries[code] = pick([...countries[code], ...world.filter(x => !own.has(x.id) && re.test(x.title || ''))]);
+  }
   const b = { updated, world: pick(world), countries, states };
   await write('data/breaking.json', b);
   console.log(`Breaking news: ${b.world.length} worldwide, US ${countries.US?.length || 0}`);
