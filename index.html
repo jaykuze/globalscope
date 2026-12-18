@@ -515,7 +515,8 @@ main{padding:4px 0 48px;min-height:50vh}
 .popyt[hidden]{display:none}
 .popx{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:15px;cursor:pointer}
 .popx:hover{background:rgba(255,255,255,.25)}
-.popvid{flex:1;position:relative;background:#000}
+.popvid{flex:1;position:relative;background:#000;transition:opacity .5s}
+.popvid.fading{opacity:0}
 .popvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pop{overflow:visible}.popbar{border-radius:14px 14px 0 0}.popvid{border-radius:0 0 14px 14px;overflow:hidden}
 .poprs{position:absolute;z-index:3;width:22px;height:22px;touch-action:none}
@@ -2108,6 +2109,12 @@ function armTimer(ms) {
   waitTimer = setTimeout(() => { clearInterval(knock); if (pendingMs) { window.__gsWhy = 'never started (' + previewState + ',' + previewMuted + ')'; if (previewState === -1 && previewLastT < 0 && previewsWork) markNoPlay(current); previewNext(); } }, LOAD_LIMIT);
 }
 addEventListener('message', e => {
+  if (pop.open && pop.frame && e.source === pop.frame.contentWindow) {
+    let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+    const st = d?.event === 'onStateChange' ? d.info : d?.info?.playerState;
+    if (st === 0) pop.nextInRow();
+    return;
+  }
   // a warming player that has started: pause it on its first frame
   const wf = [...document.querySelectorAll('iframe.warm')].find(f => f.contentWindow === e.source);
   if (wf) {
@@ -2308,8 +2315,7 @@ const pop = {
     Object.assign(this.el.style, { left: t.left + 'px', top: t.top + 'px', width: t.width + 'px', height: t.height + 'px' });
     if (now) this.el.style.transition = 'left .25s, top .25s, width .25s, height .25s';
   },
-  show(c, opt = {}) {
-    this.build();
+  loadMedia(c, opt = {}) {
     const id = opt.id || c.dataset.id, dm = !opt.id && c.dataset.src === 'dm', ig = !opt.id && c.dataset.src === 'ig', start = Math.floor(opt.start || 0);
     this.ratio = ig ? 0.62 : 16 / 9;
     const igUrl = ig ? (c.getAttribute('href') || '').split('?')[0].replace(/\/?$/, '/') : '';
@@ -2318,12 +2324,34 @@ const pop = {
     const yt = this.el.querySelector('.popyt'); yt.hidden = dm;
     yt.href = ig ? igUrl : 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); yt.textContent = ig ? 'Open on Instagram' : 'Open on YouTube';
     const box = this.el.querySelector('.popvid'); box.innerHTML = '';
+    this.card = c; this.id = id; this.ended = false;
     const f = document.createElement('iframe');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = title;
     f.src = ig ? igUrl + 'embed/captioned/' : dm ? `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=false`
                : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=0&controls=1&playsinline=1&rel=0${start > 2 ? '&start=' + start : ''}&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-    if (!dm && !ig) f.addEventListener('load', () => { [300, 1200, 3000].forEach(ms => setTimeout(() => { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); sound.cmd(f, 'playVideo'); }, ms)); });
+    if (!dm && !ig) f.addEventListener('load', () => {
+      [300, 1200, 3000].forEach(ms => setTimeout(() => { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); sound.cmd(f, 'playVideo'); }, ms));
+      // ask YouTube to tell us when the video ends (so the next one in the row can follow)
+      let n = 0; clearInterval(this.hello); this.hello = setInterval(() => { if (++n > 20 || this.frame !== f) return clearInterval(this.hello); try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'pop', channel: 'widget' }), '*'); } catch {} }, 500);
+      box.classList.remove('fading');
+    });
+    else setTimeout(() => box.classList.remove('fading'), 600);
+    this.frame = f;
     box.append(f);
+    return id;
+  },
+  // the video ended: fade out, and the next video in the same row fades in
+  nextInRow() {
+    if (!this.open || this.ended) return;
+    const c = this.card, track = c?.closest?.('.track'); if (!track) return;
+    const n = rowAfter(track, c) || rowAfter(track, null); if (!n || n === c || !this.can(n)) return;
+    this.ended = true;
+    const box = this.el.querySelector('.popvid'); box.classList.add('fading');
+    setTimeout(() => { if (this.open) this.loadMedia(n); }, 600);
+  },
+  show(c, opt = {}) {
+    this.build();
+    const id = this.loadMedia(c, opt);
     // the card's preview stops; everything else keeps previewing at random, with no sound
     this.open = true; this.card = c; this.id = id;
     mode = 'random'; rowTrack = null; rowAuto = false;
