@@ -636,6 +636,16 @@ const sortRank = list => list.sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) |
 document.addEventListener('mouseover', e => { for (let el = e.target; el && el.getAttribute; el = el.parentElement) { const t = el.getAttribute('title'); if (t != null && el.tagName !== 'IFRAME') { if (!el.hasAttribute('aria-label') && t) el.setAttribute('aria-label', t); el.removeAttribute('title'); } } }, true);
 // Today's videos first: anything posted more than 36 hours ago only fills short rows (see smartFill) (music chart hits excepted:
 // the chart itself is today's, so those show their views today instead of when they were first posted)
+let breaking = null;
+getJSON('data/breaking.json').then(j => { breaking = j; try { render(); } catch {} }).catch(() => { breaking = { world: [], countries: {}, states: {} }; });
+function breakingFor() {
+  if (!breaking) return [];
+  const st = view === 'local' && localSel ? (localSel.state || (localSel.ids || [])[0]?.split('-').pop()?.toUpperCase()) : null;
+  const here = view === 'national' ? breaking.countries?.[country] || [] : st ? [...(breaking.states?.[st] || []), ...(breaking.countries?.US || [])] : [];
+  const out = [], seen = new Set();
+  for (const x of [...here, ...(breaking.world || [])]) { if (seen.has(x.id)) continue; seen.add(x.id); out.push(x); if (out.length >= 40) break; }
+  return out;
+}
 const titleKey = x => { const t = (x.title || '').toLowerCase().replace(/#\w+/g, '').replace(/\bshorts?\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); return t.length >= 12 ? 't:' + t.slice(0, 80) : ''; };
 const FRESH_MS = 36 * 3600e3;
 const isFresh = x => x.chart || x.live || !x.published || Date.now() - Date.parse(x.published) < FRESH_MS || isNaN(Date.parse(x.published));
@@ -1043,8 +1053,8 @@ function render() {
     // takes its own stories nobody above has shown, then unused videos on the same subject.
     // Only a row that would still have fewer than MIN_ROW videos may repeat one.
     const gview = view === 'global';
-    topPicks = [];
-    for (const o of rows) {
+    topPicks = [];   // (the top row is now the Breaking news bar, so no story is taken out of the rows for it)
+    for (const o of []) {
       if (gview ? !o.code : o.added) continue;
       const st = o.stories.find(x => !used.has(x.id) && x.src !== 'article') || o.stories.find(x => !used.has(x.id));
       if (st) { used.add(st.id); topPicks.push({ ...st, where: o.name }); }
@@ -1139,10 +1149,12 @@ function render() {
     const g = view === 'global';
     const area = view === 'national' ? (cfg.countries[country]?.name || '') : (localSel?.label || '');
     // the Shorts row's picks were chosen above (one story per row, none repeated)
-    const picks = topPicks;
-    const h = special ? (g ? `Top ${label} around the world` : `Top ${label} in ${area}`) : g ? 'Top stories around the world' : `Latest from ${area}`;
-    const sub = special ? (g ? `The most-watched ${label.toLowerCase()} video today from each country, countries ranked by views today` : `The most-watched video today from each ${label.toLowerCase()} channel, ranked by views today`)
-      : g ? 'The newest story about each of the most talked-about countries, most talked-about first' : 'The newest story from each top outlet, ranked by traffic';
+    // the Breaking news bar: ONLY videos titled "breaking news", newest first, up to 40 - this place's first,
+    // then breaking news from elsewhere to fill it
+    const bn = breakingFor();
+    const picks = bn.map(x => ({ ...x, where: x.where || '' }));
+    const h = 'Breaking news';
+    const sub = g ? 'Every video titled “Breaking news”, newest first' : `Every video titled “Breaking news”: ${esc(area)} first, then the rest of the world, newest first`;
     if (picks.length) top = `
     <section class="row toprow" aria-label="${esc(h)}">
       <header><div><h2>${esc(h)}</h2><p>${sub}</p></div></header>

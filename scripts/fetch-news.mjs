@@ -609,6 +609,29 @@ for (const [n, m] of cfg.local.entries()) {
     if (top.length) await write(`data/top-news/US-${st}.json`, { updated, videos: top });
   }
 }
+// Breaking news bar (the row at the top of every page): ONLY videos whose title says "breaking news",
+// newest first, up to 40 - for the world, each country (its own outlets) and each US state (its local stations)
+{
+  const BREAKING = /\bbreaking[\s-]+news\b/i;
+  const slimB = x => ({ id: x.id, title: x.title, outlet: x.outlet, published: x.published, views: x.views, daily: x.daily, src: x.src, thumb: x.thumb, url: x.url });
+  const pick = list => { const seen = new Set(), out = [];
+    for (const x of list.filter(x => x.id && x.src !== 'article' && BREAKING.test(x.title || '') && x.published).sort((a, b) => Date.parse(b.published) - Date.parse(a.published))) {
+      const k = (x.title || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      if (seen.has(x.id) || seen.has(k)) continue; seen.add(x.id); seen.add(k); out.push(slimB(x)); if (out.length >= 40) break; }
+    return out; };
+  const countries = {}, world = [];
+  for (const [code, outs] of Object.entries(national)) {
+    const all = [];
+    for (const o of outs) for (const st of o.stories || []) all.push({ ...st, outlet: st.outlet || o.name });
+    for (const v of charts[code]?.[0] || []) if (!(v.ch && chanCountry[v.ch] && chanCountry[v.ch] !== code)) all.push({ ...v, src: 'yt' });
+    countries[code] = pick(all); world.push(...all);
+  }
+  const states = {};
+  for (const [st, news] of Object.entries(stateNews)) { states[st] = pick(news); world.push(...news); }
+  const b = { updated, world: pick(world), countries, states };
+  await write('data/breaking.json', b);
+  console.log(`Breaking news: ${b.world.length} worldwide, US ${countries.US?.length || 0}`);
+}
 // Topic tabs on the Global page: each country's own specialist channels for that subject (sports
 // networks, business TV, hospitals...), its most-watched videos today first, countries ranked the same way
 {
