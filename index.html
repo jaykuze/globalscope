@@ -630,6 +630,7 @@ async function loadSection(kind, key) {
 const sortRank = list => list.sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || a.order - b.order);
 
 // ---------- rendering ----------
+const agoL = iso => { const a = ago(iso); return a ? a + ' ago' : ''; };
 function ago(iso) {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
   if (!isFinite(m)) return '';
@@ -699,7 +700,7 @@ function articleCard(s) {
   const img = safeUrl(s.img);
   return `<a class="card art" href="${esc(safeUrl(s.id) || '#')}" target="_blank" rel="noopener" data-src="article">
     ${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="ph" style="--h:${(s.title.length * 37) % 360}"></div>
-    <time>${ago(s.published)}</time><span class="tag" title="The outlet's own headline, summary and photo">article</span>
+    <time title="When it was posted, and how many times it was watched today">${agoL(s.published)}</time><span class="tag" title="The outlet's own headline, summary and photo">article</span>
     <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src notranslate" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 const SITES = new Map();   // outlet name -> website, from outlets.json
@@ -725,10 +726,10 @@ function card(s) {
   if (s.src === 'article') return articleCard(s);
   const dm = s.src === 'dm';   // Dailymotion video; everything else is YouTube
   if (s.src === 'x' || s.src === 'ig') return `<a class="card" href="${esc(s.url || '#')}" target="_blank" rel="noopener" data-id="${esc(s.src + ':' + s.id)}" data-src="${s.src}"${s.video ? ` data-video="${esc(s.video)}"` : ''}>
-    <img src="${esc(s.img || '')}" alt="" loading="lazy"><time>${ago(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} today` : ''}</time><span class="tag soc ${s.src}">${s.src === 'x' ? 'X' : 'Instagram'}</span>
+    <img src="${esc(s.img || '')}" alt="" loading="lazy"><time title="When it was posted, and how many times it was watched today">${agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time><span class="tag soc ${s.src}">${s.src === 'x' ? 'X' : 'Instagram'}</span>
     <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3></div><span class="bar"></span></a>`;
   if (s.src === 'tg') return `<a class="card" href="https://t.me/${esc(s.id)}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="tg" data-video="${esc(s.video || '')}"${isEnglish(s.title + ' ' + (s.desc || '')) ? ' data-en="1"' : ''}>
-    <img src="${esc(s.img || '')}" alt="" loading="lazy"><time>${ago(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} today` : ''}</time><span class="tag tg" title="From a verified public Telegram channel">Telegram</span>
+    <img src="${esc(s.img || '')}" alt="" loading="lazy"><time title="When it was posted, and how many times it was watched today">${agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time><span class="tag tg" title="From a verified public Telegram channel">Telegram</span>
     <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3><p>${esc(s.desc || '')}</p></div><span class="bar"></span></a>`;
   const media = !s.id ? `<div class="ph" style="--h:${s.hue}"></div>`
     : dm ? `<img src="https://www.dailymotion.com/thumbnail/video/${v}" alt="" loading="lazy">`
@@ -738,7 +739,7 @@ function card(s) {
     <img src="https://i.ytimg.com/vi/${v}/hqdefault_live.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v}/mqdefault.jpg'"><span class="liveb">● LIVE</span>
     <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3></div><span class="bar"></span></a>`;
   return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}"${isEnglish(s.title + ' ' + (s.desc || '').slice(0, 160)) ? ' data-en="1"' : ''}>
-    ${media}<time>${ago(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} today` : ''}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
+    ${media}<time title="When it was posted, and how many times it was watched today">${agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
     <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src notranslate" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 // Topic tabs. A story belongs to a topic when its headline or description
