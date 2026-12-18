@@ -962,7 +962,7 @@ function render() {
   }
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
   let n = 0;
-  base = [...base, ...socialRows.filter(o => o.topical.includes(topic) && !(topic === 'top' && placeRe))];
+  base = [...base, ...socialRows.filter(o => o.topical.includes(topic) && topic !== 'music' && !(topic === 'top' && placeRe))];
   let rows = base.filter(o => !hidden.has(o.id))
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
     .filter(o => !o.topical || o.social || (topic !== 'top' && hasTopic(o, topic)))
