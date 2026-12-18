@@ -67,3 +67,11 @@ html.gticker-on .gfb-btn{bottom:46px}
 .gfb-row button{padding:9px 16px;border-radius:9px;border:0;font-weight:700;cursor:pointer}
 .gfb-cancel{background:#253055;color:#fff}.gfb-send{background:#e0245e;color:#fff}
 .gfb-msg{color:#7fe09a!important}
+
+.gc-send{position:relative}
+.gc-emo{padding:0 6px!important;background:transparent!important;border:1px solid rgba(255,255,255,.2)!important;display:flex;align-items:center}
+.gc-emopanel{position:absolute;bottom:calc(100% + 6px);left:10px;right:10px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px;background:#121a3a;border:1px solid rgba(255,255,255,.18);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:5;max-height:220px;overflow:auto}
+.gc-emopanel button{background:none;border:0;border-radius:8px;padding:4px;cursor:pointer;display:flex;justify-content:center}
+.gc-emopanel button:hover{background:rgba(255,255,255,.12)}
+.gc-emoji{vertical-align:middle;margin:-4px 1px}
+.gt-msg .gc-emoji{width:20px;height:20px}

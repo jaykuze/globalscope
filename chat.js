@@ -73,7 +73,7 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=5'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=6'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
@@ -117,14 +117,29 @@ bar.innerHTML = `
   <ol class="gc-list" aria-live="polite"></ol>
   <div class="gc-gate" hidden></div>
   <form class="gc-send" autocomplete="off">
+    <button type="button" class="gc-emo" title="Emojis" aria-label="Emojis" disabled><img src="emoji/globe.svg" alt="" width="22" height="22"></button>
     <input class="gc-in" maxlength="300" placeholder="Sign in to chat" disabled>
     <button type="submit" disabled>Send</button>
+    <div class="gc-emopanel" hidden></div>
   </form>
   <footer class="gc-foot"><span class="gc-me"></span><a href="privacy.html#chat" target="_blank" rel="noopener">Chat rules &amp; privacy</a></footer>`;
 
 const els = { list: $('.gc-list', bar), title: $('.gc-title', bar), gate: $('.gc-gate', bar), form: $('.gc-send', bar), input: $('.gc-in', bar),
-  sendBtn: $('.gc-send button', bar), me: $('.gc-me', bar), online: $('.gc-online', bar), pick: $('.gc-pick', bar), radius: $('.gc-radius', bar),
+  sendBtn: $('.gc-send button[type=submit]', bar), emo: $('.gc-emo', bar), emoPanel: $('.gc-emopanel', bar), me: $('.gc-me', bar), online: $('.gc-online', bar), pick: $('.gc-pick', bar), radius: $('.gc-radius', bar),
   st: $('.gc-state', bar), city: $('.gc-city', bar), cpick: $('.gc-cpick', bar), country: $('.gc-country', bar) };
+
+// Global Scope animated emojis: type :name: or pick from the panel
+const EMOJI = {"globe": "Global Scope", "lol": "LOL", "fire": "Fire", "heart": "Love", "hundred": "100", "clap": "Clap", "mindblown": "Mind blown", "siren": "Breaking news", "eyes": "Eyes", "shock": "Shocked", "cool": "Cool", "cry": "Crying", "party": "Party", "skull": "Dead", "rocket": "To the moon", "crown": "King", "money": "Money", "w": "W", "l": "L", "popcorn": "Popcorn", "chartup": "Going up", "thumbsup": "Thumbs up", "wave": "Hi", "micdrop": "Mic drop"};
+const emo = html => html.replace(/:([a-z0-9]{1,12}):/g, (m, k) => EMOJI[k] ? `<img class="gc-emoji" src="emoji/${k}.svg" alt=":${k}:" title="${EMOJI[k]}" width="26" height="26" loading="lazy">` : m);
+els.emoPanel.innerHTML = Object.entries(EMOJI).map(([k, t]) => `<button type="button" data-k="${k}" title="${t}"><img src="emoji/${k}.svg" alt="${t}" width="30" height="30" loading="lazy"></button>`).join('');
+els.emo.onclick = e => { e.stopPropagation(); els.emoPanel.hidden = !els.emoPanel.hidden; };
+els.emoPanel.onclick = e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const i = els.input, code = `:${b.dataset.k}: `, at = i.selectionStart ?? i.value.length;
+  if (i.value.length + code.length > 300) return;
+  i.value = i.value.slice(0, at) + code + i.value.slice(i.selectionEnd ?? at); i.focus(); i.selectionStart = i.selectionEnd = at + code.length;
+};
+document.addEventListener('click', e => { if (!els.emoPanel.hidden && !e.target.closest('.gc-emopanel,.gc-emo')) els.emoPanel.hidden = true; });
 
 // open / close; docked on wide screens, sliding over the page on phones
 function setOpen(open) {
@@ -266,7 +281,7 @@ function render(msgs) {
   els.list.innerHTML = msgs.length ? msgs.map(m => `
     <li data-id="${esc(m.id)}" data-room="${esc(m.room)}" data-uid="${esc(m.uid)}" class="${m.uid === user?.uid ? 'mine' : ''}">
       <span class="gc-who">${esc(m.nick)}<i>#${tag(m.uid)}</i></span><span class="gc-ago">${ago(m.ts)}</span>
-      <p>${esc(mask(m.text))}</p>
+      <p>${emo(esc(mask(m.text)))}</p>
       <span class="gc-acts">${m.uid !== user?.uid ? '<button type="button" data-a="report">Report</button><button type="button" data-a="block">Block</button>' : ''}${isAdmin ? '<button type="button" data-a="del">Delete</button><button type="button" data-a="ban">Ban</button>' : ''}</span>
     </li>`).join('') : `<li class="gc-empty">No messages yet. Say hi 👋</li>`;
   if (atBottom || msgs.some(m => m.uid === user?.uid && !m.ts)) els.list.scrollTop = els.list.scrollHeight;
@@ -287,7 +302,7 @@ els.list.addEventListener('click', async e => {
 
 function setComposer() {
   const can = !!(user && profile && els.gate.hidden && !profile.banned);
-  els.input.disabled = els.sendBtn.disabled = !can;
+  els.input.disabled = els.sendBtn.disabled = els.emo.disabled = !can; if (!can) els.emoPanel.hidden = true;
   els.input.placeholder = !user ? 'Sign in to chat' : profile?.banned ? 'You can’t chat right now' : can ? `Message ${roomName(room)}…` : '';
 }
 let lastSend = 0;
@@ -392,7 +407,7 @@ async function refreshTicker() {
       const msgs = s.docs.map(d => d.data()).filter(m => !blocked.has(m.uid)).reverse();
       ticker.innerHTML = `<button type="button" class="gt-room" title="Join this room"><span class="gt-live">● LIVE CHAT</span> ${esc(roomName(r))}${tickN ? ` · ${tickN} chatting` : ''}</button>
         <div class="gt-track"><div class="gt-run">${(msgs.length ? msgs : [{ nick: 'Global Scope', text: 'Chat rooms are open! Click Chat on the right to join.' }])
-          .map(m => `<span class="gt-msg"><b>${esc(m.nick)}:</b> ${esc(mask(m.text))}</span>`).join('')}</div></div>`;
+          .map(m => `<span class="gt-msg"><b>${esc(m.nick)}:</b> ${emo(esc(mask(m.text)))}</span>`).join('')}</div></div>`;
       const run = $('.gt-run', ticker); run.innerHTML += run.innerHTML;   // seamless loop
       run.style.animationDuration = Math.max(25, run.scrollWidth / 2 / 60) + 's';
       $('.gt-room', ticker).onclick = () => { setOpen(true); const m = r.match(/^(?:st|ct)-([A-Z]{2})(?:-(.+))?$/);
