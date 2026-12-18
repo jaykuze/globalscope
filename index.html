@@ -59,6 +59,7 @@ button{cursor:pointer}
 .tagline,#updated{padding-left:calc(clamp(60px,6vw,110px) * var(--hs,1))}
 .tagline{font-size:calc(clamp(16px,1.75vw,27px) * max(var(--hs,1), .72));color:#d6dbe6;font-weight:600;text-shadow:0 1px 6px #000;margin-top:2px}
 #updated{font-size:13px;color:var(--grey);margin-top:2px}
+html.hs-min .tagline,html.hs-min #updated{display:none}
 .hgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:start;border-bottom:1px solid var(--line)}
 .hleft{display:flex;flex-direction:column}
 .hgrid:has(.hright[hidden]){grid-template-columns:1fr;padding-right:0}
@@ -2634,8 +2635,11 @@ $('none').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').f
       const card = document.querySelector('#topstories .card');
       if (!card) return;
       const bottom = () => card.getBoundingClientRect().bottom + scrollY;
-      let s = 1; root.style.setProperty('--hs', s);
-      while (bottom() > innerHeight - 6 && s > 0.42) { s = Math.round((s - 0.04) * 100) / 100; root.style.setProperty('--hs', s); }
+      const tick = document.querySelector('.gticker:not([hidden])');
+      const limit = (tick ? innerHeight - tick.offsetHeight : innerHeight) - 6;
+      let s = 1; root.style.setProperty('--hs', s); root.classList.remove('hs-min');
+      while (bottom() > limit && s > 0.42) { s = Math.round((s - 0.04) * 100) / 100; root.style.setProperty('--hs', s); }
+      if (bottom() > limit) root.classList.add('hs-min');   // still short on a small screen: drop the tagline and "Updated" line too
     });
   }
   addEventListener('resize', fitHeader);
