@@ -517,6 +517,12 @@ main{padding:4px 0 48px;min-height:50vh}
 .popx:hover{background:rgba(255,255,255,.25)}
 .popvid{flex:1;position:relative;background:#000;transition:opacity .5s}
 .popvid.fading{opacity:0}
+.popnav{position:absolute;top:calc(50% + 20px);transform:translateY(-50%);z-index:4;height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(10,15,34,.78);color:#fff;font:800 14px system-ui,sans-serif;cursor:pointer;opacity:0;transition:opacity .2s}
+.popnav.prev{left:12px}.popnav.next{right:12px}
+.pop:hover .popnav,.popnav:focus-visible{opacity:1}
+.popnav:hover{background:rgba(10,15,34,.95)}
+.pop:not(.has-row) .popnav{display:none}
+@media (hover:none){.popnav{opacity:.85}}
 .popvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pop{overflow:visible}.popbar{border-radius:14px 14px 0 0}.popvid{border-radius:0 0 14px 14px;overflow:hidden}
 .poprs{position:absolute;z-index:3;width:22px;height:22px;touch-action:none}
@@ -2262,10 +2268,12 @@ const pop = {
     this.dim = document.createElement('div'); this.dim.className = 'popdim'; this.dim.hidden = true;
     this.el = document.createElement('div'); this.el.className = 'pop'; this.el.hidden = true;
     this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'false'); this.el.setAttribute('aria-label', 'Video player');
-    this.el.innerHTML = '<i class="poprs" data-x="l" data-y="t"></i><i class="poprs" data-x="r" data-y="t"></i><i class="poprs" data-x="l" data-y="b"></i><i class="poprs" data-x="r" data-y="b"></i><div class="popbar"><span class="poptitle"></span><a class="popyt" target="_blank" rel="noopener">Open on YouTube</a><button class="popx" type="button" aria-label="Close">✕</button></div><div class="popvid"></div>';
+    this.el.innerHTML = '<i class="poprs" data-x="l" data-y="t"></i><i class="poprs" data-x="r" data-y="t"></i><i class="poprs" data-x="l" data-y="b"></i><i class="poprs" data-x="r" data-y="b"></i><div class="popbar"><span class="poptitle"></span><a class="popyt" target="_blank" rel="noopener">Open on YouTube</a><button class="popx" type="button" aria-label="Close">✕</button></div><div class="popvid"></div><button type="button" class="popnav prev" aria-label="Previous video in this row">‹ Prev</button><button type="button" class="popnav next" aria-label="Next video in this row">Next ›</button>';
     document.body.append(this.dim, this.el);
     this.dim.addEventListener('click', () => this.hide());
     this.el.querySelector('.popx').addEventListener('click', () => this.hide());
+    this.el.querySelector('.popnav.prev').addEventListener('click', () => this.step(-1));
+    this.el.querySelector('.popnav.next').addEventListener('click', () => this.step(1));
     addEventListener('keydown', e => { if (e.key === 'Escape' && this.open) this.hide(); });
     addEventListener('resize', () => { if (this.open) this.place(true); });
     addEventListener('scroll', () => { if (this.open && !this.el.classList.contains('sizing')) this.place(true); }, { passive: true });
@@ -2303,10 +2311,11 @@ const pop = {
     const right = chatSeen ? cr.left : innerWidth;
     const maxW = Math.max(240, Math.min(innerWidth - 2 * E, (innerHeight - 2 * E - bar) * ratio));
     this.w = Math.min(Math.max(this.w || 640, 240), maxW);   // the size the person chose
-    const w = Math.max(240, Math.min(this.w, right - 2 * E)), h = w / ratio + bar;
+    const CM = 38;   // 1 cm
+    const w = chatSeen ? Math.max(240, Math.min((innerHeight - 2 * E - bar) * ratio, right - CM - E)) : Math.max(240, Math.min(this.w, right - 2 * E)), h = w / ratio + bar;
     this.shown = w;
-    const cx = chatSeen ? right / 2 : innerWidth / 2;
-    const left = Math.min(Math.max(cx - w / 2, E), Math.max(E, right - E - w));
+    // beside the chat box: its right side sits 1 cm from the chat box; otherwise centred, at the chosen size
+    const left = chatSeen ? Math.max(E, right - CM - w) : Math.min(Math.max(innerWidth / 2 - w / 2, E), Math.max(E, right - E - w));
     const top = Math.min(Math.max(this.cy - h / 2, E), innerHeight - E - h);
     return { left, top, width: w, height: h, right: left + w, bottom: top + h };
   },
@@ -2325,6 +2334,7 @@ const pop = {
     yt.href = ig ? igUrl : 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); yt.textContent = ig ? 'Open on Instagram' : 'Open on YouTube';
     const box = this.el.querySelector('.popvid'); box.innerHTML = '';
     this.card = c; this.id = id; this.ended = false;
+    this.el.classList.toggle('has-row', !!c.closest?.('.track'));
     const f = document.createElement('iframe');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = title;
     f.src = ig ? igUrl + 'embed/captioned/' : dm ? `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=false`
@@ -2340,15 +2350,21 @@ const pop = {
     box.append(f);
     return id;
   },
-  // the video ended: fade out, and the next video in the same row fades in
-  nextInRow() {
+  // the video before / after this one in its row (going round at the ends), fading between them
+  neighbour(dir) {
+    const c = this.card, track = c?.closest?.('.track'); if (!track) return null;
+    const all = [...track.querySelectorAll('.card:not(.adcard)')].filter(x => x === c || (this.can(x) && !noPlay.has(x.dataset.id)));
+    const i = all.indexOf(c); if (i < 0 || all.length < 2) return null;
+    return all[(i + dir + all.length) % all.length];
+  },
+  step(dir) {
     if (!this.open || this.ended) return;
-    const c = this.card, track = c?.closest?.('.track'); if (!track) return;
-    const n = rowAfter(track, c) || rowAfter(track, null); if (!n || n === c || !this.can(n)) return;
+    const n = this.neighbour(dir); if (!n || n === this.card) return;
     this.ended = true;
     const box = this.el.querySelector('.popvid'); box.classList.add('fading');
     setTimeout(() => { if (this.open) this.loadMedia(n); }, 600);
   },
+  nextInRow() { this.step(1); },   // the video ended
   show(c, opt = {}) {
     this.build();
     const id = this.loadMedia(c, opt);
