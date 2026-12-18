@@ -637,6 +637,34 @@ for (const [n, m] of cfg.local.entries()) {
     const own = new Set(countries[code].map(x => x.id));
     countries[code] = pick([...countries[code], ...world.filter(x => !own.has(x.id) && re.test(x.title || ''))]);
   }
+  // + a YouTube search for "breaking news" + the country, newest first (last 3 days), so each country's bar
+  // reaches 40: the US every refresh, 3 other countries in turn (about 400 quota units a refresh)
+  if (YT_KEY) {
+    const BC = new URL('data/breaking-search.json', ROOT);
+    let bc = {}; try { bc = JSON.parse(await readFile(BC, 'utf8')); } catch {}
+    const order = Object.keys(countries).filter(c => c !== 'US').sort((a, b) => (bc[a]?.at || 0) - (bc[b]?.at || 0));
+    const todo = [...(Date.now() - (bc.US?.at || 0) > 2.5 * 36e5 ? ['US'] : []), ...order.filter(c => Date.now() - (bc[c]?.at || 0) > 20 * 36e5).slice(0, 3)];
+    for (const code of todo) {
+      const name = cfg.countries[code]?.name || code;
+      try {
+        const after = new Date(Date.now() - 3 * 864e5).toISOString();
+        const s = JSON.parse(await get(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&order=date&maxResults=50&videoEmbeddable=true&safeSearch=moderate&regionCode=${code}&publishedAfter=${after}&q=${encodeURIComponent('"breaking news" ' + name)}&key=${YT_KEY}`));
+        const ids = (s.items || []).map(i => i.id.videoId).filter(Boolean);
+        const v = ids.length ? JSON.parse(await get(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status&id=${ids.join(',')}&key=${YT_KEY}`)).items || [] : [];
+        bc[code] = { at: Date.now(), videos: v.filter(x => x.status?.embeddable !== false).map(x => ({ id: x.id, title: x.snippet.title, outlet: x.snippet.channelTitle, published: x.snippet.publishedAt, views: +(x.statistics?.viewCount || 0), src: 'yt', desc: (x.snippet.description || '').slice(0, 300), ch: x.snippet.channelId })) };
+      } catch (e) { if (/\b403\b/.test(e.message)) break; }
+    }
+    await writeFile(BC, JSON.stringify(bc));
+    for (const code of Object.keys(countries)) {
+      const words = ABOUT[code] || (cfg.countries[code]?.name || '').toLowerCase().replace(/[^a-z ]/g, '');
+      if (!words || !bc[code]?.videos) continue;
+      const re = new RegExp('(^|[^\\p{L}])(' + words + ')([^\\p{L}]|$)', 'iu');
+      // about this country: it names the country, or it's from one of this country's own channels
+      const found = bc[code].videos.filter(x => re.test(`${x.title} ${x.desc || ''}`) || (x.ch && chanCountry[x.ch] === code)).map(({ desc, ch, ...x }) => x);
+      const have = new Set(countries[code].map(x => x.id));
+      countries[code] = pick([...countries[code], ...found.filter(x => !have.has(x.id))]);
+    }
+  }
   const b = { updated, world: pick(world), countries, states };
   await write('data/breaking.json', b);
   console.log(`Breaking news: ${b.world.length} worldwide, US ${countries.US?.length || 0}`);

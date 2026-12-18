@@ -131,6 +131,25 @@ for (const f of await readdir(new URL('data/music/', ROOT))) {
 const byChan = {};
 for (const r of report.removed) { const k = `${r.where.split(' · ')[0]} · ${r.outlet}`; byChan[k] = (byChan[k] || 0) + 1; }
 report.suspectChannels = Object.entries(byChan).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 50).map(([channel, removed]) => ({ channel, removed }));
+// 4) Breaking news bar (data/breaking.json): every video's title must say "breaking news", no repeats,
+//    and each country's / state's bar is reported if it has fewer than 40
+{
+  const file = 'data/breaking.json'; let b = null; try { b = await read(file); } catch {}
+  if (b) {
+    const BRK = /\bbreaking[\s-]+news\b/i;
+    const clean = (list, where) => { const seen = new Set(); return (list || []).filter(x => {
+      const why = !BRK.test(x.title || '') ? 'title does not say breaking news' : (seen.has(x.id) || seen.has(tkey(x))) ? 'repeat' : '';
+      if (why) { removed(where, x, why); return false; } seen.add(x.id); seen.add(tkey(x)); return true; }); };
+    b.world = clean(b.world, 'Breaking news · World');
+    report.rows++; if (b.world.length >= ROW_MAX) report.full++; else report.short.push({ where: 'Breaking news · World', videos: b.world.length });
+    for (const [code, list] of Object.entries(b.countries || {})) {
+      b.countries[code] = clean(list, `Breaking news · ${code}`);
+      report.rows++; if (b.countries[code].length >= ROW_MAX) report.full++; else report.short.push({ where: `Breaking news · ${code}`, videos: b.countries[code].length });
+    }
+    for (const [st, list] of Object.entries(b.states || {})) b.states[st] = clean(list, `Breaking news · US-${st}`);
+    await save(file, b);
+  }
+}
 report.short.sort((a, b) => a.videos - b.videos);
 report.short = report.short.slice(0, 400);
 await save('data/qc-report.json', report);
