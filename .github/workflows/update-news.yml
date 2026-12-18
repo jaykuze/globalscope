@@ -75,6 +75,9 @@ jobs:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID || '17841454257342890' }}
+      - name: Quality control (every video in its right category, report short rows)
+        continue-on-error: true
+        run: node scripts/quality-check.mjs
       - name: Test every video and take out any that can't play
         continue-on-error: true
         run: node scripts/check-playable.mjs

@@ -1,0 +1,110 @@
+// Quality control: runs after every update. Goes through every video on every topic tab and takes out any
+// that break its category's rules, then writes data/qc-report.json (what it took out, and which rows are
+// still short of 40 videos) for the daily quality-control agent to act on.
+//
+// The rules:
+//  - Topic tabs (country pages and the Global page): a video must come from one of that tab's own channels
+//    (a channel picked for that subject in outlets.json), never a general news channel.
+//  - Kids: nothing about politics, crime, violence, war, drugs or adult subjects.
+//  - Women: the women's-channels rule from fetch-news (a video plainly about men is left out).
+//  - Music: only songs - no talk, interviews, reactions or podcasts in the genre rows.
+//  - No video twice in the same row.
+import { readFile, writeFile, readdir } from 'node:fs/promises';
+
+const ROOT = new URL('../', import.meta.url);
+const read = async p => JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
+const save = (p, o) => writeFile(new URL(p, ROOT), JSON.stringify(o));
+const ROW_MAX = 40;
+
+const NOT_FOR_KIDS = /\b(trump|biden|harris|vance|obama|election|congress|senate|impeach\w*|epstein|politic\w*|democrat\w*|republican\w*|maga|war|wars|military|missile|bomb\w*|shoot\w*|shot|gun\w*|murder\w*|kill\w*|dead|death|died|stab\w*|crime|criminal|arrest\w*|police|prison|drug\w*|cocaine|overdose|sex\w*|nsfw|porn\w*|onlyfans|nude|explicit|horror|gore|terror\w*|abuse\w*|assault\w*|suicide)\b/i;
+const NOT_MUSIC = /\b(interview|podcast|episode|reacts?|reaction|review|explained|breakdown|analysis|documentary|trailer|behind the scenes|talks (about|with)|in conversation|q ?& ?a|vlog|unboxing|tutorial|lesson|how to|press conference|speech|red carpet|announcement)\b/i;
+const MEN = /\b(men's|mens|nba|nfl|mlb|nhl|atp|pga|boys?|man|husband|father|dad|king|he|his|him)\b/i;
+const WOMEN = /\b(women|woman|women's|womens|female|ladies|girls?|queen|actress|wnba|wta|lpga|nwsl|uswnt|lionesses|she|her|mom|mother|wife|sister|daughter|bride)\b/i;
+
+const cfg = await read('outlets.json');
+// which channels belong to which subject, per country
+const topicChannels = {};   // code -> topic -> Set(names)
+for (const [code, c] of Object.entries(cfg.countries)) {
+  const t = topicChannels[code] = {};
+  for (const [name, , , topics = ''] of c.topical || []) for (const tp of topics.split(' ')) {
+    const k = tp === 'finance' ? 'stocks' : tp; (t[k] ||= new Set()).add(name);
+  }
+}
+const ok = (topic, x) => {
+  const text = `${x.title || ''}`;
+  if (topic === 'teens' && NOT_FOR_KIDS.test(`${text} ${(x.desc || '').slice(0, 200)}`)) return 'not for kids';
+  if (topic === 'women' && !WOMEN.test(`${text} ${(x.desc || '').slice(0, 200)}`) && MEN.test(text)) return 'about men';
+  return '';
+};
+
+const report = { updated: new Date().toISOString(), removed: [], short: [], rows: 0, full: 0 };
+const removed = (where, x, why) => report.removed.length < 500 && report.removed.push({ where, id: x.id, title: (x.title || '').slice(0, 90), outlet: x.outlet, why });
+
+// 1) Global page topic tabs: data/topics/<topic>.json, one row per country
+for (const f of await readdir(new URL('data/topics/', ROOT))) {
+  if (!f.endsWith('.json')) continue;
+  const topic = f.slice(0, -5), file = `data/topics/${f}`, d = await read(file);
+  let changed = false;
+  for (const row of d.rows || []) {
+    const mine = topicChannels[row.code]?.[topic] || new Set(row.channels || []);
+    const seen = new Set();
+    const keep = (row.stories || []).filter(x => {
+      let why = '';
+      if (seen.has(x.id)) why = 'repeat';
+      else if (topic !== 'music' && x.outlet && !mine.has(x.outlet) && !(row.channels || []).includes(x.outlet)) why = `not a ${topic} channel`;
+      else why = ok(topic, x);
+      if (why) { removed(`Global · ${topic} · ${row.name}`, x, why); return false; }
+      seen.add(x.id); return true;
+    });
+    if (keep.length !== (row.stories || []).length) { row.stories = keep; changed = true; }
+    report.rows++; if (keep.length >= ROW_MAX) report.full++; else report.short.push({ where: `Global · ${topic} · ${row.name}`, videos: keep.length });
+  }
+  if (changed) await save(file, d);
+}
+
+// 2) Country pages: each topic channel's row (data/national/<code>.json)
+for (const f of await readdir(new URL('data/national/', ROOT))) {
+  if (!f.endsWith('.json')) continue;
+  const code = f.slice(0, -5), file = `data/national/${f}`, d = await read(file);
+  let changed = false;
+  for (const o of d.outlets || []) {
+    if (!o.topical || o.viral || o.chart) continue;
+    const topic = o.topical.includes('finance') ? 'stocks' : o.topical[0];
+    const seen = new Set();
+    const keep = (o.stories || []).filter(x => {
+      let why = '';
+      if (seen.has(x.id)) why = 'repeat';
+      else if (x.outlet && x.outlet !== o.name) why = `from ${x.outlet}, not ${o.name}`;   // a channel's row holds only its own videos
+      else why = o.topical.map(t => ok(t, x)).find(Boolean) || '';
+      if (why) { removed(`${code} · ${o.name}`, x, why); return false; }
+      seen.add(x.id); return true;
+    });
+    if (keep.length !== (o.stories || []).length) { o.stories = keep; changed = true; }
+    const vids = keep.filter(x => x.src !== 'article').length;
+    report.rows++; if (vids >= ROW_MAX) report.full++; else report.short.push({ where: `${code} · ${o.name} (${o.topical.join(' ')})`, videos: vids });
+  }
+  if (changed) await save(file, d);
+}
+
+// 3) Music genre rows (data/music/<code>.json): songs only
+for (const f of await readdir(new URL('data/music/', ROOT))) {
+  if (!f.endsWith('.json') || f.startsWith('_')) continue;
+  const file = `data/music/${f}`, d = await read(file);
+  let changed = false;
+  for (const g of d.genres || []) {
+    const seen = new Set();
+    const keep = (g.stories || []).filter(x => {
+      const why = seen.has(x.id) ? 'repeat' : NOT_MUSIC.test(x.title || '') ? 'not a song' : '';
+      if (why) { removed(`${f.slice(0, -5)} · Music · ${g.genre}`, x, why); return false; }
+      seen.add(x.id); return true;
+    });
+    if (keep.length !== (g.stories || []).length) { g.stories = keep; changed = true; }
+    report.rows++; if (keep.length >= ROW_MAX) report.full++; else report.short.push({ where: `${f.slice(0, -5)} · Music · ${g.genre}`, videos: keep.length });
+  }
+  if (changed) await save(file, d);
+}
+
+report.short.sort((a, b) => a.videos - b.videos);
+report.short = report.short.slice(0, 400);
+await save('data/qc-report.json', report);
+console.log(`Quality control: ${report.removed.length} videos taken out, ${report.full}/${report.rows} rows have ${ROW_MAX}`);
