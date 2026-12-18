@@ -985,7 +985,7 @@ function render() {
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
     .filter(o => !o.topical || o.social || (topic !== 'top' && hasTopic(o, topic)))
     .map(o => ({ ...o, rankNo: o.viral ? '🔥' : o.added ? '+' : ++n,
-      stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(x => o.ownPlace || inPlace(x)))) })).map(o => ({ ...o, stories: smartFill(o.stories) }));   // the city's own stations are local already
+      stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(x => o.ownPlace || inPlace(x))) })).map(o => ({ ...o, stories: smartFill(o.stories) }));   // the city's own stations are local already
   // Every row gets at least MIN_ROW videos: a row short on its own matching videos is topped up
   // with other videos on the same subject from this page (each card still names its real outlet).
   // enough to fill the screen's width plus one to scroll to (about 6 on a laptop, 8 on a wide screen)
