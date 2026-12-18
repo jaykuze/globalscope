@@ -498,7 +498,7 @@ for (const code of Object.keys(national)) {
     const v = chartFor(code, topic);
     if (v.length) add.push({ id: 'chart-' + topic, name: `Trending on YouTube in ${name}`, domain: 'youtube.com', chart: true, topical: [topic], stories: v.slice(0, 40) });
   }
-  if (add.length) national[code] = [...add, ...national[code]];
+  // (the Trending rows were taken off at the owner's request: chart videos are no longer added to the country pages)
 }
 // Global: the countries the world's news is talking about most (see talked-about.mjs)
 // ---------- Going viral: each country's trending searches, matched to our videos ----------
