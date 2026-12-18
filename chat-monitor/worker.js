@@ -164,14 +164,14 @@ async function ytSearch(url, env, cors) {
   const q = (url.searchParams.get('q') || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 100);
   if (!q || !env.YT_KEY) return out({ top: [], news: [] });
   const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
-  const doc = 'searchcache/v4-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
+  const doc = 'searchcache/v5-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
   const old = await fs.get(doc).catch(() => null);
   if (old && old.json && Date.now() - Date.parse(old.at) < 6 * 3600e3) return out(JSON.parse(old.json));
   let failed = false;
   const yt = async p => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '&key=' + env.YT_KEY); if (!r.ok) { failed = true; return { items: [] }; } return r.json(); };
   const base = 'search?part=id&type=video&videoEmbeddable=true&safeSearch=moderate&relevanceLanguage=en&regionCode=US&maxResults=50&q=' + encodeURIComponent(q);
-  const [all, recent] = await Promise.all([yt(base), yt(base + '&publishedAfter=' + new Date(Date.now() - 30 * 864e5).toISOString())]);
-  const ids = [...new Set([...(all.items || []), ...(recent.items || [])].map(i => i.id.videoId).filter(Boolean))];
+  const [all, pop, recent] = await Promise.all([yt(base), yt(base + '&order=viewCount'), yt(base + '&publishedAfter=' + new Date(Date.now() - 30 * 864e5).toISOString())]);
+  const ids = [...new Set([...(all.items || []), ...(pop.items || []), ...(recent.items || [])].map(i => i.id.videoId).filter(Boolean))];
   const vids = [];
   for (let i = 0; i < ids.length; i += 50) { const r = await yt('videos?part=snippet,statistics,contentDetails,status&id=' + ids.slice(i, i + 50).join(',')); vids.push(...(r.items || [])); }
   const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ');
