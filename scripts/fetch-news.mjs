@@ -647,7 +647,7 @@ for (const [n, m] of cfg.local.entries()) {
     for (const code of todo) {
       const name = cfg.countries[code]?.name || code;
       try {
-        const after = new Date(Date.now() - 3 * 864e5).toISOString();
+        const after = new Date(Date.now() - 7 * 864e5).toISOString();   // the past week (newest first), so a bar can reach 40
         // the US gets three wordings of the question (more candidates to reach 40); other countries one
         const qs = code === 'US' ? ['"breaking news" United States', '"breaking news" US', '"breaking news" America'] : ['"breaking news" ' + name];
         const ids = [...new Set((await Promise.all(qs.map(q => get(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&order=date&maxResults=50&videoEmbeddable=true&safeSearch=moderate&regionCode=${code}&publishedAfter=${after}&q=${encodeURIComponent(q)}&key=${YT_KEY}`).then(JSON.parse).catch(() => ({}))))).flatMap(s => (s.items || []).map(i => i.id.videoId)).filter(Boolean))].slice(0, 150);
