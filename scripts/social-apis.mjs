@@ -68,7 +68,7 @@ export async function igViral(lastAt = 0) {
   for (const [tab, names] of Object.entries(IG_ACCOUNTS)) {
     const stories = [];
     for (const name of names) {
-      const fields = `business_discovery.username(${name}){name,username,media.limit(12){id,media_type,media_product_type,caption,permalink,thumbnail_url,timestamp,like_count,comments_count}}`;
+      const fields = `business_discovery.username(${name}){name,username,media.limit(12){id,media_type,media_product_type,caption,permalink,media_url,thumbnail_url,timestamp,like_count,comments_count}}`;
       try {
         calls++;
         const r = await fetch(`https://graph.facebook.com/v27.0/${me}?fields=${encodeURIComponent(fields)}&access_token=${token}`, { signal: AbortSignal.timeout(20000) });
@@ -78,7 +78,7 @@ export async function igViral(lastAt = 0) {
           if (m.media_type !== 'VIDEO') continue;
           const hours = Math.max((Date.now() - Date.parse(m.timestamp)) / 3600e3, 1);
           stories.push({ id: m.id, src: 'ig', title: (m.caption || '').split('\n')[0].slice(0, 140), desc: '', published: m.timestamp,
-            views: m.like_count || 0, daily: Math.round((m.like_count || 0) / Math.max(hours / 24, 1)), img: m.thumbnail_url || '', outlet: `${bd.name || bd.username} (@${bd.username})`, url: m.permalink });
+            views: m.like_count || 0, daily: Math.round((m.like_count || 0) / Math.max(hours / 24, 1)), img: m.thumbnail_url || '', video: m.media_url || '', outlet: `${bd.name || bd.username} (@${bd.username})`, url: m.permalink });
         }
       } catch (e) { failed++; console.log('Instagram:', name, e.name); }
     }

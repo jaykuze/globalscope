@@ -524,6 +524,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .pop:not(.has-row) .popnav{display:none}
 @media (hover:none){.popnav{opacity:.85}}
 .popvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.popvid .popv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .pop{overflow:visible}.popbar{border-radius:14px 14px 0 0}.popvid{border-radius:0 0 14px 14px;overflow:hidden}
 .poprs{position:absolute;z-index:3;width:22px;height:22px;touch-action:none}
 .poprs[data-x="l"]{left:-8px}.poprs[data-x="r"]{right:-8px}.poprs[data-y="t"]{top:-8px}.poprs[data-y="b"]{bottom:-8px}
@@ -723,7 +724,7 @@ function card(s) {
   const v = encodeURIComponent(s.id);
   if (s.src === 'article') return articleCard(s);
   const dm = s.src === 'dm';   // Dailymotion video; everything else is YouTube
-  if (s.src === 'x' || s.src === 'ig') return `<a class="card" href="${esc(s.url || '#')}" target="_blank" rel="noopener" data-id="${esc(s.src + ':' + s.id)}" data-src="${s.src}">
+  if (s.src === 'x' || s.src === 'ig') return `<a class="card" href="${esc(s.url || '#')}" target="_blank" rel="noopener" data-id="${esc(s.src + ':' + s.id)}" data-src="${s.src}"${s.video ? ` data-video="${esc(s.video)}"` : ''}>
     <img src="${esc(s.img || '')}" alt="" loading="lazy"><time>${ago(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} today` : ''}</time><span class="tag soc ${s.src}">${s.src === 'x' ? 'X' : 'Instagram'}</span>
     <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3></div><span class="bar"></span></a>`;
   if (s.src === 'tg') return `<a class="card" href="https://t.me/${esc(s.id)}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="tg" data-video="${esc(s.video || '')}"${isEnglish(s.title + ' ' + (s.desc || '')) ? ' data-en="1"' : ''}>
@@ -2331,7 +2332,8 @@ const pop = {
   },
   loadMedia(c, opt = {}) {
     const id = opt.id || c.dataset.id, dm = !opt.id && c.dataset.src === 'dm', ig = !opt.id && c.dataset.src === 'ig', start = Math.floor(opt.start || 0);
-    this.ratio = ig ? 0.62 : 16 / 9;
+    const igVid = ig && !opt.noFile && c.dataset.video;   // the video file itself (from Instagram's official API): just the video, playing by itself
+    this.ratio = igVid ? 9 / 16 : ig ? 0.62 : 16 / 9;
     const igUrl = ig ? (c.getAttribute('href') || '').split('?')[0].replace(/\/?$/, '/') : '';
     const title = opt.title ?? (c.querySelector('.info h3, .info .t, h3, .title')?.textContent || c.getAttribute('aria-label') || '');
     this.el.querySelector('.poptitle').textContent = title.trim();
@@ -2340,6 +2342,16 @@ const pop = {
     const box = this.el.querySelector('.popvid'); box.innerHTML = '';
     this.card = c; this.id = id; this.ended = false;
     this.el.classList.toggle('has-row', !!c.closest?.('.track'));
+    if (igVid) {
+      const v = document.createElement('video');
+      v.src = igVid; v.autoplay = true; v.controls = true; v.playsInline = true; v.preload = 'auto'; v.className = 'popv';
+      v.addEventListener('loadedmetadata', () => { if (v.videoWidth && v.videoHeight) { this.ratio = v.videoWidth / v.videoHeight; this.place(true); } box.classList.remove('fading'); });
+      v.addEventListener('ended', () => this.step(1));
+      v.addEventListener('error', () => { if (this.frame === v) this.loadMedia(c, { ...opt, noFile: true }); }, { once: true });   // file expired: Instagram's own player instead
+      box.append(v); this.frame = v;
+      v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+      return id;
+    }
     const f = document.createElement('iframe');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = title;
     f.src = ig ? igUrl + 'embed/captioned/' : dm ? `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=false`
