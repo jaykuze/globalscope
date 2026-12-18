@@ -164,7 +164,7 @@ async function ytSearch(url, env, cors) {
   const q = (url.searchParams.get('q') || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 100);
   if (!q || !env.YT_KEY) return out({ top: [], news: [] });
   const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
-  const doc = 'searchcache/v5-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
+  const doc = 'searchcache/v6-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
   const old = await fs.get(doc).catch(() => null);
   if (old && old.json && Date.now() - Date.parse(old.at) < 6 * 3600e3) return out(JSON.parse(old.json));
   let failed = false;
@@ -186,10 +186,10 @@ async function ytSearch(url, env, cors) {
   const best = Math.max(0, ...rows.map(r => r.s));
   const levels = [...new Set(rows.map(r => r.s))].filter(l => l > 0).sort((a, b) => b - a);
   const pick = (list, min) => { const l = levels.find(x => list.filter(r => r.s >= x - 1e-9).length >= min) ?? levels[levels.length - 1] ?? 1; return list.filter(r => r.s >= Math.max(l, Math.min(0.5, best)) - 1e-9 && r.s > 0); };
-  const top = pick(rows, 3).sort((a, b) => b.views - a.views).slice(0, 10);
+  const top = pick(rows, 3).sort((a, b) => b.views - a.views).slice(0, 30);
   const age = r => (Date.now() - Date.parse(r.date)) / 864e5, band = r => age(r) <= 2 ? 0 : age(r) <= 7 ? 1 : age(r) <= 30 ? 2 : 3;
   const newsy = r => r.cat === '25' || /\b(news|tv|abc|nbc|cbs|fox|cnn|wcvb|kare|ktla|wfaa|wral|wsb|wgn|pbs|npr|bbc|reuters|associated press|sky|channel \d+|\d+ ?news)\b/i.test(r.outlet);
-  const news = pick(rows.filter(newsy), 1).sort((a, b) => band(a) - band(b) || b.views - a.views).slice(0, 10);
+  const news = pick(rows.filter(newsy), 1).sort((a, b) => band(a) - band(b) || b.views - a.views).slice(0, 30);
   const res = { top: top.map(({ s, cat, ...r }) => r), news: news.map(({ s, cat, ...r }) => r) };
   if (!failed) await fs.patch(doc, { json: { stringValue: JSON.stringify(res) }, at: { stringValue: new Date().toISOString() } }).catch(() => {});
   return out(res);
