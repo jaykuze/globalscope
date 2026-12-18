@@ -2285,7 +2285,7 @@ const pop = {
       e.preventDefault(); hd.setPointerCapture(e.pointerId);
       const sx = e.clientX, sy = e.clientY, w0 = this.shown || this.w, kx = hd.dataset.x === 'l' ? -1 : 1, ky = hd.dataset.y === 't' ? -1 : 1;
       this.el.classList.add('sizing'); this.el.style.transition = 'none';
-      const move = ev => { const dx = (ev.clientX - sx) * kx, dy = (ev.clientY - sy) * ky * (this.ratio || 16 / 9); this.w = w0 + 2 * Math.max(dx, dy); this.place(false); };
+      const move = ev => { const dx = (ev.clientX - sx) * kx, dy = (ev.clientY - sy) * ky * (this.ratio || 16 / 9); this.w = w0 + Math.max(dx, dy); this.place(false); };   // top-left corner stays put
       const up = () => { hd.removeEventListener('pointermove', move); this.el.classList.remove('sizing'); store.set(this.ratio < 1 ? 'globalscope-popw-ig' : 'globalscope-popw', Math.round(this.w)); };
       hd.addEventListener('pointermove', move); hd.addEventListener('pointerup', up, { once: true }); hd.addEventListener('pointercancel', up, { once: true });
     }));
@@ -2293,7 +2293,7 @@ const pop = {
   // The player stays where it opens (it doesn't move when the page scrolls). It opens centred left of the
   // chat box (or in the middle of the screen when the chat box isn't showing), at the size last chosen.
   // Its corners can be dragged to resize it, up to 1 inch (96 px) from the edges of the screen.
-  EDGE: 96, BAR: 40,
+  EDGE: 38, BAR: 40,
   start() {
     const chat = document.querySelector('html.gchat-open .gchat'), cr = chat && chat.getBoundingClientRect();
     const chatSeen = cr && cr.width && (Math.min(cr.bottom, innerHeight) - Math.max(cr.top, 0)) > 80;
@@ -2304,20 +2304,19 @@ const pop = {
   // stays clear of the chat box: while the chat box is on screen the player moves (and shrinks only if it must)
   // to sit left of it; when the chat box is closed or scrolled away it goes back to the middle at full chosen size
   target() {
-    const E = this.EDGE, bar = this.BAR;
+    const E = this.EDGE, bar = this.BAR;   // E = 1 cm
     const ratio = this.ratio || 16 / 9;   // width ÷ height of the video (Instagram posts are tall)
     const chat = document.querySelector('html.gchat-open .gchat'), cr = chat && chat.getBoundingClientRect();
     const chatSeen = cr && cr.width && (Math.min(cr.bottom, innerHeight) - Math.max(cr.top, 0)) > 80;
     const right = chatSeen ? cr.left : innerWidth;
-    const maxW = Math.max(240, Math.min(innerWidth - 2 * E, (innerHeight - 2 * E - bar) * ratio));
-    this.w = Math.min(Math.max(this.w || 640, 240), maxW);   // the size the person chose
-    const CM = 38;   // 1 cm
-    const w = chatSeen ? Math.max(240, Math.min((innerHeight - 2 * E - bar) * ratio, right - CM - E)) : Math.max(240, Math.min(this.w, right - 2 * E)), h = w / ratio + bar;
+    const tick = document.querySelector('.gticker:not([hidden])'), bottom = tick ? tick.getBoundingClientRect().top : innerHeight;
+    // top and left sides 1 cm from the edge of the screen; right side up to 1 cm from the chat box (or the screen edge)
+    const roomW = right - 2 * E, roomH = bottom - 2 * E - bar;
+    const maxW = Math.max(240, Math.min(roomW, roomH * ratio));
+    this.w = Math.min(Math.max(this.w || maxW, 240), Math.max(240, Math.min(innerWidth - 2 * E, roomH * ratio)));   // the size the person chose
+    const w = chatSeen ? maxW : Math.min(this.w, maxW), h = w / ratio + bar;
     this.shown = w;
-    // beside the chat box: its right side sits 1 cm from the chat box; otherwise centred, at the chosen size
-    const left = chatSeen ? Math.max(E, right - CM - w) : Math.min(Math.max(innerWidth / 2 - w / 2, E), Math.max(E, right - E - w));
-    const top = Math.min(Math.max(this.cy - h / 2, E), innerHeight - E - h);
-    return { left, top, width: w, height: h, right: left + w, bottom: top + h };
+    return { left: E, top: E, width: w, height: h, right: E + w, bottom: E + h };
   },
   place(now) {
     const t = this.target(); this.box = t;
