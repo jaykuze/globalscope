@@ -660,6 +660,7 @@ function ago(iso) {
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
 }
 function stat(o) {
+  if (o.hilite) return `<b>${compact(o.dailyViews || 0)}</b> views today · the ${o.stories.length} most-watched videos from ${o.channels.length} channels, posted in ${o.span}`;
   if (o.chart) return `<b>${compact(viewsToday(o))}</b> views today · the most-watched new videos on all of YouTube right now, from YouTube’s trending chart`;
   if (o.dailyViews != null && SPECIAL.has(topic)) {
     const v = `<b>${compact(o.dailyViews)}</b> views today`;
@@ -1097,6 +1098,33 @@ function render() {
     }
   }
   rows.splice(0, rows.length, ...rows.filter(o => o.stories.length));
+  // "Most watched today" row at the top of every topic tab: the 40 most-watched videos from all the tab's
+  // channels together, going back only as far as needed to find 40 (1 day, then 36 h, 2, 3, 5, 7, 14, 30 days).
+  // It's a highlights row, so its videos may also appear in their own channel's row below.
+  if (topic !== 'live' && topic !== 'music') {
+    const all = [], ids = new Set(), keys = new Set();
+    for (const o of base) {
+      if (hidden.has(o.id) || (o.topical && (topic === 'top' || !hasTopic(o, topic)))) continue;
+      for (const x of o.stories || []) {
+        if (x.src === 'article' || x.ad || !x.id || ids.has(x.id) || !x.published) continue;
+        if ((!o.topical && !inTopic(x)) || !inPlace(x) || (x.outlet && hidden.has('o:' + x.outlet))) continue;
+        const k = titleKey(x); if (k && keys.has(k)) continue;
+        ids.add(x.id); if (k) keys.add(k); all.push({ ...x, outlet: x.outlet || o.name });
+      }
+    }
+    const H = 36e5, steps = [24, 36, 48, 72, 120, 168, 336, 720];
+    let hours = steps[steps.length - 1], pick = [];
+    for (const h of steps) { pick = all.filter(x => Date.now() - Date.parse(x.published) < h * H); hours = h; if (pick.length >= ROW_MAX) break; }
+    pick = pick.sort((a, b) => (b.daily || 0) - (a.daily || 0)).slice(0, ROW_MAX);
+    if (pick.length >= MIN_ROW) {
+      const label = (TOPICS.find(t => t[0] === topic) || [, 'this tab'])[1];
+      const span = hours <= 48 ? `the last ${hours} hours` : `the last ${Math.round(hours / 24)} days`;
+      const row = { id: 'mostwatched-' + topic, mixed: true, hilite: true, name: `Most watched today · ${label}`, domain: 'youtube.com',
+        channels: [...new Set(pick.map(x => x.outlet))], stories: pick, span, rankNo: '★' };
+      row.dailyViews = pick.reduce((t, x) => t + (x.daily || 0), 0);
+      const at = rows.findIndex(o => !o.viral && !o.first); rows.splice(at < 0 ? rows.length : at, 0, row);
+    }
+  }
   // on National/Local topic tabs, a row left with none of its own videos (after removing repeats) is dropped
   if (topic !== 'top' && view !== 'global')
     rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.mixed || o.chart || o.social || (o.telegram && o.stories.some(x => x.src === 'tg')) || o.stories.some(x => !x.outlet || x.outlet === o.name)));
