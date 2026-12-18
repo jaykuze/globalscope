@@ -1176,8 +1176,23 @@ function render() {
   renderList();
   restartPreviews();
   fillAds();
-  main.setPlace(null);
+  main.setPlace(placeTop());
   main.fromPage();
+}
+// The three big videos follow the place: a country's own most-watched videos today on its National page,
+// the state's local stations on the Local page (data/top-news/), the world's on the Global page
+const placeTopCache = {};
+function placeTop() {
+  const st = view === 'local' && localSel ? (localSel.state || (localSel.ids || [])[0]?.split('-').pop()?.toUpperCase()) : null;
+  const key = view === 'national' ? country : st ? 'US-' + st : null;
+  if (!key) return null;
+  if (!(key in placeTopCache)) {
+    placeTopCache[key] = null;
+    getJSON(`data/top-news/${key}.json`).then(j => { placeTopCache[key] = (j.videos || []).length >= 3 ? j.videos : false; })
+      .catch(() => { placeTopCache[key] = false; })
+      .then(() => { if (placeTopCache[key]) main.setPlace(placeTopCache[key]); });
+  }
+  return placeTopCache[key] || null;
 }
 function box(value, label) {
   return `<label><input type="checkbox" value="${esc(value)}" ${hidden.has(value) ? '' : 'checked'}><span>${label}</span></label>`;
@@ -1640,7 +1655,10 @@ const main = {
   buildList() {
     const seen = new Set(), list = [];
     const add = v => { if (v.id && !seen.has(v.id) && !this.noEnglish.has(v.id) && isEnglish(v.title)) { seen.add(v.id); list.push(v); } };
-    if (this.placeList) { this.placeList.forEach(add); return list.slice(0, this.TOP); }   // Local page: only this place's videos
+    if (this.placeList) {   // National / Local page: only this place's own videos, any language
+      for (const v of this.placeList) if (v.id && !seen.has(v.id) && !this.noEnglish.has(v.id)) { seen.add(v.id); list.push(v); }
+      return list.slice(0, this.TOP);
+    }
     (this.viral || []).forEach(v => add({ id: v.id, title: v.title, outlet: v.outlet || '' }));
     return list.slice(0, Math.max(this.TOP, 12));
   },

@@ -592,8 +592,9 @@ for (const [n, m] of cfg.local.entries()) {
   const NEWSY = new Set(['stocks', 'finance']);
   for (const [code, outs] of Object.entries(national)) {
     const news = [];
-    for (const o of outs) { if (o.viral || (o.topical || []).some(t => !NEWSY.has(t))) continue; for (const st of o.stories || []) news.push({ ...st, outlet: st.outlet || o.name }); }
-    const top = topNews(news.filter(x => isEnglish(x.title)), 200).map(slim);
+    // the country's own outlets only (news and topic channels, any language): the top 3 big videos on its National page
+    for (const o of outs) { if (o.viral) continue; for (const st of o.stories || []) if (st.src !== 'article') news.push({ ...st, outlet: st.outlet || o.name }); }
+    const top = topNews(news, 300).map(slim);
     if (top.length) await write(`data/top-news/${code}.json`, { updated, videos: top });
   }
   for (const [st, news] of Object.entries(stateNews)) {
