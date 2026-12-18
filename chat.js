@@ -73,7 +73,7 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=8'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=9'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
@@ -444,7 +444,7 @@ const gathered = pc => new Promise(res => { if (pc.iceGatheringState === 'comple
 
 // the box: tiles + controls; sits at the top of the chat (slides down) or in its own window when popped out
 const vbox = document.createElement('div'); vbox.className = 'gcv'; vbox.hidden = true;
-vbox.innerHTML = `<div class="gcv-bar"><b class="gcv-t">Live</b>
+vbox.innerHTML = `<div class="gcv-bar">
     <button type="button" class="gcv-b" data-v="pop" aria-label="Pop out the video">⤢</button>
     <button type="button" class="gcv-b" data-v="close" aria-label="Hide the video">✕</button></div>
   <div class="gcv-tiles"></div>
@@ -459,7 +459,11 @@ lbar.innerHTML = `<button type="button" class="gcl-b" data-l="golive">🎥 Go li
 els.title.after(lbar);
 const plist = $('.gcl-list', lbar);
 
+let barT = 0;
+const flashBar = () => { vbox.classList.add('bar-on'); clearTimeout(barT); barT = setTimeout(() => vbox.classList.remove('bar-on'), 3000); };
+vbox.addEventListener('pointermove', flashBar); vbox.addEventListener('pointerdown', flashBar);
 function showBox(open) {
+  if (open) flashBar();
   if (live.popped) { vbox.hidden = false; return; }
   if (open) { vbox.hidden = false; requestAnimationFrame(() => vbox.classList.add('down')); }
   else { vbox.classList.remove('down'); setTimeout(() => { if (!vbox.classList.contains('down') && !live.popped) vbox.hidden = true; }, 260); }
@@ -471,7 +475,7 @@ function drawTiles() {
   for (const id of list.slice(0, 4)) {
     const mine = id === user?.uid, s = live.streams.get(id) || {};
     const t = document.createElement('div'); t.className = 'gcv-tile'; t.dataset.uid = id;
-    t.innerHTML = `<video autoplay playsinline ${mine ? 'muted' : ''}></video><span class="gcv-name">● ${esc(mine ? 'You' : s.nick || 'Live')}</span>
+    t.innerHTML = `<video autoplay playsinline ${mine ? 'muted' : ''}></video><span class="gcv-name${mine ? ' me' : ''}" aria-label="${mine ? 'You are live' : 'Live'}"><i class="gcv-rec"></i>${mine ? '' : esc(s.nick || '')}</span>
       <span class="gcv-acts">${mine ? '<button type="button" data-v="stop">End my stream</button>' : `<button type="button" data-v="unwatch">✕</button><button type="button" data-v="mute">🔇</button><button type="button" data-v="report">Report</button>${isAdmin ? '<button type="button" data-v="end">End stream</button>' : ''}`}</span>`;
     const v = $('video', t); v.srcObject = mine ? live.me : live.incoming.get(id)?.stream || null;
     if (!mine) v.muted = true;   // starts muted (browsers block sound until you tap); tap 🔇 to hear
@@ -479,7 +483,6 @@ function drawTiles() {
   }
   $('.gcl-n', lbar).textContent = live.streams.size ? `· 🔴 ${live.streams.size} live` : '';
   $('[data-l=golive]', lbar).textContent = live.me ? '⏹ Stop live' : '🎥 Go live';
-  $('.gcv-t', vbox).textContent = `Live in ${roomName(room)}`;
 }
 
 // ---------- watching ----------
@@ -635,11 +638,11 @@ function popOut(on) {
   $('[data-v=pop]', vbox).setAttribute('aria-label', on ? 'Put the video back in the chat' : 'Pop out the video');
   vbox.querySelectorAll('video').forEach(v => v.play().catch(() => {}));
 }
-$('.gcv-bar', vbox).addEventListener('pointerdown', e => {
-  if (!live.popped || e.target.closest('button')) return;
-  const sx = e.clientX - vbox.offsetLeft, sy = e.clientY - vbox.offsetTop; e.currentTarget.setPointerCapture(e.pointerId);
+vbox.addEventListener('pointerdown', e => {
+  if (!live.popped || e.target.closest('button,.gcv-rs')) return;
+  const sx = e.clientX - vbox.offsetLeft, sy = e.clientY - vbox.offsetTop; vbox.setPointerCapture(e.pointerId);
   const mv = ev => { vbox.style.left = Math.max(0, Math.min(innerWidth - 120, ev.clientX - sx)) + 'px'; vbox.style.top = Math.max(0, Math.min(innerHeight - 60, ev.clientY - sy)) + 'px'; };
-  e.currentTarget.addEventListener('pointermove', mv); e.currentTarget.addEventListener('pointerup', () => e.currentTarget.removeEventListener('pointermove', mv), { once: true });
+  vbox.addEventListener('pointermove', mv); vbox.addEventListener('pointerup', () => vbox.removeEventListener('pointermove', mv), { once: true });
 });
 $('.gcv-rs', vbox).addEventListener('pointerdown', e => {
   if (!live.popped) return; e.preventDefault();
