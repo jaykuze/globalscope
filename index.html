@@ -633,15 +633,15 @@ const sortRank = list => list.sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) |
 // ---------- rendering ----------
 // no hover tooltips: a title becomes a screen-reader label instead of a box popping up after a moment
 document.addEventListener('mouseover', e => { for (let el = e.target; el && el.getAttribute; el = el.parentElement) { const t = el.getAttribute('title'); if (t != null && el.tagName !== 'IFRAME') { if (!el.hasAttribute('aria-label') && t) el.setAttribute('aria-label', t); el.removeAttribute('title'); } } }, true);
-// Only today's videos: anything posted more than 2 days ago is left out everywhere (music chart hits excepted:
+// Only today's videos: anything posted more than 36 hours ago is left out everywhere (music chart hits excepted:
 // the chart itself is today's, so those show their views today instead of when they were first posted)
-const FRESH_MS = 48 * 3600e3;
+const FRESH_MS = 36 * 3600e3;
 const isFresh = x => x.chart || x.live || !x.published || Date.now() - Date.parse(x.published) < FRESH_MS || isNaN(Date.parse(x.published));
 const agoL = iso => { const a = ago(iso); return a ? a + ' ago' : ''; };
 function ago(iso) {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
   if (!isFinite(m)) return '';
-  return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : m < 60 * 24 * 60 ? Math.round(m / 1440) + 'd' : Math.round(m / 43200) + 'mo';
+  return m < 60 ? m + 'm' : m < 2880 ? Math.round(m / 60) + 'h' : m < 60 * 24 * 60 ? Math.round(m / 1440) + 'd' : Math.round(m / 43200) + 'mo';
 }
 function stat(o) {
   if (o.dailyViews != null && SPECIAL.has(topic)) {
