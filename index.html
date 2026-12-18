@@ -1919,14 +1919,12 @@ function warm(c) {
   setTimeout(() => { if (f.isConnected && f.classList.contains('warm') && !f.dataset.held && previewsWork) { markNoPlay(c); f.remove(); warmCards = warmCards.filter(x => x !== c); } }, 12000);
   f.allow = 'autoplay; encrypted-media'; f.title = 'Preview'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
   c.prepend(f); warmCards.push(c);
-  while (warmCards.length > 3) { const old = warmCards.shift(); if (old !== current) old.querySelector('iframe.warm')?.remove(); }
+  while (warmCards.length > 1) { const old = warmCards.shift(); if (old !== current) old.querySelector('iframe.warm')?.remove(); }
 }
 function warmNext() {
   let next = null;
   if (mode === 'row' && rowTrack) {
-    const a = nextInRow(rowTrack, current, 1), b = nextInRow(rowTrack, current, 2);
-    if (b && b !== a) warm(b);   // the one after next too, so the row never waits
-    next = a;
+    next = rowAfter(rowTrack, current);   // just the next one: fewer hidden players keeps the page smooth
   }
   if (!next) { const list = visibleCards().filter(c => c !== current && !c.querySelector('iframe')); next = list[Math.floor(Math.random() * list.length)]; nextPick = next; }
   warm(next);
@@ -2496,9 +2494,11 @@ $('none').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').f
   const h = location.hash.slice(1);
   await show(['global','national','local'].includes(h) ? h : 'global');
   // Every 5 minutes, check whether new stories were published; if so, reload this section
-  let lastUpdate = null;
+  let lastUpdate = null, lastTouch = Date.now();
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true }));
   setInterval(async () => {
-    if (preview || !sheet.hidden || document.hidden) return;
+    if (preview || !sheet.hidden || document.hidden || pop.open) return;
+    if (Date.now() - lastTouch < 3 * 60e3 || scrollY > 400) return;   // only refresh when idle near the top, so the page never jumps while in use
     try { const u = (await getJSON('data/updated.json')).updated; if (lastUpdate && u !== lastUpdate) show(view); lastUpdate = u; } catch {}
   }, 5 * 60 * 1000);
   addEventListener('resize', () => document.querySelectorAll('.track').forEach(arrows));
