@@ -655,8 +655,8 @@ const FILL_MAX = 7 * 864e5;
 var ROW_MAX = 40;   // …and at most 40 (the standard for every row in every tab)
 function smartFill(list) {
   // newest 36 hours first, then the past 7 days (most watched today first), then older ones (newest first) until the row has 40
-  const fresh = list.filter(isFresh);
-  if (fresh.length >= ROW_MAX) return fresh;
+  const fresh = list.filter(isFresh).sort((a, b) => (b.daily || 0) - (a.daily || 0));   // most watched today first
+  if (fresh.length >= ROW_MAX) return fresh.slice(0, ROW_MAX);
   const age = x => Date.now() - Date.parse(x.published);
   const week = list.filter(x => !isFresh(x) && age(x) < FILL_MAX).sort((a, b) => (b.daily || 0) - (a.daily || 0));
   const older = list.filter(x => !isFresh(x) && !(age(x) < FILL_MAX)).sort((a, b) => String(b.published).localeCompare(String(a.published)));
