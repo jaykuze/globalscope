@@ -641,9 +641,9 @@ const isFresh = x => x.chart || x.live || !x.published || Date.now() - Date.pars
 // Smart fill: a row shows its videos from the last 36 hours first; if that's fewer than a screenful, it's filled
 // with the same row's videos from the past 7 days (most watched today first). Nothing older than 7 days.
 const FILL_MAX = 7 * 864e5;
-const ROW_MAX = 40;   // …and at most 40 (the standard for every row in every tab)
+var ROW_MAX = 40;   // …and at most 40 (the standard for every row in every tab)
 function smartFill(list) {
-  const want = Math.max(8, Math.ceil(innerWidth / 250) + 2);
+  const want = ROW_MAX;
   const fresh = list.filter(isFresh);
   if (fresh.length >= want) return fresh;
   const older = list.filter(x => !isFresh(x) && Date.now() - Date.parse(x.published) < FILL_MAX)
@@ -1068,7 +1068,7 @@ function render() {
     for (const o of base) {
       if (hidden.has(o.id) || (o.topical && (topic === 'top' || !hasTopic(o, topic)))) continue;
       for (const x of o.stories || []) {
-        if (x.src === 'article' || x.ad || !x.id || sseen.has(x.id) || Date.now() - Date.parse(x.published) > FILL_MAX) continue;
+        if (x.src === 'article' || x.ad || !x.id || sseen.has(x.id) || (!x.chart && Date.now() - Date.parse(x.published) > FILL_MAX)) continue;
         if ((!o.topical && !inTopic(x)) || !inPlace(x) || (x.outlet && hidden.has('o:' + x.outlet))) continue;
         sseen.add(x.id); spare.push({ ...x, outlet: x.outlet || o.name });
       }
