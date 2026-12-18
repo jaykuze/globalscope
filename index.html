@@ -1997,12 +1997,12 @@ const main = {
     // what a web search's Videos results show for the words (Brave Search, ranked like a search engine): the
     // first three go in the three panes; each pane's Next moves on to the following results
     // the top results of a web search (falling back to YouTube's own most-relevant results): 1st, 2nd and 3rd in the three panes
-    const web = [...(api?.web || []), ...(api?.rel || []), ...(api?.top || []), ...(api?.news || [])].filter((v, i, a) => v && v.id && !noPlay.has(v.id) && a.findIndex(x => x.id === v.id) === i);
-    if (web.length) {
+    const web = [...(api?.web || []), ...(api?.rel || []), ...(api?.top || []), ...(api?.news || []), ...own, ...(api?.social || [])].filter((v, i, a) => v && v.id && !noPlay.has(v.id) && a.findIndex(x => x.id === v.id) === i);
+    {   // always: the 1st, 2nd and 3rd results go in the three panes (no more local / national / social split)
       const lists = [[], [], []]; web.forEach((v, i) => lists[i % 3].push({ ...v, news: v.src === 'yt' ? 1 : 2 }));
       this.search = { q, lists, pos: [0, 0, 0], web: true };
       $('psclear').hidden = false;
-      msg.textContent = `Top 3 video results for "${q}". Press ✕ Clear or Next › to go back to the top videos.`;
+      msg.textContent = web.length ? `Top 3 video results for "${q}". Next › shows the next result in a pane; ✕ Clear goes back to the top videos.` : `No videos found for "${q}".`;
       this.roundT = 0;
       for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); p.el.querySelectorAll('.pwiki, .psocial').forEach(x => x.remove()); }
       this.panes.forEach(p => this.showSearchPane(p));
@@ -2049,7 +2049,7 @@ const main = {
     if (!v) {
       try { p.yt?.pauseVideo(); p.yt?.mute(); } catch {}
       const d = document.createElement('div'); d.className = 'pnone';
-      d.textContent = p.n === 0 ? `No local news videos about "${this.search.q}" found yet.` : p.n === 1 ? `No national news videos about "${this.search.q}" found yet.` : `No social media posts about "${this.search.q}" found yet.`;
+      d.textContent = this.search.web ? `No more video results for "${this.search.q}".` : p.n === 0 ? `No local news videos about "${this.search.q}" found yet.` : p.n === 1 ? `No national news videos about "${this.search.q}" found yet.` : `No social media posts about "${this.search.q}" found yet.`;
       p.el.appendChild(d); return;
     }
     if (v.src && v.src !== 'yt') return this.showSocial(p, v);
