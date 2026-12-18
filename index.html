@@ -216,6 +216,7 @@ html.hs-min .tagline,html.hs-min #updated{display:none}
 .padslot .tag{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;background:#ffd34d;color:#111;padding:2px 9px;border-radius:999px}
 .padslot>i{position:absolute;bottom:12px;right:14px;font-style:normal;font-size:13px;opacity:.7}
 .pctl{display:flex;justify-content:center;gap:8px;padding:5px 8px;background:rgba(6,8,16,.72);border-radius:0 0 0 14px;border-top:1px solid var(--line)}
+.popsrc{position:relative}.popsrc::after{content:'';position:absolute;inset:0;background:#000;z-index:6;border-radius:inherit;pointer-events:none}
 .pctl button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(10,12,20,.5);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
 .pctl button:hover,.pctl button:focus-visible{background:rgba(10,12,20,.85)}
 #pMute[aria-pressed=false]{background:rgba(228,0,43,.6);border-color:rgba(255,120,140,.8)}
@@ -328,9 +329,11 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 <div class="trio" id="hero" hidden aria-label="Top videos">
   <div class="panes" id="panes"></div>
   <div class="pctl" aria-label="Player controls">
-    <button type="button" id="pPrev" aria-label="Previous video">‹ Prev</button>
+    <button type="button" id="pPrevAll" aria-label="Previous videos in all three">« Prev all</button>
+    <button type="button" id="pPrev" aria-label="Previous video in the highlighted pane">‹ Prev</button>
     <button type="button" id="pMute" aria-pressed="false">Unmute video</button>
-    <button type="button" id="pNext" aria-label="Next video">Next ›</button>
+    <button type="button" id="pNext" aria-label="Next video in the highlighted pane">Next ›</button>
+    <button type="button" id="pNextAll" aria-label="Next videos in all three">Next all »</button>
   </div>
   <form class="psearch" id="psearch" role="search" autocomplete="off">
     <input id="psq" type="search" placeholder="Search the top 3 videos: a person, place, event, song…" aria-label="Search the top 3 videos" maxlength="100">
@@ -1932,6 +1935,18 @@ const main = {
     };
     setTimeout(look, 600);
   },
+  stepOne(d, p = this.panes[this.active]) {   // one pane: its next video, or back to its last one
+    if (!p) return;
+    if (this.search) return this.searchNext(p, d);
+    if (d > 0) { this.change(p, this.pick(p)); return; }
+    const back = p.hist.pop(), v = back && (this.list.find(x => x.id === back) || { id: back, title: '' });
+    if (!v) return;
+    p.box.classList.add('fading'); setTimeout(() => this.load(p, v, true), 700);
+  },
+  stepAll(d) {   // all three back (or forward) one video
+    if (d > 0) return this.advance(1);
+    this.panes.forEach(p => this.stepOne(-1, p));
+  },
   advance(d) {   // Next: all three change now. Prev: the pane with the sound goes back to its last video
     if (this.search) { if (d > 0) return this.clearSearch(); const p = this.panes[this.active]; if (p) return this.searchNext(p, -1); return; }
     if (d > 0) return this.newRound();
@@ -2075,8 +2090,11 @@ const main = {
   pause() { this.held = true; this.panes.forEach(p => { try { p.yt.pauseVideo(); } catch {} }); this.applySound(); },
   resume() { if (!this.held) return; this.held = false; this.panes.forEach(p => { if (!p.adOn) try { p.yt.playVideo(); } catch {} }); this.applySound(); }
 };
-$('pNext').onclick = () => main.advance(1);
-$('pPrev').onclick = () => main.advance(-1);
+// Prev / Next change only the highlighted pane; Prev all / Next all change all three
+$('pNext').onclick = () => main.stepOne(1);
+$('pPrev').onclick = () => main.stepOne(-1);
+$('pNextAll').onclick = () => main.advance(1);
+$('pPrevAll').onclick = () => main.stepAll(-1);
 $('pMute').onclick = () => main.setMuted(!main.muted);
 // the nation last picked on the National tab, on every tab (United States until one is picked)
 
@@ -2531,7 +2549,7 @@ const pop = {
     const yt = this.el.querySelector('.popyt'); yt.hidden = dm;
     yt.href = ig ? igUrl : 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); yt.textContent = ig ? 'Open on Instagram' : 'Open on YouTube';
     const box = this.el.querySelector('.popvid'); box.innerHTML = '';
-    this.card = c; this.id = id; this.ended = false;
+    this.card = c; this.id = id; this.ended = false; if (this.open) this.blackout(c);
     this.el.classList.toggle('has-row', !!c.closest?.('.track'));
     if (igVid) {
       const v = document.createElement('video');
@@ -2579,7 +2597,7 @@ const pop = {
     this.build();
     const id = this.loadMedia(c, opt);
     // the card's preview stops; everything else keeps previewing at random, with no sound
-    this.open = true; this.card = c; this.id = id;
+    this.open = true; this.card = c; this.id = id; this.blackout(c);
     mode = 'random'; rowTrack = null; rowAuto = false;
     main.hush('pop'); sound.duck(true);
     stop();   // whatever was previewing with sound stops; the silent random previews start fresh around the player
@@ -2598,8 +2616,23 @@ const pop = {
     }, 20);
     clearTimeout(timer); timer = setTimeout(previewNext, 900);
   },
+  // the small video it came from goes black (and a big pane's video pauses) while the large player is open
+  blackout(c) {
+    if (this.src && this.src !== c) this.unblack();
+    this.src = c; if (!c || !c.isConnected) return;
+    c.classList.add('popsrc');
+    const pane = main.panes?.find(p => p.el === c);
+    if (pane) { this.srcPane = pane; try { pane.yt?.pauseVideo(); } catch {} }
+    else if (c === current) stop();
+  },
+  unblack() {
+    this.src?.classList.remove('popsrc');
+    if (this.srcPane) { try { this.srcPane.yt?.playVideo(); } catch {} this.srcPane = null; }
+    this.src = null;
+  },
   hide() {
     if (!this.open) return;
+    this.unblack();
     const c = this.card, to = c && c.isConnected ? c.getBoundingClientRect() : null;
     document.documentElement.classList.remove('popping');
     this.open = false; this.box = null;
