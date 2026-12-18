@@ -2311,12 +2311,18 @@ const pop = {
     const right = chatSeen ? cr.left : innerWidth;
     const tick = document.querySelector('.gticker:not([hidden])'), bottom = tick ? tick.getBoundingClientRect().top : innerHeight;
     // top and left sides 1 cm from the edge of the screen; right side up to 1 cm from the chat box (or the screen edge)
-    const roomW = right - 2 * E, roomH = bottom - 2 * E - bar;
+    // (the bottom keeps an extra 1 cm clear: 2 cm above the ticker / screen bottom)
+    const roomW = right - 2 * E, roomH = bottom - 3 * E - bar;
     const maxW = Math.max(240, Math.min(roomW, roomH * ratio));
-    this.w = Math.min(Math.max(this.w || maxW, 240), Math.max(240, Math.min(innerWidth - 2 * E, roomH * ratio)));   // the size the person chose
-    const w = chatSeen ? maxW : Math.min(this.w, maxW), h = w / ratio + bar;
+    if (chatSeen) {   // beside the chat box: top-left corner 1 cm from the screen edges, as big as fits
+      this.w = maxW; this.shown = maxW;
+      return { left: E, top: E, width: maxW, height: maxW / ratio + bar, right: E + maxW, bottom: E + maxW / ratio + bar };
+    }
+    // chat box out of sight: same size (or the size the person dragged it to), back in the middle of the screen
+    const w = Math.max(240, Math.min(this.w || maxW, maxW)), h = w / ratio + bar;
     this.shown = w;
-    return { left: E, top: E, width: w, height: h, right: E + w, bottom: E + h };
+    const left = Math.max(E, (innerWidth - w) / 2), top = Math.max(E, (bottom - E - h) / 2);
+    return { left, top, width: w, height: h, right: left + w, bottom: top + h };
   },
   place(now) {
     const t = this.target(); this.box = t;
