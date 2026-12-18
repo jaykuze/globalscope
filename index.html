@@ -638,13 +638,28 @@ document.addEventListener('mouseover', e => { for (let el = e.target; el && el.g
 // the chart itself is today's, so those show their views today instead of when they were first posted)
 let breaking = null;
 getJSON('data/breaking.json').then(j => { breaking = j; try { render(); } catch {} }).catch(() => { breaking = { world: [], countries: {}, states: {} }; });
+// A country or place's breaking news: a live search for "breaking news" + the place (on the Global Scope
+// server, cached 3 hours), keeping only videos whose title says breaking news and that are about that place.
+// Until that answers (or if it can't), the site's own breaking news from or about the place.
+const BREAK_ABOUT = { US: 'united states|u.s.|usa|america|american|washington|white house|congress|trump', GB: 'uk|britain|british|england|london', IN: 'india|indian|delhi|mumbai', CA: 'canada|canadian|ottawa|toronto', AU: 'australia|australian|sydney', JP: 'japan|japanese|tokyo', DE: 'germany|german|berlin', FR: 'france|french|paris', BR: 'brazil|brazilian', MX: 'mexico|mexican', KR: 'south korea|korean|seoul', IL: 'israel|israeli|gaza', UA: 'ukraine|ukrainian|kyiv', RU: 'russia|russian|moscow', CN: 'china|chinese|beijing', ID: 'indonesia|indonesian|jakarta', NG: 'nigeria|nigerian|lagos', ZA: 'south africa', PH: 'philippines|filipino|manila' };
+const breakingLive = {};
+function breakingPlace() {
+  if (view === 'national') { const name = cfg.countries[country]?.name || country; return { key: 'c:' + country, place: name, must: BREAK_ABOUT[country] || name.toLowerCase(), region: country }; }
+  if (view === 'local' && localSel?.label) { const city = localSel.label.split(',')[0].trim(); return { key: 'l:' + localSel.label, place: localSel.label, must: city.toLowerCase(), region: 'US' }; }
+  return null;
+}
 function breakingFor() {
-  if (!breaking) return [];
+  if (view === 'global') return (breaking?.world || []).slice(0, 40);
+  const p = breakingPlace(); if (!p) return [];
+  if (!(p.key in breakingLive) && window.GS_CHAT_MONITOR) {
+    breakingLive[p.key] = null;
+    fetch(`${window.GS_CHAT_MONITOR}/breaking?place=${encodeURIComponent(p.place)}&must=${encodeURIComponent(p.must)}&region=${p.region}`, { signal: AbortSignal.timeout(15000) })
+      .then(r => r.ok ? r.json() : null).then(j => { if (j?.videos) { breakingLive[p.key] = j.videos; try { render(); } catch {} } }).catch(() => {});
+  }
   const st = view === 'local' && localSel ? (localSel.state || (localSel.ids || [])[0]?.split('-').pop()?.toUpperCase()) : null;
-  const here = view === 'national' ? breaking.countries?.[country] || [] : st ? [...(breaking.states?.[st] || []), ...(breaking.countries?.US || [])] : [];
+  const mine = view === 'national' ? breaking?.countries?.[country] || [] : st ? breaking?.states?.[st] || [] : [];
   const out = [], seen = new Set();
-  // a country or state page shows only breaking news from or about that place - never other countries'
-  for (const x of view === 'global' ? breaking.world || [] : here) { if (seen.has(x.id)) continue; seen.add(x.id); out.push(x); if (out.length >= 40) break; }
+  for (const x of [...(breakingLive[p.key] || []), ...mine]) { if (seen.has(x.id)) continue; seen.add(x.id); out.push(x); if (out.length >= 40) break; }
   return out;
 }
 const titleKey = x => { const t = (x.title || '').toLowerCase().replace(/#\w+/g, '').replace(/\bshorts?\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); return t.length >= 12 ? 't:' + t.slice(0, 80) : ''; };
@@ -1966,12 +1981,13 @@ const main = {
       .filter((v, i, a) => a.findIndex(x => (x.src + x.id) === (v.src + v.id)) === i).sort((a, b) => tot(b) - tot(a));
     // what a web search's Videos results show for the words (Brave Search, ranked like a search engine): the
     // first three go in the three panes; each pane's Next moves on to the following results
-    const web = (api?.web || []).filter(v => v && v.id && !noPlay.has(v.id));
+    // the top results of a web search (falling back to YouTube's own most-relevant results): 1st, 2nd and 3rd in the three panes
+    const web = [...(api?.web || []), ...(api?.rel || []), ...(api?.top || []), ...(api?.news || [])].filter((v, i, a) => v && v.id && !noPlay.has(v.id) && a.findIndex(x => x.id === v.id) === i);
     if (web.length) {
       const lists = [[], [], []]; web.forEach((v, i) => lists[i % 3].push({ ...v, news: v.src === 'yt' ? 1 : 2 }));
       this.search = { q, lists, pos: [0, 0, 0], web: true };
       $('psclear').hidden = false;
-      msg.textContent = `Top video results for "${q}" from a web search. Press ✕ Clear or Next › to go back to the top videos.`;
+      msg.textContent = `Top 3 video results for "${q}". Press ✕ Clear or Next › to go back to the top videos.`;
       this.roundT = 0;
       for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); p.el.querySelectorAll('.pwiki, .psocial').forEach(x => x.remove()); }
       this.panes.forEach(p => this.showSearchPane(p));

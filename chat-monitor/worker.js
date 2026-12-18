@@ -31,6 +31,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/health') return reply(200, { ok: true });
     if (url.pathname === '/search') return ytSearch(url, env, cors);
+    if (url.pathname === '/breaking') return breakingSearch(url, env, cors);
     if (req.method !== 'POST' || url.pathname !== '/send') return reply(404, { error: 'not found' });
     try {
       const project = env.FIREBASE_PROJECT || 'globalscope-chat';
@@ -165,7 +166,7 @@ async function ytSearch(url, env, cors) {
   const q = (url.searchParams.get('q') || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 100);
   if (!q || !env.YT_KEY) return out({ top: [], news: [] });
   const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
-  const doc = 'searchcache/v7-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
+  const doc = 'searchcache/v8-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
   const old = await fs.get(doc).catch(() => null);
   if (old && old.json && Date.now() - Date.parse(old.at) < 6 * 3600e3) return out(JSON.parse(old.json));
   let failed = false;
@@ -191,7 +192,11 @@ async function ytSearch(url, env, cors) {
   const age = r => (Date.now() - Date.parse(r.date)) / 864e5, band = r => age(r) <= 2 ? 0 : age(r) <= 7 ? 1 : age(r) <= 30 ? 2 : 3;
   const newsy = r => r.cat === '25' || /\b(news|tv|abc|nbc|cbs|fox|cnn|wcvb|kare|ktla|wfaa|wral|wsb|wgn|pbs|npr|bbc|reuters|associated press|sky|channel \d+|\d+ ?news)\b/i.test(r.outlet);
   const news = pick(rows.filter(newsy), 1).sort((a, b) => band(a) - band(b) || b.views - a.views).slice(0, 30);
-  const res = { top: top.map(({ s, cat, ...r }) => r), news: news.map(({ s, cat, ...r }) => r), social: env.BRAVE_KEY ? await braveSocial(q, env, fs, words) : [] };
+  // YouTube's own most-relevant order (what its search shows first), for when the web search has nothing
+  const byId = new Map(rows.map(r => [r.id, r]));
+  const rel = (all.items || []).map(i => byId.get(i.id.videoId)).filter(Boolean).slice(0, 30).map(({ s, cat, ...r }) => r);
+  const social = env.BRAVE_KEY ? await braveSocial(q, env, fs, words) : [];
+  const res = { top: top.map(({ s, cat, ...r }) => r), news: news.map(({ s, cat, ...r }) => r), social, rel, web: env.BRAVE_KEY ? await braveWeb(q, env, fs) : [] };
   if (!failed) await fs.patch(doc, { json: { stringValue: JSON.stringify(res) }, at: { stringValue: new Date().toISOString() } }).catch(() => {});
   return out(res);
 }
@@ -211,4 +216,58 @@ async function braveSocial(q, env, fs, words) {
   await fs.patch(cdoc, { n: { integerValue: String(used) }, last: { stringValue: dbg.join(' ') } }).catch(() => {});
   const seen = new Set();
   return rows.filter(r => ok(r.title + ' ' + (r.description || ''))).map(r => { const p = plat(r.url); return { src: p[0], id: p[1], url: r.url, title: r.title, outlet: (r.video && r.video.creator) || (r.meta_url && r.meta_url.hostname) || '', views: +(r.video && r.video.views) || 0, date: r.page_age || '' }; }).filter(v => !seen.has(v.src + v.id) && seen.add(v.src + v.id)).sort((a, b) => b.views - a.views).slice(0, 20);
+}
+
+// Breaking news for one place: a YouTube search for "breaking news" + the place, newest first (last 3 days).
+// Keeps only videos whose TITLE says "breaking news" and whose title or description names the place.
+// Cached 3 hours per place in Firestore (about 101 quota units per new place).
+async function breakingSearch(url, env, cors) {
+  const h = { ...cors, 'content-type': 'application/json' };
+  const out = o => new Response(JSON.stringify(o), { headers: h });
+  const place = (url.searchParams.get('place') || '').trim().slice(0, 60);
+  const must = (url.searchParams.get('must') || place).toLowerCase().split('|').map(w => w.trim()).filter(w => w.length > 1).slice(0, 12);
+  const region = (url.searchParams.get('region') || 'US').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2) || 'US';
+  if (!env.YT_KEY) return out({ videos: [] });
+  const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
+  const doc = 'searchcache/brk1-' + (region + '-' + place.toLowerCase()).replace(/[^a-z0-9]+/g, '-').slice(0, 90);
+  const old = await fs.get(doc).catch(() => null);
+  if (old && old.json && Date.now() - Date.parse(old.at) < 3 * 3600e3) return out(JSON.parse(old.json));
+  let failed = false;
+  const yt = async p => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '&key=' + env.YT_KEY); if (!r.ok) { failed = true; return { items: [] }; } return r.json(); };
+  const after = new Date(Date.now() - 3 * 864e5).toISOString();
+  const s = await yt('search?part=id&type=video&order=date&maxResults=50&videoEmbeddable=true&safeSearch=moderate&regionCode=' + region + '&publishedAfter=' + after + '&q=' + encodeURIComponent('"breaking news"' + (place ? ' ' + place : '')));
+  const ids = (s.items || []).map(i => i.id.videoId).filter(Boolean);
+  const vids = ids.length ? (await yt('videos?part=snippet,statistics,status&id=' + ids.join(','))).items || [] : [];
+  const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = must.length ? new RegExp('(^|[^\\p{L}])(' + must.map(esc).join('|') + ')([^\\p{L}]|$)', 'iu') : null;
+  const videos = vids.filter(v => v.status.embeddable && /breaking[\s-]+news/i.test(v.snippet.title) && (!re || re.test(v.snippet.title + ' ' + (v.snippet.description || '').slice(0, 300))))
+    .map(v => ({ id: v.id, title: v.snippet.title, outlet: v.snippet.channelTitle, published: v.snippet.publishedAt, views: +v.statistics.viewCount || 0 }))
+    .sort((a, b) => Date.parse(b.published) - Date.parse(a.published)).slice(0, 40);
+  const res = { place, videos };
+  if (!failed) await fs.patch(doc, { json: { stringValue: JSON.stringify(res) }, at: { stringValue: new Date().toISOString() } }).catch(() => {});
+  return out(res);
+}
+
+// What a web search's Videos results show for the words (Brave Search, ranked like Google's video tab):
+// videos from YouTube, Dailymotion, TikTok, Instagram, X and Facebook, in the search engine's own order.
+async function braveWeb(q, env, fs) {
+  const cdoc = 'searchcache/_brave-' + new Date().toISOString().slice(0, 7);
+  const c = await fs.get(cdoc).catch(() => null); const used = +(c && c.n) || 0;
+  if (used >= 900) return [];
+  const r = await fetch('https://api.search.brave.com/res/v1/videos/search?count=20&country=US&search_lang=en&safesearch=moderate&q=' + encodeURIComponent(q), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } });
+  await fs.patch(cdoc, { n: { integerValue: String(used + 1) } }).catch(() => {});
+  if (!r.ok) return [];
+  const j = await r.json(), out = [];
+  for (const v of j.results || []) {
+    const u = String(v.url || ''); let m, s = null;
+    if ((m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/))) s = ['yt', m[1]];
+    else if ((m = u.match(/dailymotion\.com\/video\/([a-z0-9]+)/i))) s = ['dm', m[1]];
+    else if ((m = u.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/))) s = ['tiktok', m[1]];
+    else if ((m = u.match(/instagram\.com\/(?:[^/]+\/)?(?:reels?|p|tv)\/([\w-]+)/))) s = ['ig', m[1]];
+    else if ((m = u.match(/(?:x|twitter)\.com\/[^/]+\/status\/(\d+)/))) s = ['x', m[1]];
+    else if (/facebook\.com\/.+\/videos?\//.test(u) || /fb\.watch/.test(u)) s = ['fb', u];
+    if (s) out.push({ src: s[0], id: s[1], url: u, title: v.title, outlet: (v.video && v.video.creator) || (v.meta_url && v.meta_url.hostname) || '', date: v.page_age || v.age || '' });
+    if (out.length >= 12) break;
+  }
+  return out;
 }
