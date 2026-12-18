@@ -1720,10 +1720,14 @@ const main = {
   // The day's top 300 are dealt into three lists of 100, one per pane, so no two panes ever share a
   // video. Each pane plays its 100 in order and starts over only after all 100 have played.
   // The deal is kept for the whole day (saved in this browser), even when the top 300 refreshes.
+  dealKey() { return new Date().toISOString().slice(0, 10) + '|' + (this.placeKey ? this.placeKey.slice(0, 40) : 'world'); },
   deal() {
-    const day = new Date().toISOString().slice(0, 10), saved = store.get('globalscope-panes2', null);
+    const day = this.dealKey(), saved = store.get('globalscope-panes3', null);
     const byId = new Map(this.list.map(v => [v.id, v]));
-    if (saved && saved.day === day && saved.q?.length === this.PANES && saved.q.every(q => q.length)) {
+    const want = Math.min(this.PANES * 100, this.list.length);
+    this.dealtFrom = this.list.length;
+    // a saved deal is reused only for the same day and place, and only if it was made from the full list
+    if (saved && saved.day === day && saved.q?.length === this.PANES && saved.q.every(q => q.length) && saved.q.flat().length >= want * 0.9) {
       this.queues = saved.q.map(q => q.map(id => byId.get(id) || { id, title: '', outlet: '' }));
       this.qpos = saved.pos || [0, 0, 0];
     } else {
@@ -1737,11 +1741,12 @@ const main = {
       this.queues = Array.from({ length: this.PANES }, (_, n) => top.filter((_, i) => i % this.PANES === n));
       this.qpos = [0, 0, 0];
     }
-    this.saveDeal = () => store.set('globalscope-panes2', { day, q: this.queues.map(q => q.map(v => v.id)), pos: this.qpos });
+    this.saveDeal = () => store.set('globalscope-panes3', { day, q: this.queues.map(q => q.map(v => v.id)), pos: this.qpos });
     this.saveDeal();
   },
   pick(pane) {
-    if (!this.queues || this.queuesDay !== new Date().toISOString().slice(0, 10)) { this.deal(); this.queuesDay = new Date().toISOString().slice(0, 10); }
+    // deal again for a new day, a new place (country / state), or when the full list has arrived after a short one
+    if (!this.queues || this.queuesDay !== this.dealKey() || (this.list?.length || 0) > (this.dealtFrom || 0) * 1.5 + 10) { this.deal(); this.queuesDay = this.dealKey(); }
     const q = this.queues[pane.n] || []; if (!q.length) return null;
     const busy = this.taken(pane);
     for (let k = 0; k < q.length; k++) {
