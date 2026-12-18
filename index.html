@@ -650,11 +650,14 @@ function smartFill(list) {
     .sort((a, b) => (b.daily || 0) - (a.daily || 0));
   return [...fresh, ...older.slice(0, want - fresh.length)];
 }
-const agoL = iso => { const a = ago(iso); return a ? a + ' ago' : ''; };
+const agoL = iso => { const a = ago(iso); return !a ? '' : /\d[mh]$/.test(a) ? a + ' ago' : a; };
 function ago(iso) {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
   if (!isFinite(m)) return '';
-  return m < 60 ? m + 'm' : m < 10080 ? Math.round(m / 60) + 'h' : m < 60 * 24 * 60 ? Math.round(m / 1440) + 'd' : Math.round(m / 43200) + 'mo';
+  if (m < 60) return m + 'm';
+  if (m < 10080) return Math.round(m / 60) + 'h';
+  const d = new Date(iso);   // older than a week: the date it was posted
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
 }
 function stat(o) {
   if (o.chart) return `<b>${compact(viewsToday(o))}</b> views today · the most-watched new videos on all of YouTube right now, from YouTube’s trending chart`;
@@ -1080,6 +1083,16 @@ function render() {
         if (o.stories.length >= MIN_ROW) break;
         const k = titleKey(x); if (seenV.has(x.id) || (k && seenV.has(k))) continue;
         seenV.add(x.id); if (k) seenV.add(k); o.stories.push(x);
+      }
+      // still short: the row's own channel's older videos, newest first (shown with their date)
+      if (o.stories.length < MIN_ROW) {
+        const own = (base.find(b => b.id === o.id)?.stories || []).filter(x => x.src !== 'article' && x.id && !x.ad)
+          .sort((a, b) => String(b.published).localeCompare(String(a.published)));
+        for (const x of own) {
+          if (o.stories.length >= MIN_ROW) break;
+          const k = titleKey(x); if (seenV.has(x.id) || (k && seenV.has(k))) continue;
+          seenV.add(x.id); if (k) seenV.add(k); o.stories.push({ ...x, outlet: x.outlet || o.name });
+        }
       }
     }
   }
