@@ -391,7 +391,8 @@ function mix(outlets, max) {
 // Refreshed every 3 hours (1 quota unit per country per category), kept in data/charts/_cache.json.
 const CHART_CATS = { 17: 'Sports', 20: 'Gaming', 26: 'Howto & Style', 28: 'Science & Technology', 24: 'Entertainment', 1: 'Film & Animation', 23: 'Comedy', 27: 'Education', 22: 'People & Blogs', 25: 'News & Politics' };
 const TOPIC_CHART = {
-  sports: { cats: [17] }, games: { cats: [20] }, diy: { cats: [26] }, tech: { cats: [28] },
+  sports: { cats: [17] }, games: { cats: [20] }, tech: { cats: [28] },
+  diy: { cats: [26, 22, 27], re: /\b(how to|diy|build|built|building|fix|fixing|repair|restor|recipe|cook|cooking|bake|baking|craft|tutorial|hack|tips|makeover|renovat|remodel|garden|woodwork|tool|clean|cleaning|organiz|sew|paint|decor|makeup|hairstyle|car|engine)\w*/i },
   entertainment: { cats: [24, 1, 23] },
   streamers: { cats: [20, 22, 24], re: /\b(stream|streamer|twitch|kick|irl|live ?stream|kai cenat|ishowspeed|speed|xqc|jynxzi|caseoh|duke dennis|fanum|adin ross|ludwig|pokimane|valkyrae|hasan|nickmercs|shroud|ninja|timthetatman|agent ?00|amp\b|sketch|plaqueboymax|marlon|lacy|stableronaldo)\b/i },
   podcasts: { cats: [22, 24, 25, 17, 23], re: /\b(podcast|pod\b|episode|ep\.? ?\d+|full interview|sits down with)\b/i },
