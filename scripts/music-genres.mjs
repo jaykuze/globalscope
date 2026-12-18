@@ -66,6 +66,15 @@ export async function ytChart(region, key, get, cat, pages = 1) {
 }
 
 // sort a list of videos (chart + the country's music channels) into ranked genre rows
+// who the artist is: the channel (minus "VEVO" / "- Topic"); for a label or curator channel, the name before " - " in the title
+const LABELISH = /\b(records|recordings|music|entertainment|label|vevo|official|tv|media|worldwide|lemonade|colors|hybe|smtown|jyp|yg|t-series|universal|sony|warner|atlantic|interscope|columbia|republic|capitol|island|ultra|insomniac|monstercat|spinnin|genius|tiny desk|first take)\b/i;
+export function artistKey(v) {
+  const ch = (v.outlet || '').replace(/vevo$/i, '').replace(/\s*-\s*topic$/i, '').trim();
+  const m = (v.title || '').match(/^(.+?)\s+[-–—|]\s+/) || (v.title || '').match(/^([^'"‘“「]{2,40}?)\s*['"‘“「]/);   // "Artist - Song" or K-pop style "Artist 'Song'"
+  const who = m && (LABELISH.test(v.outlet || '') || !ch) ? m[1] : ch;
+  return who.replace(/\(.*?\)/g, ' ').toLowerCase().replace(/\s*(feat\.?|ft\.?|featuring|x|&|,|with)\s.*$/i, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim() || (v.outlet || '').toLowerCase();
+}
+export const PER_ARTIST = 2;   // the owner's rule: at most 2 videos from one artist in a genre row
 export function genreRows(videos, max = 30, pool = [], min = 12) {
   const byChannel = {};   // a channel's videos that name no genre take that channel's usual genre
   for (const v of videos) { const g = genreOf(v); v._g = g; if (g) (byChannel[v.outlet] ||= {})[g] = ((byChannel[v.outlet] ||= {})[g] || 0) + 1; }
@@ -92,6 +101,7 @@ export function genreRows(videos, max = 30, pool = [], min = 12) {
     const local = list.filter(x => !x.elsewhere);   // a genre's rank here counts only this country's own chart views
     list.sort((a, b) => (!!a.elsewhere - !!b.elsewhere) || (b.daily || 0) - (a.daily || 0));
     list.forEach(x => delete x.elsewhere);
+    { const per = {}; for (let i = 0; i < list.length; i++) { const a = artistKey(list[i]); per[a] = (per[a] || 0) + 1; if (per[a] > PER_ARTIST) list.splice(i--, 1); } }
     return { genre, daily: local.reduce((t, x) => t + (x.daily || 0), 0), stories: list.slice(0, max) };
   }).filter(r => r.stories.length >= 2 || r.genre !== OTHER)
     .sort((a, b) => (a.genre === OTHER) - (b.genre === OTHER) || b.daily - a.daily);

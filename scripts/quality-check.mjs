@@ -7,9 +7,10 @@
 //    (a channel picked for that subject in outlets.json), never a general news channel.
 //  - Kids: nothing about politics, crime, violence, war, drugs or adult subjects.
 //  - Women: the women's-channels rule from fetch-news (a video plainly about men is left out).
-//  - Music: only songs - no talk, interviews, reactions or podcasts in the genre rows.
+//  - Music: only songs - no talk, interviews, reactions or podcasts in the genre rows; at most 2 per artist in a genre.
 //  - No video twice in the same row (same ID, or the same title under another ID, e.g. a Short and a regular upload).
 import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { artistKey, PER_ARTIST } from './music-genres.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const read = async p => JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
@@ -98,9 +99,12 @@ for (const f of await readdir(new URL('data/music/', ROOT))) {
   const file = `data/music/${f}`, d = await read(file);
   let changed = false;
   for (const g of d.genres || []) {
-    const seen = new Set();
+    const seen = new Set(), per = {};
     const keep = (g.stories || []).filter(x => {
-      const why = seen.has(x.id) || seen.has(tkey(x)) ? 'repeat' : NOT_MUSIC.test(x.title || '') ? 'not a song' : '';
+      const a = artistKey(x);
+      const why = seen.has(x.id) || seen.has(tkey(x)) ? 'repeat' : NOT_MUSIC.test(x.title || '') ? 'not a song'
+        : (per[a] || 0) >= PER_ARTIST ? `more than ${PER_ARTIST} from ${a}` : '';
+      if (!why) per[a] = (per[a] || 0) + 1;
       if (why) { removed(`${f.slice(0, -5)} · Music · ${g.genre}`, x, why); return false; }
       seen.add(x.id); seen.add(tkey(x)); return true;
     });
