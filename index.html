@@ -747,18 +747,18 @@ const TOPICS = [
   ['live', 'Live', null],
   ['top', 'Top news', null],
   ['stocks', 'Finance', /\b(stocks?|shares|stock market|markets?|wall street|dow|s&p|nasdaq|ftse|dax|nikkei|sensex|nifty|hang seng|investors?|investing|earnings|ipo|bonds?|yields?|crypto\w*|bitcoin|ethereum|oil prices?|gold prices?|trading|traders?|rally|sell-?off|bull market|bear market|börse|aktien|bourse|bolsa|borsa|saham)\b/i],
-  ['sports', 'Sports', /\b(sports?|football|soccer|nfl|nba|mlb|nhl|wnba|ncaa|premier league|champions league|world cup|olympic\w*|tennis|golf|f1|formula 1|grand prix|boxing|ufc|cricket|rugby|baseball|basketball|hockey|athletes?|coach|quarterback|touchdown|goals?|playoffs?|tournament\w*|championship\w*|super bowl|fifa|uefa|fußball|bundesliga|fútbol|futebol|calcio|liga|sepak bola)\b/i],
   ['tech', 'Tech', /\b(tech|technology|a\.?i\.?|artificial intelligence|chatgpt|openai|anthropic|claude|gemini|google|apple|iphone|android|microsoft|amazon|nvidia|chips?|semiconductor\w*|software|apps?|cyber\w*|hack(ers?|ed|ing)?|data breach|robots?|smartphones?|internet|gadgets?|silicon valley|spacex|tesla|electric vehicles?|evs?|teknologi\w*|technologie\w*|tecnolog\w*|künstliche intelligenz|ki|ia)\b/i],
-  ['health', 'Health', /\b(health\w*|hospital\w*|doctors?|nurses?|patients?|disease\w*|virus\w*|outbreak|covid|flu|measles|vaccines?|cancer|heart|medic(al|ine)|drugs?|fda|cdc|world health organization|mental health|obesity|diet|fitness|surgery|sleep|wellness|gesundheit|santé|salud|saúde|salute|kesehatan)\b/i],
   ['diy', 'DIY', /\b(diy|do-it-yourself|how to|how-to|life hacks?|home improvement|renovat\w*|remodel\w*|repairs?|garden\w*|crafts?|woodworking|decor\w*|cleaning|organiz\w*|recipes?|cooking|build your own|make your own|step-by-step|tutorial)\b/i],
-  ['entertainment', 'Entertainment', /\b(entertainment|celebrit\w*|movies?|films?|hollywood|bollywood|nollywood|box office|oscars?|grammys?|emmys?|golden globes?|netflix|disney\+?|hbo|streaming|tv shows?|tv series|trailer|premiere|red carpet|actors?|actress\w*|singers?|rappers?|pop stars?|k-?pop|albums?|concerts?|tours?|music videos?|songs?|billboard|taylor swift|beyonc[eé]|comedians?|late night|reality tv)\b/i],
+  ['sports', 'Sports', /\b(sports?|football|soccer|nfl|nba|mlb|nhl|wnba|ncaa|premier league|champions league|world cup|olympic\w*|tennis|golf|f1|formula 1|grand prix|boxing|ufc|cricket|rugby|baseball|basketball|hockey|athletes?|coach|quarterback|touchdown|goals?|playoffs?|tournament\w*|championship\w*|super bowl|fifa|uefa|fußball|bundesliga|fútbol|futebol|calcio|liga|sepak bola)\b/i],
   ['music', 'Music', /\b(music|musicians?|singers?|rappers?|rap|hip-?hop|r&b|pop stars?|k-?pop|albums?|singles?|songs?|music videos?|official video|lyrics?|concerts?|tours?|festivals?|live performance|tiny desk|grammys?|billboard|charts?|spotify|vevo|dj|bands?|country music|afrobeats?|reggaeton|latin music|bts|blackpink|taylor swift|beyonc[eé]|drake)\b/i],
+  ['entertainment', 'Entertainment', /\b(entertainment|celebrit\w*|movies?|films?|hollywood|bollywood|nollywood|box office|oscars?|grammys?|emmys?|golden globes?|netflix|disney\+?|hbo|streaming|tv shows?|tv series|trailer|premiere|red carpet|actors?|actress\w*|singers?|rappers?|pop stars?|k-?pop|albums?|concerts?|tours?|music videos?|songs?|billboard|taylor swift|beyonc[eé]|comedians?|late night|reality tv)\b/i],
+  ['streamers', 'Streamers', /\b(streamers?|livestreamers?|twitch|kick\.com|kick stream|stream highlights?|irl stream|kai cenat|ishowspeed|xqc|pokimane|ludwig|valkyrae|jynxzi|duke dennis|agent ?00|caseoh|shroud|timthetatman|hasanabi|adin ross|fanum|nickmercs)\b/i],
+  ['podcasts', 'Podcasts', /\b(podcasts?|full episodes?|episode \d+|ep\.? ?\d+)\b/i],
   ['games', 'Video games', /\b(video ?games?|gaming|gamers?|gameplay|playstation|ps5|xbox|nintendo|switch 2|steam|pc gaming|esports|e-sports|fortnite|minecraft|roblox|call of duty|gta|game awards|trailer)\b/i],
   ['anime', 'Anime', /\b(anime|manga|crunchyroll|isekai|shonen|shōnen|one piece|naruto|demon slayer|jujutsu kaisen|dragon ball|attack on titan|my hero academia|cosplay|otaku|studio ghibli)\b/i],
-  ['podcasts', 'Podcasts', /\b(podcasts?|full episodes?|episode \d+|ep\.? ?\d+)\b/i],
-  ['women', 'Women', /\b(women|woman|women's|female|girls?|mothers?|moms?|maternal|pregnan\w*|feminis\w*|gender|equal pay|abortion|reproductive|wnba|nwsl|women's (sports|football|soccer|health)|first female|frauen|femmes|mujeres|mulheres|donne|perempuan)\b/i],
-  ['teens', 'Teens', /\b(teens?|teenagers?|teenage|adolescen\w*|high school\w*|gen z|young people|youth|students?|college|graduat\w*|prom|social media ban|age verification|jugendliche|adolescentes|ados|remaja)\b/i],
-  ['children', 'Children', /\b(child|children|children's|kids?|kid's|toddlers?|bab(y|ies)|infants?|newborns?|parenting|schools?|kindergarten|preschool|daycare|elementary|toys?|childhood|pediatric\w*|kinder|enfants?|niños?|crianças?|bambini|anak)\b/i]
+  ['health', 'Health', /\b(health\w*|hospital\w*|doctors?|nurses?|patients?|disease\w*|virus\w*|outbreak|covid|flu|measles|vaccines?|cancer|heart|medic(al|ine)|drugs?|fda|cdc|world health organization|mental health|obesity|diet|fitness|surgery|sleep|wellness|gesundheit|santé|salud|saúde|salute|kesehatan)\b/i],
+  ['women', 'Women', /\b(women|woman|women's|womens|female|ladies|girls?|queen|actress|wnba|wta|lpga|nwsl|uswnt|lionesses|she|her)\b/i],
+  ['teens', 'Kids', /\b(teens?|teenagers?|teenage|adolescen\w*|high school\w*|gen z|young people|youth|students?|college|graduat\w*|prom|social media ban|age verification|jugendliche|adolescentes|ados|remaja|child|children|children's|kids?|kid's|toddlers?|bab(y|ies)|infants?|newborns?|parenting|schools?|kindergarten|preschool|daycare|elementary|toys?|childhood|pediatric\w*|kinder|enfants?|niños?|crianças?|bambini|anak)\b/i],
 ];
 // The same topics in other languages, so rows from every country fill up.
 // Latin-alphabet words and phrases match whole words; Chinese, Japanese, Korean, Hindi,
@@ -850,7 +850,7 @@ function liveRows() {
 }
 
 // Subject tabs that show only channels specialising in that subject (no general news), ranked by views today
-const SPECIAL = new Set(['sports', 'stocks', 'tech', 'health', 'diy', 'entertainment', 'music', 'podcasts', 'games', 'anime', 'women', 'teens']);
+const SPECIAL = new Set(['sports', 'stocks', 'tech', 'health', 'diy', 'entertainment', 'music', 'streamers', 'podcasts', 'games', 'anime', 'women', 'teens']);
 // the Finance tab (id 'stocks') holds both stock-market and business channels
 const hasTopic = (o, t) => !!o.topical && (o.topical.includes(t) || (t === 'stocks' && o.topical.includes('finance')));
 const topicCache = {};
@@ -869,7 +869,7 @@ const PLACE_ALIASES = {
   'Chicago|IL': ['Chicagoland'], 'Detroit|MI': ['Motor City'], 'Boston|MA': ['Beantown'], 'St. Louis|MO': ['Saint Louis', 'STL'],
 };
 let placeRe = null;
-const PLACE_TABS = new Set(['entertainment', 'women', 'teens', 'children']);
+const PLACE_TABS = new Set(['entertainment', 'women', 'teens']);
 const ENT_RE = /\b(concerts?|tours?|festivals?|live music|performs?|performance|singers?|rappers?|bands?|music|albums?|songs?|musicals?|theat(er|re)|broadway|comedy|comedians?|awards?|grammys?|oscars?|emmys?|premiere|movies?|films?|cinema|tv shows?|series|celebrit\w*)\b/i;
 function localPlaceRe() {
   if (view !== 'local' || !localSel) return null;

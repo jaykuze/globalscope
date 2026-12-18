@@ -481,14 +481,18 @@ for (const [n, m] of cfg.local.entries()) {
 // Topic tabs on the Global page: each country's own specialist channels for that subject (sports
 // networks, business TV, hospitals...), its most-watched videos today first, countries ranked the same way
 {
-  const TOPIC_TABS = ['sports', 'stocks', 'tech', 'health', 'diy', 'entertainment', 'music', 'podcasts', 'games', 'anime', 'women', 'teens'];   // 'stocks' is the Finance tab (stock-market and business channels)
+  const TOPIC_TABS = ['sports', 'stocks', 'tech', 'health', 'diy', 'entertainment', 'music', 'streamers', 'podcasts', 'games', 'anime', 'women', 'teens'];   // 'teens' is the Kids tab (17 and under)   // 'stocks' is the Finance tab (stock-market and business channels)
   const slim = ({ vh, desc, ...x }) => ({ ...x, desc: (desc || '').slice(0, 120) });
   for (const topic of TOPIC_TABS) {
     const rows = [];
     for (const [code, outs] of Object.entries(national)) {
       const own = outs.filter(o => (o.topical || []).includes(topic) || (topic === 'stocks' && (o.topical || []).includes('finance')));
       const seen = new Set(), stories = [];
-      for (const o of own) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id)) { seen.add(x.id); stories.push({ ...x, outlet: x.outlet || o.name }); }
+      // Women tab: only videos with women in them (drop ones plainly about men, e.g. men's fashion week, a men's match)
+      const WOMEN = /\b(women|woman|women's|womens|female|ladies|lady|girls?|she|her|queen|princess|actress|mom|mother|wife|sister|daughter|bride|wnba|wta|lpga|nwsl|uswnt|lionesses)\b/i;
+      const MEN = /\b(men's|mens|man's|male|boys?|gentlemen|groom|king|prince|actor|dad|father|husband|brother|son|he|his|him|nba|atp|pga|mls)\b/i;
+      const keep = x => topic !== 'women' || WOMEN.test(`${x.title} ${(x.desc || '').slice(0, 200)}`) || !MEN.test(x.title);
+      for (const o of own) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id) && keep(x)) { seen.add(x.id); stories.push({ ...x, outlet: x.outlet || o.name }); }
       stories.sort((a, b) => (b.daily || 0) - (a.daily || 0));
       const daily = stories.reduce((t, x) => t + (x.daily || 0), 0);
       if (stories.length) rows.push({ code, name: cfg.countries[code].name, daily, channels: own.map(o => o.name), stories: stories.slice(0, 24).map(slim) });
