@@ -630,6 +630,8 @@ async function loadSection(kind, key) {
 const sortRank = list => list.sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || a.order - b.order);
 
 // ---------- rendering ----------
+// no hover tooltips: a title becomes a screen-reader label instead of a box popping up after a moment
+document.addEventListener('mouseover', e => { for (let el = e.target; el && el.getAttribute; el = el.parentElement) { const t = el.getAttribute('title'); if (t != null && el.tagName !== 'IFRAME') { if (!el.hasAttribute('aria-label') && t) el.setAttribute('aria-label', t); el.removeAttribute('title'); } } }, true);
 const agoL = iso => { const a = ago(iso); return a ? a + ' ago' : ''; };
 function ago(iso) {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
@@ -2316,7 +2318,7 @@ const pop = {
     const chatSeen = cr && cr.width && (Math.min(cr.bottom, innerHeight) - Math.max(cr.top, 0)) > 80;
     const right = chatSeen ? cr.left : innerWidth;
     this.cx = right / 2; this.cy = innerHeight / 2;
-    this.w = store.get(this.ratio < 1 ? 'globalscope-popw-ig' : 'globalscope-popw', null) || (this.ratio < 1 ? (innerHeight - 2 * this.EDGE - this.BAR) * this.ratio : Math.max(320, right - 2 * this.EDGE));
+    this.w = 0;   // as big as fits (1 cm from the sides) until the person drags a corner
   },
   // stays clear of the chat box: while the chat box is on screen the player moves (and shrinks only if it must)
   // to sit left of it; when the chat box is closed or scrolled away it goes back to the middle at full chosen size
@@ -2331,14 +2333,12 @@ const pop = {
     // (the bottom keeps an extra 1 cm clear: 2 cm above the ticker / screen bottom)
     const roomW = right - 2 * E, roomH = bottom - 3 * E - bar;
     const maxW = Math.max(240, Math.min(roomW, roomH * ratio));
-    if (chatSeen) {   // beside the chat box: top-left corner 1 cm from the screen edges, as big as fits
-      this.w = maxW; this.shown = maxW;
-      return { left: E, top: E, width: maxW, height: maxW / ratio + bar, right: E + maxW, bottom: E + maxW / ratio + bar };
-    }
-    // chat box out of sight: same size (or the size the person dragged it to), back in the middle of the screen
+    // centred in the room it has (left of the chat box when the chat box shows, the whole screen when it doesn't):
+    // 1 cm from the left and right sides unless the video's height doesn't fit, then centred with equal gaps.
+    // A size the person dragged it to (smaller) is kept, still centred.
     const w = Math.max(240, Math.min(this.w || maxW, maxW)), h = w / ratio + bar;
     this.shown = w;
-    const left = Math.max(E, (innerWidth - w) / 2), top = Math.max(E, (bottom - E - h) / 2);
+    const left = Math.max(E, (right - w) / 2), top = Math.max(E, (bottom - E - h) / 2);
     return { left, top, width: w, height: h, right: left + w, bottom: top + h };
   },
   place(now) {

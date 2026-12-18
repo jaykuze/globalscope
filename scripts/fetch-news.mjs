@@ -510,12 +510,12 @@ for (const [n, m] of cfg.local.entries()) {
   try { cache = JSON.parse(await readFile(new URL('data/music/_chart.json', ROOT), 'utf8')); } catch {}
   try { snap = JSON.parse(await readFile(new URL('data/music/_snap.json', ROOT), 'utf8')); } catch {}
   const codes = Object.keys(cfg.countries);
-  const refresh = YT_KEY && (now - (cache.at || 0) > 2.75 * 36e5);
+  const refresh = YT_KEY && (now - (cache.at || 0) > 2.75 * 36e5 || Object.keys(cache.regions || {}).length < codes.length / 2);
   if (refresh) {
     let ok = 0;
     for (const code of codes) {
       try { const vids = await musicChart(code, YT_KEY, get); if (vids.length) { cache.regions[code] = vids; ok++; } }
-      catch (e) { console.log('Music chart', code, e.message); if (/40[03]/.test(e.message)) break; }
+      catch (e) { console.log('Music chart', code, e.message); if (/\b403\b/.test(e.message)) break; }   // 403 = quota used up (try next time); 400 = no chart for that country
     }
     if (ok) {
       cache.at = now;
