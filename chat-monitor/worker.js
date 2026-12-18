@@ -201,14 +201,14 @@ async function braveSocial(q, env, fs, words) {
   const cdoc = 'searchcache/_brave-' + new Date().toISOString().slice(0, 7);
   const c = await fs.get(cdoc).catch(() => null); let used = +(c && c.n) || 0;
   if (used >= 900) return [];
-  const call = async qq => { used++; const r = await fetch('https://api.search.brave.com/res/v1/videos/search?count=50&country=us&search_lang=en&safesearch=moderate&q=' + encodeURIComponent(qq), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } }); return r.ok ? r.json() : { results: [] }; };
+  const dbg = [];
+  const call = async site => { used++; const r = await fetch('https://api.search.brave.com/res/v1/videos/search?count=50&country=us&search_lang=en&safesearch=moderate&q=' + encodeURIComponent(q + ' site:' + site), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } }); const j = r.ok ? await r.json() : { results: [] }; dbg.push(site + ':' + r.status + ':' + (j.results || []).length); return j.results || []; };
   const plat = u => { u = String(u || ''); let m; if ((m = u.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/))) return ['tiktok', m[1]]; if ((m = u.match(/instagram\.com\/(?:[^/]+\/)?(?:reels?|p|tv)\/([\w-]+)/))) return ['ig', m[1]]; if ((m = u.match(/(?:x|twitter)\.com\/[^/]+\/status\/(\d+)/))) return ['x', m[1]]; if (/facebook\.com\/.*(videos|watch|reel|share\/v)/.test(u)) return ['fb', u]; return null; };
   const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
   const ok = t => { if (!words.length) return true; const n = nm(t); return words.filter(w => n.includes(w.slice(0, Math.max(4, w.length - 1)))).length >= Math.ceil(words.length / 2); };
-  const j = await call(q + ' (site:tiktok.com OR site:instagram.com OR site:facebook.com OR site:x.com)');
-  let rows = (j.results || []).filter(r => plat(r.url));
-  if (rows.length < 3 && used < 900) { const j2 = await call(q + ' tiktok instagram facebook twitter'); rows = rows.concat((j2.results || []).filter(r => plat(r.url))); }
-  await fs.patch(cdoc, { n: { integerValue: String(used) } }).catch(() => {});
+  let rows = (await Promise.all([call('tiktok.com'), call('instagram.com')])).flat().filter(r => plat(r.url));
+  if (rows.length < 3 && used < 900) rows = rows.concat((await Promise.all([call('facebook.com'), call('x.com')])).flat().filter(r => plat(r.url)));
+  await fs.patch(cdoc, { n: { integerValue: String(used) }, last: { stringValue: dbg.join(' ') } }).catch(() => {});
   const seen = new Set();
   return rows.filter(r => ok(r.title + ' ' + (r.description || ''))).map(r => { const p = plat(r.url); return { src: p[0], id: p[1], url: r.url, title: r.title, outlet: (r.video && r.video.creator) || (r.meta_url && r.meta_url.hostname) || '', views: +(r.video && r.video.views) || 0, date: r.page_age || '' }; }).filter(v => !seen.has(v.src + v.id) && seen.add(v.src + v.id)).sort((a, b) => b.views - a.views).slice(0, 20);
 }
