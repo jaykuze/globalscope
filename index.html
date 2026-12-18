@@ -2258,7 +2258,16 @@ addEventListener('message', e => {
   if (pop.open && pop.frame && e.source === pop.frame.contentWindow) {
     let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
     const st = d?.event === 'onStateChange' ? d.info : d?.info?.playerState;
-    if (st === 0) pop.nextInRow();
+    if (st === 0 || d?.event === 'onError') return pop.nextInRow();
+    // YouTube Shorts loop forever and never say they've ended: watch the clock instead. Reaching the last
+    // half-second, or jumping back to the start after being near the end, counts as the end.
+    if (typeof d?.info?.duration === 'number' && d.info.duration > 0) pop._dur = d.info.duration;
+    const t = d?.info?.currentTime;
+    if (typeof t === 'number' && pop._dur) {
+      const nearEnd = (pop._t ?? -1) >= pop._dur - 1.5;
+      if (t >= pop._dur - 0.35 || (nearEnd && t < 1.5)) return pop.nextInRow();
+      pop._t = t;
+    }
     return;
   }
   // a warming player that has started: pause it on its first frame
@@ -2513,13 +2522,14 @@ const pop = {
     return all[(i + dir + all.length) % all.length];
   },
   step(dir) {
+    this._t = -1; this._dur = 0;
     if (!this.open || this.ended) return;
     const n = this.neighbour(dir); if (!n || n === this.card) return;
     this.ended = true;
     const box = this.el.querySelector('.popvid'); box.classList.add('fading');
     setTimeout(() => { if (this.open) this.loadMedia(n); }, 600);
   },
-  nextInRow() { this.step(1); },   // the video ended
+  nextInRow() { if (Date.now() - (this._advAt || 0) < 3000) return; this._advAt = Date.now(); this._t = -1; this._dur = 0; this.step(1); },   // the video ended (once, even if several 'ended' signals arrive)
   show(c, opt = {}) {
     this.build();
     const id = this.loadMedia(c, opt);

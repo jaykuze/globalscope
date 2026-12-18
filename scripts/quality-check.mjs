@@ -8,13 +8,15 @@
 //  - Kids: nothing about politics, crime, violence, war, drugs or adult subjects.
 //  - Women: the women's-channels rule from fetch-news (a video plainly about men is left out).
 //  - Music: only songs - no talk, interviews, reactions or podcasts in the genre rows.
-//  - No video twice in the same row.
+//  - No video twice in the same row (same ID, or the same title under another ID, e.g. a Short and a regular upload).
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 
 const ROOT = new URL('../', import.meta.url);
 const read = async p => JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
 const save = (p, o) => writeFile(new URL(p, ROOT), JSON.stringify(o));
 const ROW_MAX = 40;
+// the same video is often posted twice under different IDs (a Short and a regular upload): same title = repeat
+const tkey = x => { const t = (x.title || '').toLowerCase().replace(/#\w+/g, '').replace(/\bshorts?\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); return t.length >= 12 ? t.slice(0, 80) : x.id; };
 
 const NOT_FOR_KIDS = /\b(trump|biden|harris|vance|obama|election|congress|senate|impeach\w*|epstein|politic\w*|democrat\w*|republican\w*|maga|war|wars|military|missile|bomb\w*|shoot\w*|shot|gun\w*|murder\w*|kill\w*|dead|death|died|stab\w*|crime|criminal|arrest\w*|police|prison|drug\w*|cocaine|overdose|sex\w*|nsfw|porn\w*|onlyfans|nude|explicit|horror|gore|terror\w*|abuse\w*|assault\w*|suicide)\b/i;
 // news about politics doesn't belong on these tabs (a channel that posts it was set up wrong or isn't what it says)
@@ -54,11 +56,11 @@ for (const f of await readdir(new URL('data/topics/', ROOT))) {
     const seen = new Set();
     const keep = (row.stories || []).filter(x => {
       let why = '';
-      if (seen.has(x.id)) why = 'repeat';
+      if (seen.has(x.id) || seen.has(tkey(x))) why = 'repeat';
       else if (topic !== 'music' && x.outlet && !mine.has(x.outlet) && !(row.channels || []).includes(x.outlet)) why = `not a ${topic} channel`;
       else why = ok(topic, x);
       if (why) { removed(`Global · ${topic} · ${row.name}`, x, why); return false; }
-      seen.add(x.id); return true;
+      seen.add(x.id); seen.add(tkey(x)); return true;
     });
     if (keep.length !== (row.stories || []).length) { row.stories = keep; changed = true; }
     report.rows++; if (keep.length >= ROW_MAX) report.full++; else report.short.push({ where: `Global · ${topic} · ${row.name}`, videos: keep.length });
@@ -77,11 +79,11 @@ for (const f of await readdir(new URL('data/national/', ROOT))) {
     const seen = new Set();
     const keep = (o.stories || []).filter(x => {
       let why = '';
-      if (seen.has(x.id)) why = 'repeat';
+      if (seen.has(x.id) || seen.has(tkey(x))) why = 'repeat';
       else if (x.outlet && x.outlet !== o.name) why = `from ${x.outlet}, not ${o.name}`;   // a channel's row holds only its own videos
       else why = o.topical.map(t => ok(t, x)).find(Boolean) || '';
       if (why) { removed(`${code} · ${o.name}`, { ...x, outlet: x.outlet || o.name }, why); return false; }
-      seen.add(x.id); return true;
+      seen.add(x.id); seen.add(tkey(x)); return true;
     });
     if (keep.length !== (o.stories || []).length) { o.stories = keep; changed = true; }
     const vids = keep.filter(x => x.src !== 'article').length;
@@ -98,9 +100,9 @@ for (const f of await readdir(new URL('data/music/', ROOT))) {
   for (const g of d.genres || []) {
     const seen = new Set();
     const keep = (g.stories || []).filter(x => {
-      const why = seen.has(x.id) ? 'repeat' : NOT_MUSIC.test(x.title || '') ? 'not a song' : '';
+      const why = seen.has(x.id) || seen.has(tkey(x)) ? 'repeat' : NOT_MUSIC.test(x.title || '') ? 'not a song' : '';
       if (why) { removed(`${f.slice(0, -5)} · Music · ${g.genre}`, x, why); return false; }
-      seen.add(x.id); return true;
+      seen.add(x.id); seen.add(tkey(x)); return true;
     });
     if (keep.length !== (g.stories || []).length) { g.stories = keep; changed = true; }
     report.rows++; if (keep.length >= ROW_MAX) report.full++; else report.short.push({ where: `${f.slice(0, -5)} · Music · ${g.genre}`, videos: keep.length });
