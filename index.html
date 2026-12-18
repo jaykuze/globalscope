@@ -1962,6 +1962,20 @@ const main = {
     const national = newsRows.filter(v => cls(v.outlet) === 'national').sort(byViews);
     const social = [...(api?.social || []).map(v => ({ ...v, news: 2 })), ...own.filter(v => v.news === 2)]
       .filter((v, i, a) => a.findIndex(x => (x.src + x.id) === (v.src + v.id)) === i).sort((a, b) => tot(b) - tot(a));
+    // what a web search's Videos results show for the words (Brave Search, ranked like a search engine): the
+    // first three go in the three panes; each pane's Next moves on to the following results
+    const web = (api?.web || []).filter(v => v && v.id && !noPlay.has(v.id));
+    if (web.length) {
+      const lists = [[], [], []]; web.forEach((v, i) => lists[i % 3].push({ ...v, news: v.src === 'yt' ? 1 : 2 }));
+      this.search = { q, lists, pos: [0, 0, 0], web: true };
+      $('psclear').hidden = false;
+      msg.textContent = `Top video results for "${q}" from a web search. Press ✕ Clear or Next › to go back to the top videos.`;
+      this.roundT = 0;
+      for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); p.el.querySelectorAll('.pwiki, .psocial').forEach(x => x.remove()); }
+      this.panes.forEach(p => this.showSearchPane(p));
+      this.setActive(0);
+      return;
+    }
     this.search = { q, lists: [local, national, social], pos: [0, 0, 0] };
     $('psclear').hidden = false;
     msg.textContent = (local.length || national.length || social.length)
@@ -1992,13 +2006,13 @@ const main = {
       return 'other';   // commentators, creators and everyone else: not counted as local news
     };
   },
-  searchLabel(n) { return n === 0 ? 'Local news' : n === 1 ? 'National news' : 'Social media'; },
+  searchLabel(n) { return this.search?.web ? `Result #${(this.search.pos[n] || 0) * 3 + n + 1}` : n === 0 ? 'Local news' : n === 1 ? 'National news' : 'Social media'; },
   showSearchPane(p, label = this.searchLabel(p?.n)) {
     if (!p) return;
     p.el.querySelectorAll('.pnone, .psocial').forEach(x => x.remove());
     let l = p.el.querySelector('.plabel'); if (!l) { l = document.createElement('span'); l.className = 'plabel'; p.el.appendChild(l); }
     const list = this.search.lists[p.n], v = list[this.search.pos[p.n]];
-    l.textContent = label + (v && v.src && v.src !== 'yt' ? ' · ' + ({ ig: 'Instagram', x: 'X', tiktok: 'TikTok', fb: 'Facebook' }[v.src] || '') : '');
+    l.textContent = label + (v && v.src && v.src !== 'yt' ? ' · ' + ({ ig: 'Instagram', x: 'X', tiktok: 'TikTok', fb: 'Facebook', dm: 'Dailymotion' }[v.src] || '') : '');
     if (!v) {
       try { p.yt?.pauseVideo(); p.yt?.mute(); } catch {}
       const d = document.createElement('div'); d.className = 'pnone';
@@ -2016,7 +2030,8 @@ const main = {
     const src = v.src === 'ig' ? url.split('?')[0].replace(/\/?$/, '/') + 'embed/captioned/'
       : v.src === 'tiktok' ? 'https://www.tiktok.com/player/v1/' + encodeURIComponent((url.match(/video\/(\d+)/) || [])[1] || v.id) + '?autoplay=1&description=1'
       : v.src === 'x' ? 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=dark&id=' + encodeURIComponent((url.match(/status\/(\d+)/) || [])[1] || v.id)
-      : v.src === 'fb' ? 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(url) : '';
+      : v.src === 'fb' ? 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(url)
+      : v.src === 'dm' ? 'https://www.dailymotion.com/embed/video/' + encodeURIComponent(v.id) + '?autoplay=1' : '';
     if (!src) return this.searchNext(p);
     const d = document.createElement('div'); d.className = 'psocial';
     d.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" title="${esc(v.title || 'Social media post')}"></iframe>`;
