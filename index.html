@@ -1126,6 +1126,13 @@ function render() {
       const at = rows.findIndex(o => !o.viral && !o.first); rows.splice(at < 0 ? rows.length : at, 0, row);
     }
   }
+  // every row on every tab is ranked by how many views its videos got today (Music news stays first on Music)
+  {
+    const v = o => o.stories.reduce((t, x) => t + (x.daily || 0), 0);
+    rows.forEach(o => { o._v = v(o); });
+    rows.sort((a, b) => (!!b.first - !!a.first) || (!!a.last - !!b.last) || b._v - a._v);
+    let k = 0; for (const o of rows) if (!o.viral && !o.added) o.rankNo = ++k;
+  }
   // on National/Local topic tabs, a row left with none of its own videos (after removing repeats) is dropped
   if (topic !== 'top' && view !== 'global')
     rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.mixed || o.chart || o.social || (o.telegram && o.stories.some(x => x.src === 'tg')) || o.stories.some(x => !x.outlet || x.outlet === o.name)));
