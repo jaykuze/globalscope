@@ -1815,13 +1815,20 @@ const main = {
   async outletClasses() {
     if (!this.oc) this.oc = fetch('data/news-outlets.json?h=' + Math.floor(Date.now() / 864e5)).then(r => r.json()).catch(() => ({ national: [], local: [] }));
     const j = await this.oc, nat = new Set(j.national.map(n => n.toLowerCase())), loc = new Set(j.local.map(n => n.toLowerCase()));
+    // US states and the cities the site follows: a newsroom named after one is local
+    if (!this.placeRe) {
+      const names = new Set(['alabama','alaska','arizona','arkansas','california','colorado','connecticut','delaware','florida','georgia','hawaii','idaho','illinois','indiana','iowa','kansas','kentucky','louisiana','maine','maryland','massachusetts','michigan','minnesota','mississippi','missouri','montana','nebraska','nevada','new hampshire','new jersey','new mexico','new york','north carolina','north dakota','ohio','oklahoma','oregon','pennsylvania','rhode island','south carolina','south dakota','tennessee','texas','utah','vermont','virginia','washington','west virginia','wisconsin','wyoming','bay area','socal','norcal','dfw','tampa bay','twin cities','philly','la','nyc','dc']);
+      try { for (const list of Object.values(window.STATE_CITIES || {})) for (const c of list) names.add(String(typeof c === 'string' ? c : c.city || '').toLowerCase()); } catch {}
+      this.placeRe = new RegExp('\\b(' + [...names].filter(n => n.length > 1).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'i');
+    }
     return (name, strict = false) => {
       const n = String(name || '').trim(), k = n.toLowerCase();
       if (nat.has(k)) return 'national';
       if (loc.has(k)) return 'local';
       if (/^(cnn|fox news|msnbc|ms now|nbc news|abc news|cbs news|newsnation|pbs|bbc|reuters|associated press|sky news|al jazeera|bloomberg|cnbc|usa today|nbc nightly|abc world|today|good morning america|inside edition|court tv|law&crime|scripps news|livenow from fox|the hill|newsmax|60 minutes|dateline)\b/i.test(n)) return 'national';
-      if (/\b[KW][A-Z]{2,3}\b/.test(n) || /\b(abc|nbc|cbs|fox|cw)\s?\d{1,2}\b|\b\d{1,2}\s?(abc|nbc|cbs|fox|news|wx)\b|\bnews\s?\d{1,2}\b|\bchannel\s?\d{1,2}\b|\b(local|county|city|metro|eyewitness|action news)\b/i.test(n)) return 'local';
-      return strict ? 'other' : 'local';   // other newsrooms are nearly always local stations or papers
+      if (/\b[KW][A-Z]{2,3}\b/.test(n) || /\b(abc|nbc|cbs|fox|cw)\s?\d{1,2}\b|\b\d{1,2}\s?(abc|nbc|cbs|fox|news|wx)\b|\bnews\s?\d{1,2}\b|\bchannel\s?\d{1,2}\b|\b(eyewitness|action news)\b/i.test(n)) return 'local';
+      if (/\b(news|tv|times|herald|tribune|gazette|post|journal|daily|press|courier|sentinel|chronicle|county|radio)\b/i.test(n) && this.placeRe.test(n)) return 'local';   // e.g. "Kenosha News", "FOX 29 Philadelphia"
+      return 'other';   // commentators, creators and everyone else: not counted as local news
     };
   },
   searchLabel(n) { return n === 0 ? 'Local news' : n === 1 ? 'National news' : 'Social media'; },
