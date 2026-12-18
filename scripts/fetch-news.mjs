@@ -11,7 +11,7 @@ import { telegramChannel, TELEGRAM } from './telegram.mjs';
 import { xViral, igViral } from './social-apis.mjs';
 import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { musicChart, ytChart, genreRows, dailyViews, GENRE_TAG } from './music-genres.mjs';
+import { musicChart, ytChart, genreRows, dailyViews, GENRE_TAG, genreOf } from './music-genres.mjs';
 // "the latest and most viewed today": videos from the last 36 hours first; if there are fewer than `min`,
 // filled with videos from the past 7 days (most watched today first), marked older so they sort after the fresh ones
 const freshest = (list, min = 12) => {
@@ -27,6 +27,9 @@ const ROOT = new URL('../', import.meta.url);
 const IDS_FILE = new URL('scripts/channel-ids.json', ROOT);
 const UA = { 'user-agent': 'Mozilla/5.0 (Global Scope updater)', 'accept-language': 'en-US,en;q=0.8' };
 const cfg = JSON.parse(await readFile(new URL('outlets.json', ROOT), 'utf8'));
+// plus the channels found automatically from YouTube's own most-popular lists (see discovered.mjs)
+import { loadDiscovered, mergeDiscovered, recordDiscovered } from './discovered.mjs';
+const DISCOVERED = mergeDiscovered(cfg, await loadDiscovered());
 let ids = {};
 try { ids = JSON.parse(await readFile(IDS_FILE, 'utf8')); } catch {}
 
@@ -80,6 +83,7 @@ const ucFrom = html => (html.match(/<link rel="canonical" href="https:\/\/www\.y
 // Find an outlet's official YouTube channel: 1) handle given in outlets.json,
 // 2) the YouTube link on the outlet's own homepage, 3) YouTube channel search.
 async function channelId(name, domain, handle) {
+  if (/^UC[\w-]{22}$/.test(handle || '')) return handle;   // a channel found by its YouTube ID
   const key = handle ? '@' + handle : domain;
   if (ids[key]) return ids[key];
   let uc;
@@ -473,6 +477,8 @@ const charts = {};   // country -> category id -> today's chart videos (with vie
   }
   for (const [code, cats] of Object.entries(cc.regions || {})) charts[code] = cats;
   await lookupCountries(Object.values(charts).flatMap(cats => Object.values(cats).flat().map(v => v.ch)));
+  // remember which of this country's own channels are on its most-popular lists (they become tab channels)
+  if (YT_KEY && cc.at === now) { const d = await recordDiscovered(charts, chanCountry, genreOf); console.log(`Discovered channels: ${DISCOVERED} in use, ${Object.values(d).reduce((t, x) => t + Object.values(x).reduce((u, y) => u + Object.keys(y).length, 0), 0)} tracked`); }
 }
 const NOT_SHOW = /\b(compilation|full movie|full episode|asmr)\b/i;
 // today's chart videos for a topic in one country (newest 36 hours, most viewed today first)

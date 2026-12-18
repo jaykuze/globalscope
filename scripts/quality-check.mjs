@@ -33,6 +33,8 @@ const MEN = /\b(men's|mens|nba|nfl|mlb|nhl|atp|pga|boys?|man|husband|father|dad|
 const WOMEN = /\b(women|woman|women's|womens|female|ladies|girls?|queen|actress|wnba|wta|lpga|nwsl|uswnt|lionesses|she|her|mom|mother|wife|sister|daughter|bride)\b/i;
 
 const cfg = await read('outlets.json');
+import { loadDiscovered, mergeDiscovered } from './discovered.mjs';
+mergeDiscovered(cfg, await loadDiscovered());
 // which channels belong to which subject, per country
 const topicChannels = {};   // code -> topic -> Set(names)
 for (const [code, c] of Object.entries(cfg.countries)) {

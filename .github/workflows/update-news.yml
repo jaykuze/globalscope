@@ -87,7 +87,7 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
-          git add data scripts/channel-ids.json scripts/channel-country.json 2>/dev/null || git add data scripts/channel-ids.json
+          git add data scripts/channel-ids.json scripts/channel-country.json scripts/discovered.json 2>/dev/null || git add data scripts/channel-ids.json
           git add earth-iss.jpg earth-iss-small.jpg 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "Update news"

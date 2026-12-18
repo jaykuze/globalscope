@@ -1,0 +1,60 @@
+// Channels found automatically: every few hours the site reads YouTube's own "most popular right now"
+// lists for each country and category (Gaming, Sports, Howto & Style, Science & Technology, Entertainment,
+// Comedy, Music, Education/Film for kids, News). A channel from that country that keeps showing up there
+// (in 2 or more different refreshes) is a channel people in that country are actually watching, so it's
+// added to that country's tab for the subject. Kept in scripts/discovered.json; merged into the channel
+// lists by fetch-news (and by quality control, so it knows they belong).
+import { readFile, writeFile } from 'node:fs/promises';
+
+const FILE = new URL('./discovered.json', import.meta.url);
+export const CAT_TAB = { 20: 'games', 17: 'sports', 26: 'diy', 28: 'tech', 24: 'entertainment', 23: 'entertainment', 10: 'music', 25: 'news' };
+const GENRE_CODE = { 'Hip-Hop & Rap': 'hiphop', 'R&B & Soul': 'rnb', 'Country': 'country', 'Pop': 'pop', 'Latin': 'latin', 'Rock & Metal': 'rock', 'Electronic & Dance': 'edm', 'Gospel & Christian': 'gospel', 'Jazz & Blues': 'jazz' };
+const MIN_SEEN = 2, PER_TAB = 30;
+
+export async function loadDiscovered() { try { return JSON.parse(await readFile(FILE, 'utf8')); } catch { return {}; } }
+
+// add the discovered channels to cfg (in place): topic channels to countries.<code>.topical, news channels to .outlets
+export function mergeDiscovered(cfg, disc) {
+  let n = 0;
+  for (const [code, tabs] of Object.entries(disc)) {
+    const c = cfg.countries[code]; if (!c) continue;
+    const have = new Set([...(c.topical || []), ...(c.outlets || [])].map(o => String(o[2] || o[1] || '').toLowerCase()));
+    const names = new Set([...(c.topical || []), ...(c.outlets || [])].map(o => String(o[0]).toLowerCase()));
+    for (const [tab, chans] of Object.entries(tabs)) {
+      const best = Object.entries(chans).filter(([, v]) => v.n >= MIN_SEEN).sort((a, b) => b[1].n - a[1].n || b[1].views - a[1].views).slice(0, PER_TAB);
+      for (const [uc, v] of best) {
+        if (have.has(uc.toLowerCase()) || names.has(String(v.name).toLowerCase())) continue;
+        const entry = [v.name, 'youtube.com/channel/' + uc, uc];
+        if (tab === 'news') (c.outlets ||= []).push(entry);
+        else (c.topical ||= []).push([...entry, tab === 'music' && v.genre ? `music g:${v.genre}` : tab]);
+        have.add(uc.toLowerCase()); n++;
+      }
+    }
+  }
+  return n;
+}
+
+// record this refresh's chart channels (only channels from that same country)
+export async function recordDiscovered(charts, chanCountry, genreOf) {
+  const disc = await loadDiscovered(), now = Date.now();
+  for (const [code, cats] of Object.entries(charts)) {
+    for (const [cat, list] of Object.entries(cats)) {
+      let tab = CAT_TAB[cat];
+      for (const v of list || []) {
+        if (!v.ch || chanCountry[v.ch] !== code) continue;   // only channels that say they're from this country
+        let t = tab;
+        if ((+cat === 27 || +cat === 1) && v.kids) t = 'teens';   // made-for-kids education / animation channels
+        if (!t) continue;
+        const slot = ((disc[code] ||= {})[t] ||= {});
+        const e = slot[v.ch] ||= { name: v.outlet, n: 0, views: 0, last: 0 };
+        if (now - e.last > 2 * 36e5) e.n++;   // counts separate refreshes, not repeats within one
+        e.last = now; e.name = v.outlet; e.views = Math.max(e.views, v.daily || 0);
+        if (t === 'music') { const g = GENRE_CODE[genreOf(v)]; if (g) e.genre = g; }
+      }
+    }
+  }
+  // forget channels not seen for 30 days
+  for (const tabs of Object.values(disc)) for (const chans of Object.values(tabs)) for (const [uc, e] of Object.entries(chans)) if (now - e.last > 30 * 864e5) delete chans[uc];
+  await writeFile(FILE, JSON.stringify(disc));
+  return disc;
+}
