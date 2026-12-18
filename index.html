@@ -859,6 +859,16 @@ let socialRows = [];   // X and Instagram (once connected)
 getJSON('data/social.json').then(j => { socialRows = j.rows || []; render(); }).catch(() => {});
 let tgRows = null;   // verified Telegram channels (Social media, DIY)
 getJSON('data/telegram.json').then(j => { tgRows = j.rows || []; if (SPECIAL.has(topic)) render(); }).catch(() => { tgRows = []; });
+// Music tab data per place: data/music/<country>.json (WORLD on the Global page). null = loading, false = not available
+const musicCache = {};
+function musicGenres() {
+  const code = view === 'global' ? 'WORLD' : view === 'local' ? 'US' : country;
+  if (!(code in musicCache)) {
+    musicCache[code] = null;
+    getJSON(`data/music/${code}.json`).then(j => { musicCache[code] = j.genres?.length ? j : false; }).catch(() => { musicCache[code] = false; }).then(() => { if (topic === 'music') render(); });
+  }
+  return musicCache[code];
+}
 async function loadTopic(t) { try { topicCache[t] = await getJSON(`data/topics/${t}.json`); } catch { topicCache[t] = { rows: [] }; } }
 // Local page: only videos that name the chosen city or state (or a common nickname for it)
 const PLACE_ALIASES = {
@@ -911,7 +921,14 @@ function render() {
   const special = SPECIAL.has(topic);
   placeRe = PLACE_TABS.has(topic) ? localPlaceRe() : null;   // a chosen city/state narrows only these tabs
   let base = outlets;
-  if (special) {
+  if (special && topic === 'music' && musicGenres() !== false) {
+    // Music: this place's top genres ranked by today's views, each with its most-viewed videos today
+    const mg = musicGenres();
+    if (!mg) { $('topstories').innerHTML = ''; $('rows').innerHTML = '<p class="empty">Loading…</p>'; return; }
+    base = mg.genres.map((g, i) => ({ id: 'genre-' + g.genre.replace(/\W+/g, '-').toLowerCase(), mixed: true, last: g.genre === 'More top hits', order: i,
+      name: `${g.genre} · ${mg.name}`, domain: 'youtube.com', topicDaily: g.daily, topical: ['music'],
+      channels: [...new Set(g.stories.map(x => x.outlet).filter(Boolean))], stories: g.stories }));
+  } else if (special) {
     if (view === 'global') {
       if (!topicCache[topic]) { $('topstories').innerHTML = ''; $('rows').innerHTML = '<p class="empty">Loading…</p>'; loadTopic(topic).then(() => render()); return; }
       base = topicCache[topic].rows.map((r, i) => ({ id: 'topic-' + r.code, code: r.code, name: r.name, order: i, topicDaily: r.daily, channels: r.channels, stories: r.stories, topical: [topic] }));
@@ -985,7 +1002,7 @@ function render() {
       rows.splice(0, rows.length, ...keep);
     }
     const rank = o => o.viral ? 0 : (o.topical && topic !== 'top') ? 1 : 2;
-    if (special) { rows.forEach(o => { o.dailyViews = o.viral ? null : viewsToday(o); }); rows.sort((a, b) => (!!b.viral - !!a.viral) || ((b.dailyViews || 0) - (a.dailyViews || 0))); }   // what's going viral, then most watched today
+    if (special) { rows.forEach(o => { o.dailyViews = o.viral ? null : viewsToday(o); }); rows.sort((a, b) => (!!b.viral - !!a.viral) || (!!a.last - !!b.last) || ((b.dailyViews || 0) - (a.dailyViews || 0))); }   // what's going viral, then most watched today
     else rows.sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.order ?? 0) - (b.order ?? 0) : 0));
     { let k = 0; for (const o of rows) if (!o.viral && !o.added) o.rankNo = ++k; }
     // As few repeats as possible: the Shorts row picks one story per row first, then each row

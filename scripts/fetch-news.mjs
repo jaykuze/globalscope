@@ -11,6 +11,7 @@ import { telegramChannel, TELEGRAM } from './telegram.mjs';
 import { xViral, igViral } from './social-apis.mjs';
 import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { musicChart, genreRows, dailyViews } from './music-genres.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const IDS_FILE = new URL('scripts/channel-ids.json', ROOT);
@@ -500,6 +501,50 @@ for (const [n, m] of cfg.local.entries()) {
     rows.sort((a, b) => b.daily - a.daily);
     await write(`data/topics/${topic}.json`, { updated, rows });
   }
+}
+// Music tab: each country's top genres ranked by today's views, and the most-viewed videos today in each genre
+// (YouTube's official Music chart for that country every 3 hours, plus the country's music channels)
+{
+  const now = Date.now();
+  let cache = { at: 0, regions: {} }, snap = {};
+  try { cache = JSON.parse(await readFile(new URL('data/music/_chart.json', ROOT), 'utf8')); } catch {}
+  try { snap = JSON.parse(await readFile(new URL('data/music/_snap.json', ROOT), 'utf8')); } catch {}
+  const codes = Object.keys(cfg.countries);
+  const refresh = YT_KEY && (now - (cache.at || 0) > 2.75 * 36e5);
+  if (refresh) {
+    let ok = 0;
+    for (const code of codes) {
+      try { const vids = await musicChart(code, YT_KEY, get); if (vids.length) { cache.regions[code] = vids; ok++; } }
+      catch (e) { console.log('Music chart', code, e.message); if (/40[03]/.test(e.message)) break; }
+    }
+    if (ok) {
+      cache.at = now;
+      // today's views from how much each video grew since the last chart
+      const next = {};
+      for (const vids of Object.values(cache.regions)) for (const v of vids) {
+        v.daily = dailyViews(v.id, v.views, v.published, snap, now);
+        const s = snap[v.id]; next[v.id] = s && now - s[1] < 26 * 36e5 ? s : [v.views, now];
+      }
+      await write('data/music/_snap.json', next);
+      await write('data/music/_chart.json', cache);
+    }
+    console.log(`Music chart: ${ok} countries refreshed`);
+  }
+  const slimM = ({ vh, desc, ...x }) => ({ ...x, desc: (desc || '').slice(0, 120) });
+  const world = [];
+  for (const code of codes) {
+    const chart = (cache.regions[code] || []).map(v => ({ ...v, where: 'YouTube Music chart' }));
+    const own = [];
+    for (const o of national[code] || []) if ((o.topical || []).includes('music')) for (const x of o.stories || []) if (x.id && x.src !== 'article') own.push({ ...x, outlet: x.outlet || o.name });
+    const all = [...chart, ...own.filter(x => !chart.some(c => c.id === x.id))];
+    world.push(...chart);
+    const genres = genreRows(all).map(g => ({ ...g, stories: g.stories.map(slimM) }));
+    if (genres.length) await write(`data/music/${code}.json`, { updated, name: cfg.countries[code].name, genres });
+  }
+  const wseen = new Set(), wlist = world.filter(v => !wseen.has(v.id) && wseen.add(v.id));
+  const wg = genreRows(wlist).map(g => ({ ...g, stories: g.stories.map(slimM) }));
+  if (wg.length) await write('data/music/WORLD.json', { updated, name: 'the world', genres: wg });
+  console.log(`Music genres: ${codes.filter(c => cache.regions[c]).length} countries with charts, world ${wg.length} genres`);
 }
 // Verified public Telegram channels (Social media and DIY tabs), from Telegram's own public web pages
 {
