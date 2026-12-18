@@ -25,7 +25,9 @@ export const GENRES = [
 export const OTHER = 'More top hits';
 
 // first genre whose words appear in the title, then the tags, then the channel name, then the description
+export const GENRE_TAG = { hiphop: 'Hip-Hop & Rap', rnb: 'R&B & Soul', country: 'Country', pop: 'Pop', latin: 'Latin', rock: 'Rock & Metal', edm: 'Electronic & Dance', gospel: 'Gospel & Christian', jazz: 'Jazz & Blues' };
 export function genreOf(v) {
+  if (v.genre) return v.genre;   // an artist's own channel: its genre is set in outlets.json
   const fields = [v.title || '', (v.tags || []).join(' '), v.outlet || '', (v.descFull || v.desc || '').slice(0, 400)];
   for (const f of fields) for (const [g, re] of GENRES) if (re.test(f)) return g;
   return null;
@@ -74,7 +76,7 @@ export function genreRows(videos, max = 30, pool = [], min = 12) {
     let g = v._g;
     if (!g && byChannel[v.outlet]) g = Object.entries(byChannel[v.outlet]).sort((a, b) => b[1] - a[1])[0][0];
     g ||= OTHER;
-    const { _g, tags, descFull, ...clean } = v;
+    const { _g, tags, descFull, genre, ...clean } = v;
     (groups[g] ||= []).push(clean);
   }
   // top up: fill each genre to at least `min` videos from the pool (sorted by views today), marked as from elsewhere
@@ -83,7 +85,7 @@ export function genreRows(videos, max = 30, pool = [], min = 12) {
     for (const v of extra) {
       if (seen.has(v.id)) continue;
       const g = genreOf(v); if (!g || !groups[g] || groups[g].length >= min) continue;
-      seen.add(v.id); const { tags, descFull, _g, ...clean } = v; groups[g].push({ ...clean, elsewhere: true });
+      seen.add(v.id); const { tags, descFull, _g, genre, ...clean } = v; groups[g].push({ ...clean, elsewhere: true });
     }
   }
   return Object.entries(groups).map(([genre, list]) => {

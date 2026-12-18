@@ -958,7 +958,7 @@ function render() {
     if (!mg) { $('topstories').innerHTML = ''; $('rows').innerHTML = '<p class="empty">Loading…</p>'; return; }
     base = mg.genres.map((g, i) => ({ id: 'genre-' + g.genre.replace(/\W+/g, '-').toLowerCase(), mixed: true, last: g.genre === 'More top hits', order: i,
       name: `${g.genre} · ${mg.name}`, domain: 'youtube.com', topicDaily: g.daily, topical: ['music'],
-      channels: [...new Set(g.stories.map(x => x.outlet).filter(Boolean))], stories: g.stories.map(x => ({ ...x, chart: true })) }));
+      channels: [...new Set(g.stories.map(x => x.outlet).filter(Boolean))], stories: g.stories.map(x => x.where === 'YouTube Music chart' ? { ...x, chart: true } : x) }));
     if (mg.news?.length) base.unshift({ id: 'music-news', mixed: true, first: true, order: -1, name: `Music news · ${mg.name}`, domain: 'youtube.com', topical: ['music'],
       topicDaily: mg.news.reduce((t, x) => t + (x.daily || 0), 0), channels: [...new Set(mg.news.map(x => x.outlet).filter(Boolean))], stories: mg.news });
   } else if (special) {
@@ -1088,7 +1088,7 @@ function render() {
       // first the row's own channel's other videos (going back as far as needed), then other unshown videos on the subject
       const own = (base.find(b => b.id === o.id)?.stories || []).filter(x => x.src !== 'article' && x.id && !x.ad)
         .sort((a, b) => String(b.published).localeCompare(String(a.published)));
-      for (const x of [...own.map(x => ({ ...x, outlet: x.outlet || o.name })), ...spare]) {
+      for (const x of [...own.map(x => ({ ...x, outlet: x.outlet || o.name })), ...(topic === 'music' ? [] : spare)]) {   // a genre row never borrows another genre's songs
         if (o.stories.length >= ROW_MAX) break;
         const k = titleKey(x); if (seenV.has(x.id) || (k && seenV.has(k))) continue;
         seenV.add(x.id); if (k) seenV.add(k); o.stories.push(x);

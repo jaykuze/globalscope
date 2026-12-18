@@ -11,7 +11,7 @@ import { telegramChannel, TELEGRAM } from './telegram.mjs';
 import { xViral, igViral } from './social-apis.mjs';
 import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { musicChart, ytChart, genreRows, dailyViews } from './music-genres.mjs';
+import { musicChart, ytChart, genreRows, dailyViews, GENRE_TAG } from './music-genres.mjs';
 // "the latest and most viewed today": videos from the last 36 hours first; if there are fewer than `min`,
 // filled with videos from the past 7 days (most watched today first), marked older so they sort after the fresh ones
 const freshest = (list, min = 12) => {
@@ -662,11 +662,15 @@ const NOT_MUSIC = /\b(interview|podcast|episode|ep\.? ?\d|reacts?|reaction|revie
     // strictly music videos: only YouTube's Music chart (music category), minus talk, interviews, podcasts, reactions
     const all = chart.filter(v => !NOT_MUSIC.test(v.title));
     // more music videos for fuller genre rows: this country's own music channels, only videos that are clearly songs
-    for (const o of national[code] || []) if ((o.topical || []).includes('music')) for (const x of o.stories || [])
-      if (x.id && x.src !== 'article' && MUSIC_VIDEO.test(x.title) && !NOT_MUSIC.test(x.title) && !all.some(c => c.id === x.id)) all.push({ ...x, outlet: x.outlet || o.name });
+    // plus the artists' own channels (genre set in outlets.json), going back as far as needed to fill each genre to 40
+    for (const o of national[code] || []) if ((o.topical || []).includes('music')) {
+      const g = GENRE_TAG[((o.topical || []).find(t => t.startsWith('g:')) || '').slice(2)];
+      for (const x of o.stories || [])
+        if (x.id && x.src !== 'article' && !NOT_MUSIC.test(x.title) && (g || MUSIC_VIDEO.test(x.title)) && !all.some(c => c.id === x.id)) all.push({ ...x, outlet: x.outlet || o.name, ...(g ? { genre: g } : {}) });
+    }
     world.push(...all);
     // a genre with only a few chart videos here is topped up with the same genre's biggest videos today from other countries' charts
-    const genres = genreRows(all.filter(v => !(v.ch && chanCountry[v.ch] && chanCountry[v.ch] !== code)), 40).map(g => ({ ...g, stories: g.stories.map(slimM) }));
+    const genres = genreRows(all, 40).map(g => ({ ...g, stories: g.stories.map(slimM) }));   // the country's own chart (what people there listen to) + its artists
     // Music news row: music news, podcasts, interviews, award shows and concert news from the music channels
     // (Billboard, Rolling Stone, GRAMMYs, MTV, BET, Genius...) plus the chart's own talk videos, newest + most watched today
     const talk = [...chart.filter(v => NOT_MUSIC.test(v.title))];
