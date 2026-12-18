@@ -635,6 +635,7 @@ const sortRank = list => list.sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) |
 document.addEventListener('mouseover', e => { for (let el = e.target; el && el.getAttribute; el = el.parentElement) { const t = el.getAttribute('title'); if (t != null && el.tagName !== 'IFRAME') { if (!el.hasAttribute('aria-label') && t) el.setAttribute('aria-label', t); el.removeAttribute('title'); } } }, true);
 // Only today's videos: anything posted more than 36 hours ago is left out everywhere (music chart hits excepted:
 // the chart itself is today's, so those show their views today instead of when they were first posted)
+const titleKey = x => { const t = (x.title || '').toLowerCase().replace(/#\w+/g, '').replace(/\bshorts?\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); return t.length >= 12 ? 't:' + t.slice(0, 80) : ''; };
 const FRESH_MS = 36 * 3600e3;
 const isFresh = x => x.chart || x.live || !x.published || Date.now() - Date.parse(x.published) < FRESH_MS || isNaN(Date.parse(x.published));
 const agoL = iso => { const a = ago(iso); return a ? a + ' ago' : ''; };
@@ -1037,6 +1038,16 @@ function render() {
       if (!placeRe) for (let k = 0; k < pool.length && vids < MIN_ROW; k++) take(pool[(start + k) % pool.length]);   // (a chosen city never repeats a video to fill a row)
       chosen.forEach(x => used.add(x.id));
       o.stories = videosFirst(chosen);
+    });
+  }
+  // no repeats anywhere on the page: the same video is often posted twice under different IDs (a Short and a
+  // regular upload, or a re-upload), so a video counts as a repeat if its ID or its title has already been shown
+  {
+    const seenV = new Set();
+    topPicks = topPicks.filter(x => { const k = titleKey(x); if (seenV.has(x.id) || (k && seenV.has(k))) return false; seenV.add(x.id); if (k) seenV.add(k); return true; });
+    for (const o of rows) o.stories = o.stories.filter(x => {
+      const k = titleKey(x); if (seenV.has(x.id) || (k && seenV.has(k))) return false;
+      seenV.add(x.id); if (k) seenV.add(k); return true;
     });
   }
   rows.splice(0, rows.length, ...rows.filter(o => o.stories.length));

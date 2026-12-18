@@ -495,7 +495,8 @@ for (const [n, m] of cfg.local.entries()) {
       const WOMEN = /\b(women|woman|women's|womens|female|ladies|lady|girls?|she|her|queen|princess|actress|mom|mother|wife|sister|daughter|bride|wnba|wta|lpga|nwsl|uswnt|lionesses)\b/i;
       const MEN = /\b(men's|mens|man's|male|boys?|gentlemen|groom|king|prince|actor|dad|father|husband|brother|son|he|his|him|nba|atp|pga|mls)\b/i;
       const keep = x => topic !== 'women' || WOMEN.test(`${x.title} ${(x.desc || '').slice(0, 200)}`) || !MEN.test(x.title);
-      for (const o of own) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id) && keep(x)) { seen.add(x.id); stories.push({ ...x, outlet: x.outlet || o.name }); }
+      const tk = x => (x.title || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 80);   // same video posted twice under different IDs
+      for (const o of own) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id) && !seen.has(tk(x)) && keep(x)) { seen.add(x.id); if (tk(x).length >= 12) seen.add(tk(x)); stories.push({ ...x, outlet: x.outlet || o.name }); }
       const latest = freshest(stories, 8); stories.length = 0; stories.push(...latest);
       stories.sort((a, b) => (b.daily || 0) - (a.daily || 0));
       const daily = stories.reduce((t, x) => t + (x.daily || 0), 0);
