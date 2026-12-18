@@ -1062,6 +1062,26 @@ function render() {
       const k = titleKey(x); if (seenV.has(x.id) || (k && seenV.has(k))) return false;
       seenV.add(x.id); if (k) seenV.add(k); return true;
     }).slice(0, ROW_MAX);
+    // a row left with fewer than MIN_ROW after taking out repeats is filled with other videos on the same
+    // subject from this page that nobody has shown yet (newest 36 hours first, then the past 7 days; most watched today first)
+    const spare = [], sseen = new Set();
+    for (const o of base) {
+      if (hidden.has(o.id) || (o.topical && (topic === 'top' || !hasTopic(o, topic)))) continue;
+      for (const x of o.stories || []) {
+        if (x.src === 'article' || x.ad || !x.id || sseen.has(x.id) || Date.now() - Date.parse(x.published) > FILL_MAX) continue;
+        if ((!o.topical && !inTopic(x)) || !inPlace(x) || (x.outlet && hidden.has('o:' + x.outlet))) continue;
+        sseen.add(x.id); spare.push({ ...x, outlet: x.outlet || o.name });
+      }
+    }
+    spare.sort((a, b) => (isFresh(b) - isFresh(a)) || (b.daily || 0) - (a.daily || 0));
+    for (const o of rows) {
+      if (o.stories.length >= MIN_ROW || !o.stories.length) continue;
+      for (const x of spare) {
+        if (o.stories.length >= MIN_ROW) break;
+        const k = titleKey(x); if (seenV.has(x.id) || (k && seenV.has(k))) continue;
+        seenV.add(x.id); if (k) seenV.add(k); o.stories.push(x);
+      }
+    }
   }
   rows.splice(0, rows.length, ...rows.filter(o => o.stories.length));
   // on National/Local topic tabs, a row left with none of its own videos (after removing repeats) is dropped
