@@ -41,18 +41,20 @@ export function dailyViews(id, views, published, snap, now) {
   return Math.round(views / age);
 }
 
-export async function musicChart(region, key, get) {
+export const musicChart = (region, key, get) => ytChart(region, key, get, 10, 2);
+// YouTube's official most-popular chart for one category in one country (1 quota unit per page of 50)
+export async function ytChart(region, key, get, cat, pages = 1) {
   const out = [];
   let page = '';
-  for (let p = 0; p < 2; p++) {
-    const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status,contentDetails&chart=mostPopular&videoCategoryId=10&maxResults=50&regionCode=${region}&key=${key}${page ? '&pageToken=' + page : ''}`;
+  for (let p = 0; p < pages; p++) {
+    const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status,contentDetails&chart=mostPopular&videoCategoryId=${cat}&maxResults=50&regionCode=${region}&key=${key}${page ? '&pageToken=' + page : ''}`;
     let j; try { j = JSON.parse(await get(url)); } catch (e) { if (!out.length) throw e; break; }
     for (const v of j.items || []) {
       const st = v.status || {};
       if (st.privacyStatus !== 'public' || st.embeddable === false || v.contentDetails?.contentRating?.ytRating) continue;
       const blocked = v.contentDetails?.regionRestriction;
       if (blocked && ((blocked.blocked || []).includes(region) || (blocked.allowed && !blocked.allowed.includes(region)))) continue;
-      out.push({ id: v.id, title: v.snippet.title, outlet: v.snippet.channelTitle, published: v.snippet.publishedAt,
+      out.push({ id: v.id, title: v.snippet.title, outlet: v.snippet.channelTitle, published: v.snippet.publishedAt, kids: !!st.madeForKids,
         views: +(v.statistics?.viewCount || 0), tags: (v.snippet.tags || []).slice(0, 25),
         descFull: (v.snippet.description || '').slice(0, 400), desc: (v.snippet.description || '').split('\n').find(s => s.trim() && !/^https?:/.test(s.trim()))?.slice(0, 120) || '' });
     }

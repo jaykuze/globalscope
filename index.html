@@ -645,6 +645,7 @@ function ago(iso) {
   return m < 60 ? m + 'm' : m < 2880 ? Math.round(m / 60) + 'h' : m < 60 * 24 * 60 ? Math.round(m / 1440) + 'd' : Math.round(m / 43200) + 'mo';
 }
 function stat(o) {
+  if (o.chart) return `<b>${compact(viewsToday(o))}</b> views today · the most-watched new videos on all of YouTube right now, from YouTube’s trending chart`;
   if (o.dailyViews != null && SPECIAL.has(topic)) {
     const v = `<b>${compact(o.dailyViews)}</b> views today`;
     if (o.channels) return `${v} · from ${o.channels.slice(0, 4).map(esc).join(', ')}${o.channels.length > 4 ? ' and more' : ''}`;
@@ -1053,7 +1054,7 @@ function render() {
   rows.splice(0, rows.length, ...rows.filter(o => o.stories.length));
   // on National/Local topic tabs, a row left with none of its own videos (after removing repeats) is dropped
   if (topic !== 'top' && view !== 'global')
-    rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.mixed || o.social || (o.telegram && o.stories.some(x => x.src === 'tg')) || o.stories.some(x => !x.outlet || x.outlet === o.name)));
+    rows.splice(0, rows.length, ...rows.filter(o => o.viral || o.added || o.mixed || o.chart || o.social || (o.telegram && o.stories.some(x => x.src === 'tg')) || o.stories.some(x => !x.outlet || x.outlet === o.name)));
   // Global: a Shorts-style row first, with each country's newest story from its top outlet
   let top = '';
   if (rows.length) {

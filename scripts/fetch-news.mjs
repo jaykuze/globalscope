@@ -11,7 +11,7 @@ import { telegramChannel, TELEGRAM } from './telegram.mjs';
 import { xViral, igViral } from './social-apis.mjs';
 import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { musicChart, genreRows, dailyViews } from './music-genres.mjs';
+import { musicChart, ytChart, genreRows, dailyViews } from './music-genres.mjs';
 // "the latest and most viewed today": videos from the last 24 hours, widening to 48 hours only when there are too few (never older)
 const freshest = (list, min = 12) => { for (const days of [1, 2]) { const r = list.filter(x => Date.now() - new Date(x.published) < days * 864e5); if (r.length >= min || days === 2) return r; } };
 
@@ -118,7 +118,7 @@ async function feed(url) {
 const YT_KEY = process.env.YT_API_KEY || '';
 // With a YouTube API key, the first run of each hour fetches each channel's last 50 videos
 // (about 400 quota units an hour, well inside YouTube's free 10,000 a day).
-const DEEP = !!YT_KEY && new Date().getUTCMinutes() < 15;
+const DEEP = !!YT_KEY && new Date().getUTCHours() % 6 === 0 && new Date().getUTCMinutes() < 15;   // every 6 hours (the trending charts now find today's videos)
 const firstLine = d => d.split('\n').map(s => s.trim()).filter(Boolean)
   .filter(s => !/^https?:\/\/|subscribe|follow us|download the|^#|watch more|►/i.test(s))[0] || '';
 const short = d => d.length > 160 ? d.slice(0, 157).trimEnd() + '…' : d;
@@ -384,6 +384,77 @@ function mix(outlets, max) {
     if (!added) break;
   }
   return out;
+}
+// ---------- YouTube's official trending charts, by category, for every country ----------
+// The most popular videos right now on all of YouTube (any channel), ranked by YouTube on how fast they're
+// being watched - mostly brand-new videos. Each topic tab gets its category's chart; Top news gets News & Politics.
+// Refreshed every 3 hours (1 quota unit per country per category), kept in data/charts/_cache.json.
+const CHART_CATS = { 17: 'Sports', 20: 'Gaming', 26: 'Howto & Style', 28: 'Science & Technology', 24: 'Entertainment', 1: 'Film & Animation', 23: 'Comedy', 27: 'Education', 22: 'People & Blogs', 25: 'News & Politics' };
+const TOPIC_CHART = {
+  sports: { cats: [17] }, games: { cats: [20] }, diy: { cats: [26] }, tech: { cats: [28] },
+  entertainment: { cats: [24, 1, 23] },
+  streamers: { cats: [20, 22, 24], re: /\b(stream|streamer|twitch|kick|irl|live ?stream|kai cenat|ishowspeed|speed|xqc|jynxzi|caseoh|duke dennis|fanum|adin ross|ludwig|pokimane|valkyrae|hasan|nickmercs|shroud|ninja|timthetatman|agent ?00|amp\b|sketch|plaqueboymax|marlon|lacy|stableronaldo)\b/i },
+  podcasts: { cats: [22, 24, 25, 17, 23], re: /\b(podcast|pod\b|episode|ep\.? ?\d+|full interview|sits down with)\b/i },
+  health: { cats: [26, 27, 22, 28], re: /\b(health|doctor|dr\.|medical|medicine|nurse|fitness|workout|exercise|diet|nutrition|weight loss|sleep|mental health|anxiety|therapy|disease|cancer|heart|brain|vitamin|skin ?care|dermatolog|surgeon|hospital|wellness)\b/i },
+  stocks: { cats: [25, 22, 27, 28], re: /\b(stock|stocks|market|markets|invest|investing|investor|crypto|bitcoin|economy|inflation|fed\b|interest rates?|dow|nasdaq|s&p|earnings|money|finance|financial|wall street|recession|mortgage|real estate|401k|tax|taxes)\b/i },
+  anime: { cats: [1, 24, 20], re: /\b(anime|manga|one piece|naruto|dragon ball|demon slayer|jujutsu|chainsaw man|attack on titan|my hero academia|bleach|solo leveling|spy x family|crunchyroll|toei|mappa|isekai|shonen|ghibli)\b/i },
+  women: { cats: [24, 26, 22, 17, 1], re: /\b(women|woman|women's|womens|female|ladies|girls?|queen|actress|wnba|wta|lpga|nwsl|uswnt|lionesses|she|her|mom|mother|wife|sister|daughter|bride)\b/i },
+  teens: { cats: [27, 1, 24, 20], kids: true, re: /\b(kids?|children|cartoon|nursery|toddler|preschool|family friendly|minecraft|roblox|lego|pokemon|bluey|cocomelon|science for kids|learn|lesson|mrbeast|dude perfect|mark rober)\b/i },
+};
+const charts = {};   // country -> category id -> today's chart videos (with views today)
+{
+  const now = Date.now();
+  let cc = { at: 0, regions: {} }, csnap = {};
+  try { cc = JSON.parse(await readFile(new URL('data/charts/_cache.json', ROOT), 'utf8')); } catch {}
+  try { csnap = JSON.parse(await readFile(new URL('data/charts/_snap.json', ROOT), 'utf8')); } catch {}
+  const codes = Object.keys(cfg.countries);
+  if (YT_KEY && now - (cc.at || 0) > 2.75 * 36e5) {
+    let ok = 0, quota = false;
+    for (const code of codes) {
+      if (quota) break;
+      for (const cat of Object.keys(CHART_CATS)) {
+        try { const v = await ytChart(code, YT_KEY, get, cat, 1); ((cc.regions[code] ||= {})[cat] = v); ok++; }
+        catch (e) { if (/\b403\b/.test(e.message)) { quota = true; console.log('Charts: YouTube quota used up'); break; } }   // 400/404 = no such chart there
+      }
+    }
+    if (ok) {
+      cc.at = now;
+      const next = {};
+      for (const cats of Object.values(cc.regions)) for (const list of Object.values(cats)) for (const v of list) {
+        v.daily = dailyViews(v.id, v.views, v.published, csnap, now);
+        const s = csnap[v.id]; next[v.id] = s && now - s[1] < 26 * 36e5 ? s : [v.views, now];
+      }
+      await write('data/charts/_snap.json', next);
+      await write('data/charts/_cache.json', cc);
+    }
+    console.log(`Charts: ${ok} country/category charts refreshed`);
+  }
+  for (const [code, cats] of Object.entries(cc.regions || {})) charts[code] = cats;
+}
+const NOT_SHOW = /\b(compilation|full movie|full episode|asmr)\b/i;
+// today's chart videos for a topic in one country (newest 36 hours, most viewed today first)
+function chartFor(code, topic) {
+  const rule = TOPIC_CHART[topic] || (topic === 'top' ? { cats: [25] } : null); if (!rule || !charts[code]) return [];
+  const seen = new Set(), out = [];
+  for (const cat of rule.cats) for (const v of charts[code][cat] || []) {
+    if (seen.has(v.id) || NOT_SHOW.test(v.title)) continue;
+    const text = `${v.title} ${v.outlet} ${(v.tags || []).join(' ')}`;
+    if (rule.kids ? !(v.kids || rule.re.test(text)) : rule.re && !rule.re.test(text)) continue;
+    if (Date.now() - Date.parse(v.published) > 36 * 36e5) continue;
+    seen.add(v.id); const { tags, descFull, kids, ...x } = v; out.push({ ...x, where: 'Trending on YouTube' });
+  }
+  return out.sort((a, b) => (b.daily || 0) - (a.daily || 0));
+}
+// each country's National page: a "Trending on YouTube" row in every topic tab, and trending news in Top news
+for (const code of Object.keys(national)) {
+  const name = cfg.countries[code]?.name || code, add = [];
+  const news = chartFor(code, 'top');
+  if (news.length) add.push({ id: 'chart-news', name: `Trending news on YouTube in ${name}`, domain: 'youtube.com', chart: true, rank: 0, stories: news.slice(0, 40) });
+  for (const topic of Object.keys(TOPIC_CHART)) {
+    const v = chartFor(code, topic);
+    if (v.length) add.push({ id: 'chart-' + topic, name: `Trending on YouTube in ${name}`, domain: 'youtube.com', chart: true, topical: [topic], stories: v.slice(0, 40) });
+  }
+  if (add.length) national[code] = [...add, ...national[code]];
 }
 // Global: the countries the world's news is talking about most (see talked-about.mjs)
 // ---------- Going viral: each country's trending searches, matched to our videos ----------
