@@ -633,6 +633,10 @@ const sortRank = list => list.sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) |
 // ---------- rendering ----------
 // no hover tooltips: a title becomes a screen-reader label instead of a box popping up after a moment
 document.addEventListener('mouseover', e => { for (let el = e.target; el && el.getAttribute; el = el.parentElement) { const t = el.getAttribute('title'); if (t != null && el.tagName !== 'IFRAME') { if (!el.hasAttribute('aria-label') && t) el.setAttribute('aria-label', t); el.removeAttribute('title'); } } }, true);
+// Only today's videos: anything posted more than 2 days ago is left out everywhere (music chart hits excepted:
+// the chart itself is today's, so those show their views today instead of when they were first posted)
+const FRESH_MS = 48 * 3600e3;
+const isFresh = x => x.chart || x.live || !x.published || Date.now() - Date.parse(x.published) < FRESH_MS || isNaN(Date.parse(x.published));
 const agoL = iso => { const a = ago(iso); return a ? a + ' ago' : ''; };
 function ago(iso) {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
@@ -703,7 +707,7 @@ function articleCard(s) {
   const img = safeUrl(s.img);
   return `<a class="card art" href="${esc(safeUrl(s.id) || '#')}" target="_blank" rel="noopener" data-src="article">
     ${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="ph" style="--h:${(s.title.length * 37) % 360}"></div>
-    <time title="When it was posted, and how many times it was watched today">${agoL(s.published)}</time><span class="tag" title="The outlet's own headline, summary and photo">article</span>
+    <time title="When it was posted, and how many times it was watched today">${s.chart ? 'Top today' : agoL(s.published)}</time><span class="tag" title="The outlet's own headline, summary and photo">article</span>
     <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src notranslate" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 const SITES = new Map();   // outlet name -> website, from outlets.json
@@ -729,10 +733,10 @@ function card(s) {
   if (s.src === 'article') return articleCard(s);
   const dm = s.src === 'dm';   // Dailymotion video; everything else is YouTube
   if (s.src === 'x' || s.src === 'ig') return `<a class="card" href="${esc(s.url || '#')}" target="_blank" rel="noopener" data-id="${esc(s.src + ':' + s.id)}" data-src="${s.src}"${s.video ? ` data-video="${esc(s.video)}"` : ''}>
-    <img src="${esc(s.img || '')}" alt="" loading="lazy"><time title="When it was posted, and how many times it was watched today">${agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time><span class="tag soc ${s.src}">${s.src === 'x' ? 'X' : 'Instagram'}</span>
+    <img src="${esc(s.img || '')}" alt="" loading="lazy"><time title="When it was posted, and how many times it was watched today">${s.chart ? 'Top today' : agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time><span class="tag soc ${s.src}">${s.src === 'x' ? 'X' : 'Instagram'}</span>
     <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3></div><span class="bar"></span></a>`;
   if (s.src === 'tg') return `<a class="card" href="https://t.me/${esc(s.id)}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="tg" data-video="${esc(s.video || '')}"${isEnglish(s.title + ' ' + (s.desc || '')) ? ' data-en="1"' : ''}>
-    <img src="${esc(s.img || '')}" alt="" loading="lazy"><time title="When it was posted, and how many times it was watched today">${agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time><span class="tag tg" title="From a verified public Telegram channel">Telegram</span>
+    <img src="${esc(s.img || '')}" alt="" loading="lazy"><time title="When it was posted, and how many times it was watched today">${s.chart ? 'Top today' : agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time><span class="tag tg" title="From a verified public Telegram channel">Telegram</span>
     <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3><p>${esc(s.desc || '')}</p></div><span class="bar"></span></a>`;
   const media = !s.id ? `<div class="ph" style="--h:${s.hue}"></div>`
     : dm ? `<img src="https://www.dailymotion.com/thumbnail/video/${v}" alt="" loading="lazy">`
@@ -742,7 +746,7 @@ function card(s) {
     <img src="https://i.ytimg.com/vi/${v}/hqdefault_live.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v}/mqdefault.jpg'"><span class="liveb">● LIVE</span>
     <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3></div><span class="bar"></span></a>`;
   return `<a class="card" href="${href}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${dm ? 'dm' : 'yt'}"${isEnglish(s.title + ' ' + (s.desc || '').slice(0, 160)) ? ' data-en="1"' : ''}>
-    ${media}<time title="When it was posted, and how many times it was watched today">${agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
+    ${media}<time title="When it was posted, and how many times it was watched today">${s.chart ? 'Top today' : agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time>${s.ai ? '<span class="tag ai" title="Made with AI">ai</span>' : s.ad ? '<span class="tag ad" title="Advertisement">ad</span>' : '<span class="play" aria-hidden="true"></span>'}
     <div class="info">${s.where ? `<i class="where">${esc(s.where)}</i>` : ''}${s.outlet ? `<b class="src notranslate" role="link" tabindex="0" data-site="${esc(siteOf(s.outlet))}" title="Open ${esc(s.outlet)}">${esc(s.outlet)}</b>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div><span class="bar"></span></a>`;
 }
 // Topic tabs. A story belongs to a topic when its headline or description
@@ -932,7 +936,7 @@ function render() {
     if (!mg) { $('topstories').innerHTML = ''; $('rows').innerHTML = '<p class="empty">Loading…</p>'; return; }
     base = mg.genres.map((g, i) => ({ id: 'genre-' + g.genre.replace(/\W+/g, '-').toLowerCase(), mixed: true, last: g.genre === 'More top hits', order: i,
       name: `${g.genre} · ${mg.name}`, domain: 'youtube.com', topicDaily: g.daily, topical: ['music'],
-      channels: [...new Set(g.stories.map(x => x.outlet).filter(Boolean))], stories: g.stories }));
+      channels: [...new Set(g.stories.map(x => x.outlet).filter(Boolean))], stories: g.stories.map(x => ({ ...x, chart: true })) }));
     if (mg.news?.length) base.unshift({ id: 'music-news', mixed: true, first: true, order: -1, name: `Music news · ${mg.name}`, domain: 'youtube.com', topical: ['music'],
       topicDaily: mg.news.reduce((t, x) => t + (x.daily || 0), 0), channels: [...new Set(mg.news.map(x => x.outlet).filter(Boolean))], stories: mg.news });
   } else if (special) {
@@ -968,7 +972,7 @@ function render() {
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
     .filter(o => !o.topical || o.social || (topic !== 'top' && hasTopic(o, topic)))
     .map(o => ({ ...o, rankNo: o.viral ? '🔥' : o.added ? '+' : ++n,
-      stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(x => o.ownPlace || inPlace(x))) }));   // the city's own stations are local already
+      stories: videosFirst((o.topical ? o.stories : o.stories.filter(x => inTopic(x) && !(x.outlet && hidden.has('o:' + x.outlet)))).filter(x => (o.ownPlace || inPlace(x)) && isFresh(x))) }));   // the city's own stations are local already
   // Every row gets at least MIN_ROW videos: a row short on its own matching videos is topped up
   // with other videos on the same subject from this page (each card still names its real outlet).
   // enough to fill the screen's width plus one to scroll to (about 6 on a laptop, 8 on a wide screen)
@@ -980,7 +984,7 @@ function render() {
     for (const o of base) {
       if (hidden.has(o.id) || (o.topical && (topic === 'top' || !hasTopic(o, topic)))) continue;
       for (const x of o.stories) {
-        if (x.src === 'article' || x.ad || !x.id || seen.has(x.id)) continue;
+        if (x.src === 'article' || x.ad || !x.id || seen.has(x.id) || !isFresh(x)) continue;
         if (!o.topical && !inTopic(x)) continue;
         if (!inPlace(x)) continue;
         if (x.outlet && hidden.has('o:' + x.outlet)) continue;

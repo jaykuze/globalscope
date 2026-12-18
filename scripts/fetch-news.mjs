@@ -12,8 +12,8 @@ import { xViral, igViral } from './social-apis.mjs';
 import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { musicChart, genreRows, dailyViews } from './music-genres.mjs';
-// "the latest and most viewed today": keep videos from the last 3 days, widening to 7 / 30 days only when there are too few
-const freshest = (list, min = 12) => { for (const days of [3, 7, 30]) { const r = list.filter(x => Date.now() - new Date(x.published) < days * 864e5); if (r.length >= min || days === 30) return r.length ? r : list; } };
+// "the latest and most viewed today": videos from the last 24 hours, widening to 48 hours only when there are too few (never older)
+const freshest = (list, min = 12) => { for (const days of [1, 2]) { const r = list.filter(x => Date.now() - new Date(x.published) < days * 864e5); if (r.length >= min || days === 2) return r; } };
 
 const ROOT = new URL('../', import.meta.url);
 const IDS_FILE = new URL('scripts/channel-ids.json', ROOT);
