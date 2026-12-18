@@ -990,6 +990,7 @@ function render() {
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
   let n = 0;
   base = [...base, ...(socialHere() ? socialRows : []).filter(o => o.topical.includes(topic) && topic !== 'music' && !(topic === 'top' && placeRe))];
+  base = base.filter(o => !o.chart && !String(o.id).startsWith('mostwatched') && !String(o.id).startsWith('chart-'));   // no 'Trending' or 'Most watched' rows
   let rows = base.filter(o => !hidden.has(o.id))
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
     .filter(o => !o.topical || o.social || (topic !== 'top' && hasTopic(o, topic)))
@@ -1098,7 +1099,7 @@ function render() {
   // "Most watched today" row at the top of every topic tab: the 40 most-watched videos from all the tab's
   // channels together, going back only as far as needed to find 40 (1 day, then 36 h, 2, 3, 5, 7, 14, 30 days).
   // It's a highlights row, so its videos may also appear in their own channel's row below.
-  if (topic !== 'live' && topic !== 'music') {
+  if (false) {   // the 'Most watched today' row was taken off at the owner's request
     const all = [], ids = new Set(), keys = new Set();
     for (const o of base) {
       if (hidden.has(o.id) || (o.topical && (topic === 'top' || !hasTopic(o, topic)))) continue;
