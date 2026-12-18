@@ -454,8 +454,7 @@ $('.gc-head', bar).after(vbox);   // the live video sits right under "Chat rooms
 // controls under the room title: Go live, Video, People
 const lbar = document.createElement('div'); lbar.className = 'gcl';
 lbar.innerHTML = `<button type="button" class="gcl-b" data-l="golive">🎥 Go live</button>
-  <button type="button" class="gcl-b" data-l="video">📺 Video <span class="gcl-n"></span></button>
-  <button type="button" class="gcl-b" data-l="people">👥 People <span class="gcl-p"></span></button>
+  <button type="button" class="gcl-b" data-l="people">👥 People <span class="gcl-p"></span> <span class="gcl-n"></span></button>
   <div class="gcl-list" hidden></div>`;
 els.title.after(lbar);
 const plist = $('.gcl-list', lbar);
@@ -468,7 +467,7 @@ function showBox(open) {
 function drawTiles() {
   const list = [...live.watching]; if (live.me) list.unshift(user.uid);
   vtiles.dataset.n = Math.min(4, list.length);
-  vtiles.innerHTML = list.length ? '' : '<p class="gcv-empty">No one is live here yet. Tap 🎥 Go live to start, or pick someone in 👥 People.</p>';
+  vtiles.innerHTML = list.length ? '' : '<p class="gcv-empty">Pick someone who’s live in 👥 People to watch.</p>';
   for (const id of list.slice(0, 4)) {
     const mine = id === user?.uid, s = live.streams.get(id) || {};
     const t = document.createElement('div'); t.className = 'gcv-tile'; t.dataset.uid = id;
@@ -478,7 +477,7 @@ function drawTiles() {
     if (!mine) v.muted = true;   // starts muted (browsers block sound until you tap); tap 🔇 to hear
     vtiles.append(t);
   }
-  $('.gcl-n', lbar).textContent = live.streams.size ? `(${live.streams.size} live)` : '';
+  $('.gcl-n', lbar).textContent = live.streams.size ? `· 🔴 ${live.streams.size} live` : '';
   $('[data-l=golive]', lbar).textContent = live.me ? '⏹ Stop live' : '🎥 Go live';
   $('.gcv-t', vbox).textContent = `Live in ${roomName(room)}`;
 }
@@ -598,8 +597,6 @@ lbar.addEventListener('click', e => {
   if (row && !row.disabled) { plist.hidden = true; return watch(row.dataset.uid); }
   if (!b) return;
   if (b.dataset.l === 'golive') return live.me ? stopLive() : goLive();
-  if (b.dataset.l === 'video') { const open = vbox.hidden || !vbox.classList.contains('down'); if (live.popped) return; showBox(open);
-    if (open && !live.watching.length && !live.me) { const first = [...live.streams.keys()].find(id => id !== user?.uid); if (first) watch(first); } return; }
   if (b.dataset.l === 'people') { plist.hidden = !plist.hidden; drawPeople(); }
 });
 document.addEventListener('click', e => { if (!plist.hidden && !e.target.closest('.gcl')) plist.hidden = true; });
