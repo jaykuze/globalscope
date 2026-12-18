@@ -1,3 +1,4 @@
+import './hard-fetch.mjs';   // hard time limit on every download (must load first)
 // Collects the latest official videos from every outlet in outlets.json
 // and writes the data/ folder the website reads.
 // Run: node scripts/fetch-news.mjs   (Node 18+, no packages, no API key)
@@ -91,9 +92,12 @@ async function feed(url) {
   let xml = '';
   for (let i = 0; i < 3 && !xml; i++) {
     try {
-      const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15000) });
-      if (r.ok) { xml = await r.text(); feedOk[url] = 1; }
-      else { feedErrors[r.status] = (feedErrors[r.status] || 0) + 1; await sleep(1200 + i * 1500); }
+      // hard 20-second limit on the whole download (a stalled feed used to leave the builder hanging forever)
+      const ctl = new AbortController(); let timer;
+      const res = await Promise.race([(async () => { const r = await fetch(url, { headers: UA, signal: ctl.signal }); return { ok: r.ok, status: r.status, text: r.ok ? await r.text() : '' }; })(),
+        new Promise((_, no) => { timer = setTimeout(() => { ctl.abort(); no(Object.assign(new Error('timed out'), { name: 'TimeoutError' })); }, 20000); })]).finally(() => clearTimeout(timer));
+      if (res.ok) { xml = res.text; feedOk[url] = 1; }
+      else { feedErrors[res.status] = (feedErrors[res.status] || 0) + 1; await sleep(1200 + i * 1500); }
     } catch (e) { feedErrors[e.name] = (feedErrors[e.name] || 0) + 1; await sleep(1200); }
   }
   if (!xml) return [];
