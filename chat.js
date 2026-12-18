@@ -73,7 +73,7 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=7'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=8'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
@@ -450,7 +450,7 @@ vbox.innerHTML = `<div class="gcv-bar"><b class="gcv-t">Live</b>
   <div class="gcv-tiles"></div>
   <div class="gcv-rs" aria-hidden="true"></div>`;
 const vtiles = $('.gcv-tiles', vbox);
-els.title.after(vbox);
+$('.gc-head', bar).after(vbox);   // the live video sits right under "Chat rooms", above the room buttons
 // controls under the room title: Go live, Video, People
 const lbar = document.createElement('div'); lbar.className = 'gcl';
 lbar.innerHTML = `<button type="button" class="gcl-b" data-l="golive">🎥 Go live</button>
@@ -631,7 +631,7 @@ function popOut(on) {
     const w = store.get('gs-live-popw', 560), cr = bar.getBoundingClientRect();
     Object.assign(vbox.style, { width: w + 'px', left: Math.max(38, cr.left - w - 38) + 'px', top: Math.max(38, r.top) + 'px' });
   } else {
-    vbox.classList.remove('popped'); vbox.removeAttribute('style'); lbar.after(vbox);
+    vbox.classList.remove('popped'); vbox.removeAttribute('style'); $('.gc-head', bar).after(vbox);
     showBox(true);
   }
   $('[data-v=pop]', vbox).textContent = on ? '⤡' : '⤢';
