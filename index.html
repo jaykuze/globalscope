@@ -691,7 +691,8 @@ function stat(o) {
 // Ads: one ad card every other arrow swipe (1 per 10 landscape cards, 1 per 20 in the top row), at a random spot.
 // Once Google AdSense approves the site, put the publisher ID and ad unit ID here and the
 // slots fill with paying advertisers. Until then they invite companies to advertise.
-const ADSENSE = { client: '', slot: '' };   // e.g. { client: 'ca-pub-1234567890123456', slot: '1234567890' }
+const ADSENSE = { client: '', slot: '' };   // MONEY SETUP: paste your AdSense publisher ID here (and in ads.txt) once Google approves the site
+window.GS_SUPPORT_URL = window.GS_SUPPORT_URL || '';   // MONEY SETUP: your Ko-fi / Buy Me a Coffee page, e.g. 'https://ko-fi.com/globalscope'   // e.g. { client: 'ca-pub-1234567890123456', slot: '1234567890' }
 // Until an ad network is connected, the ad spaces carry Global Scope's own promotions,
 // chosen to fit the page they're on (never pointing at the tab you're already on).
 const HOUSE_ADS = [
@@ -2595,6 +2596,7 @@ const pop = {
     restartPreviews(600);
   }
 };
+window.gsPop = pop;   // for links that open a video (?v=)
 function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; main.unhush('row'); timer = setTimeout(previewNext, delay); }
 
 let lastXY = '', lastMoveAt = 0;
@@ -2684,7 +2686,7 @@ $('none').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').f
 </script>
 <script>window.GS_FIREBASE = { apiKey: "AIzaSyCTAA87IruMQHoLVwCKFH4ICgU5x6TxfMs", authDomain: "globalscope-chat.firebaseapp.com", projectId: "globalscope-chat", storageBucket: "globalscope-chat.firebasestorage.app", messagingSenderId: "50307351694", appId: "1:50307351694:web:39ed831782fe5ececa35df" };</script>
 <script>window.GS_CHAT_MONITOR = "https://globalscope-chat-monitor.jaykuze3618.workers.dev";</script>
-<script type="module" src="chat.js?v=16"></script>
+<script type="module" src="chat.js?v=17"></script>
 <script>
 // The header (logo + title) shrinks just enough that, on a computer, the first screen shows the three big
 // videos, the search bar, the tabs and the whole "Top stories" row of videos without scrolling.
@@ -2710,6 +2712,21 @@ $('none').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').f
   const ts = document.getElementById('topstories');
   if (ts) new MutationObserver(fitHeader).observe(ts, { childList: true });
   addEventListener('load', fitHeader);
+})();
+</script>
+<script>
+// A shared link (?v=VIDEO_ID, as in Global Scope's social posts) opens that video in the big player
+(() => {
+  const v = new URLSearchParams(location.search).get('v');
+  if (!v || !/^[\w-]{11}$/.test(v)) return;
+  let tries = 0;
+  const go = () => {
+    if (!window.gsPop || !document.querySelector('#rows .card')) { if (++tries < 40) setTimeout(go, 500); return; }
+    let c = document.querySelector(`.card[data-id="${v}"]`);
+    if (!c) { c = document.createElement('div'); c.className = 'card'; c.dataset.id = v; c.style.cssText = 'position:fixed;left:50%;top:40%;width:1px;height:1px;opacity:0'; document.body.append(c); }
+    try { window.gsPop.show(c); } catch {}
+  };
+  setTimeout(go, 1500);
 })();
 </script>
 </body>
