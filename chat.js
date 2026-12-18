@@ -22,6 +22,18 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+// names: just the nickname; only when two different people in the room use the exact same name does the
+// second one get a number after it (Kuze, Kuze2, Kuze3…), in the order they first showed up
+const nameNo = new Map();   // uid -> number (2, 3…) when needed
+function numberNames(list) {   // list: [{uid, nick}] oldest first
+  const seen = new Map(); nameNo.clear();
+  for (const { uid, nick } of list) {
+    const k = (nick || '').trim().toLowerCase(); if (!k) continue;
+    const ids = seen.get(k) || []; if (!ids.includes(uid)) ids.push(uid); seen.set(k, ids);
+  }
+  for (const ids of seen.values()) ids.forEach((u, i) => { if (i) nameNo.set(u, i + 1); });
+}
+const who = (uid, nick) => esc(nick || 'Someone') + (nameNo.has(uid) ? nameNo.get(uid) : '');
 function tag(uid) { let h = 0; for (const c of uid) h = (h * 31 + c.charCodeAt(0)) >>> 0; return String(h % 10000).padStart(4, '0'); }
 function ago(ts) {
   const t = ts?.toMillis ? ts.toMillis() : Date.now(); const s = Math.max(0, (Date.now() - t) / 1000);
@@ -73,7 +85,7 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=9'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=10'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
@@ -279,10 +291,11 @@ els.gate.addEventListener('click', async e => {
 function render(msgs) {
   liveCounts(msgs.filter(m => !blocked.has(m.uid)));
   msgs = msgs.filter(m => !blocked.has(m.uid)).sort((a, b) => (a.ts?.toMillis?.() ?? Date.now()) - (b.ts?.toMillis?.() ?? Date.now())).slice(-80);
+  numberNames([...msgs.map(m => ({ uid: m.uid, nick: m.nick })), ...(live.people || []).map(p => ({ uid: p.uid, nick: p.nick }))]);
   const atBottom = els.list.scrollHeight - els.list.scrollTop - els.list.clientHeight < 60;
   els.list.innerHTML = msgs.length ? msgs.map(m => `
     <li data-id="${esc(m.id)}" data-room="${esc(m.room)}" data-uid="${esc(m.uid)}" class="${m.uid === user?.uid ? 'mine' : ''}">
-      <span class="gc-who">${esc(m.nick)}<i>#${tag(m.uid)}</i></span><span class="gc-ago">${ago(m.ts)}</span>
+      <span class="gc-who">${who(m.uid, m.nick)}</span><span class="gc-ago">${ago(m.ts)}</span>
       <p>${emo(esc(mask(m.text)))}</p>
       <span class="gc-acts">${m.uid !== user?.uid ? '<button type="button" data-a="report">Report</button><button type="button" data-a="block">Block</button>' : ''}${isAdmin ? '<button type="button" data-a="del">Delete</button><button type="button" data-a="ban">Ban</button>' : ''}</span>
     </li>`).join('') : `<li class="gc-empty">No messages yet. Say hi 👋</li>`;
@@ -365,7 +378,7 @@ function nickForm() {
   };
 }
 function showMe() {
-  els.me.innerHTML = user ? `${profile ? `<b>${esc(profile.nick)}</b><i>#${tag(user.uid)}</i> · ` : ''}${isAdmin ? '<a href="mod.html" target="_blank" rel="noopener">Moderator page</a> · ' : ''}<button type="button" class="gc-link">Sign out</button>`
+  els.me.innerHTML = user ? `${profile ? `<b>${esc(profile.nick)}</b> · ` : ''}${isAdmin ? '<a href="mod.html" target="_blank" rel="noopener">Moderator page</a> · ' : ''}<button type="button" class="gc-link">Sign out</button>`
     : '<button type="button" class="gc-link">Sign in with Google</button>';
   $('.gc-link', els.me).onclick = () => user ? signOut(auth) : signIn();
 }
@@ -589,7 +602,7 @@ function drawPeople() {
     .sort((a, b) => (b.live - a.live) || (b.n - a.n) || a.nick.localeCompare(b.nick));
   $('.gcl-p', lbar).textContent = rows.length ? `(${rows.length})` : '';
   plist.innerHTML = rows.length ? rows.map(p => `<button type="button" class="gcl-row${p.live ? ' live' : ''}" data-uid="${esc(p.id)}" ${p.live && p.id !== user?.uid ? '' : 'disabled'}>
-      <span class="gcl-dot">${p.live ? '🔴' : '⚪'}</span><b>${esc(p.nick)}</b><i>#${tag(p.id)}</i>${p.id === user?.uid ? ' (you)' : ''}
+      <span class="gcl-dot">${p.live ? '🔴' : '⚪'}</span><b>${who(p.id, p.nick)}</b>${p.id === user?.uid ? ' (you)' : ''}
       <span class="gcl-msgs">${p.n ? `${p.n} msg${p.n > 1 ? 's' : ''}` : ''}${p.live ? ' · LIVE' : ''}</span></button>`).join('')
     : '<p class="gcl-none">No one else is here right now.</p>';
 }

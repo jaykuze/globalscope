@@ -108,3 +108,5 @@ html.gticker-on .gfb-btn{bottom:46px}
 .gcv.popped{position:fixed;z-index:60;max-height:none;border:1px solid rgba(255,255,255,.25);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
 .gcv.popped{cursor:move}
 .gcv.popped .gcv-rs{display:block;position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.5) 50%)}
+
+.gc-ago{margin-left:8px}
