@@ -644,12 +644,13 @@ const isFresh = x => x.chart || x.live || !x.published || Date.now() - Date.pars
 const FILL_MAX = 7 * 864e5;
 var ROW_MAX = 40;   // …and at most 40 (the standard for every row in every tab)
 function smartFill(list) {
-  const want = ROW_MAX;
+  // newest 36 hours first, then the past 7 days (most watched today first), then older ones (newest first) until the row has 40
   const fresh = list.filter(isFresh);
-  if (fresh.length >= want) return fresh;
-  const older = list.filter(x => !isFresh(x) && Date.now() - Date.parse(x.published) < FILL_MAX)
-    .sort((a, b) => (b.daily || 0) - (a.daily || 0));
-  return [...fresh, ...older.slice(0, want - fresh.length)];
+  if (fresh.length >= ROW_MAX) return fresh;
+  const age = x => Date.now() - Date.parse(x.published);
+  const week = list.filter(x => !isFresh(x) && age(x) < FILL_MAX).sort((a, b) => (b.daily || 0) - (a.daily || 0));
+  const older = list.filter(x => !isFresh(x) && !(age(x) < FILL_MAX)).sort((a, b) => String(b.published).localeCompare(String(a.published)));
+  return [...fresh, ...week, ...older].slice(0, ROW_MAX);
 }
 const agoL = iso => { const a = ago(iso); return !a ? '' : /\d[mh]$/.test(a) ? a + ' ago' : a; };
 function ago(iso) {
@@ -1075,28 +1076,21 @@ function render() {
     for (const o of base) {
       if (hidden.has(o.id) || (o.topical && (topic === 'top' || !hasTopic(o, topic)))) continue;
       for (const x of o.stories || []) {
-        if (x.src === 'article' || x.ad || !x.id || sseen.has(x.id) || (!x.chart && Date.now() - Date.parse(x.published) > FILL_MAX)) continue;
+        if (x.src === 'article' || x.ad || !x.id || sseen.has(x.id)) continue;
         if ((!o.topical && !inTopic(x)) || !inPlace(x) || (x.outlet && hidden.has('o:' + x.outlet))) continue;
         sseen.add(x.id); spare.push({ ...x, outlet: x.outlet || o.name });
       }
     }
-    spare.sort((a, b) => (isFresh(b) - isFresh(a)) || (b.daily || 0) - (a.daily || 0));
+    spare.sort((a, b) => (isFresh(b) - isFresh(a)) || ((Date.now() - Date.parse(a.published) < FILL_MAX) ? 0 : 1) - ((Date.now() - Date.parse(b.published) < FILL_MAX) ? 0 : 1) || (b.daily || 0) - (a.daily || 0));
     for (const o of rows) {
-      if (o.stories.length >= MIN_ROW || !o.stories.length) continue;
-      for (const x of spare) {
-        if (o.stories.length >= MIN_ROW) break;
+      if (o.stories.length >= ROW_MAX || !o.stories.length) continue;
+      // first the row's own channel's other videos (going back as far as needed), then other unshown videos on the subject
+      const own = (base.find(b => b.id === o.id)?.stories || []).filter(x => x.src !== 'article' && x.id && !x.ad)
+        .sort((a, b) => String(b.published).localeCompare(String(a.published)));
+      for (const x of [...own.map(x => ({ ...x, outlet: x.outlet || o.name })), ...spare]) {
+        if (o.stories.length >= ROW_MAX) break;
         const k = titleKey(x); if (seenV.has(x.id) || (k && seenV.has(k))) continue;
         seenV.add(x.id); if (k) seenV.add(k); o.stories.push(x);
-      }
-      // still short: the row's own channel's older videos, newest first (shown with their date)
-      if (o.stories.length < MIN_ROW) {
-        const own = (base.find(b => b.id === o.id)?.stories || []).filter(x => x.src !== 'article' && x.id && !x.ad)
-          .sort((a, b) => String(b.published).localeCompare(String(a.published)));
-        for (const x of own) {
-          if (o.stories.length >= MIN_ROW) break;
-          const k = titleKey(x); if (seenV.has(x.id) || (k && seenV.has(k))) continue;
-          seenV.add(x.id); if (k) seenV.add(k); o.stories.push({ ...x, outlet: x.outlet || o.name });
-        }
       }
     }
   }

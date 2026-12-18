@@ -18,8 +18,9 @@ const freshest = (list, min = 12) => {
   const age = x => Date.now() - new Date(x.published);
   const fresh = list.filter(x => age(x) < 36 * 36e5);
   if (fresh.length >= min) return fresh;
-  const older = list.filter(x => age(x) >= 36 * 36e5 && age(x) < 7 * 864e5).sort((a, b) => (b.daily || 0) - (a.daily || 0));
-  return [...fresh, ...older.slice(0, min - fresh.length).map(x => ({ ...x, older: true }))];
+  const week = list.filter(x => age(x) >= 36 * 36e5 && age(x) < 7 * 864e5).sort((a, b) => (b.daily || 0) - (a.daily || 0));
+  const older = list.filter(x => !(age(x) < 7 * 864e5)).sort((a, b) => age(a) - age(b));   // then as far back as needed, newest first
+  return [...fresh, ...[...week, ...older].slice(0, min - fresh.length).map((x, i) => ({ ...x, older: i + 1 }))];
 };
 
 const ROOT = new URL('../', import.meta.url);
@@ -618,8 +619,8 @@ for (const [n, m] of cfg.local.entries()) {
       const keep = x => topic !== 'women' || WOMEN.test(`${x.title} ${(x.desc || '').slice(0, 200)}`) || !MEN.test(x.title);
       const tk = x => (x.title || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 80);   // same video posted twice under different IDs
       for (const o of own) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id) && !seen.has(tk(x)) && keep(x)) { seen.add(x.id); if (tk(x).length >= 12) seen.add(tk(x)); stories.push({ ...x, outlet: x.outlet || o.name }); }
-      const latest = freshest(stories, 24); stories.length = 0; stories.push(...latest);
-      stories.sort((a, b) => (!!a.older - !!b.older) || (b.daily || 0) - (a.daily || 0));
+      const latest = freshest(stories, 40); stories.length = 0; stories.push(...latest);
+      stories.sort((a, b) => (a.older || 0) - (b.older || 0) || (b.daily || 0) - (a.daily || 0));   // fresh by views today, then the fill in its order
       const daily = stories.reduce((t, x) => t + (x.daily || 0), 0);
       if (stories.length) rows.push({ code, name: cfg.countries[code].name, daily, channels: own.map(o => o.name), stories: stories.slice(0, 40).map(slim) });
     }
@@ -666,6 +667,9 @@ const NOT_MUSIC = /\b(interview|podcast|episode|ep\.? ?\d|reacts?|reaction|revie
     const chart = (cache.regions[code] || []).map(v => ({ ...v, where: 'YouTube Music chart' }));
     // strictly music videos: only YouTube's Music chart (music category), minus talk, interviews, podcasts, reactions
     const all = chart.filter(v => !NOT_MUSIC.test(v.title));
+    // more music videos for fuller genre rows: this country's own music channels, only videos that are clearly songs
+    for (const o of national[code] || []) if ((o.topical || []).includes('music')) for (const x of o.stories || [])
+      if (x.id && x.src !== 'article' && MUSIC_VIDEO.test(x.title) && !NOT_MUSIC.test(x.title) && !all.some(c => c.id === x.id)) all.push({ ...x, outlet: x.outlet || o.name });
     world.push(...all);
     // a genre with only a few chart videos here is topped up with the same genre's biggest videos today from other countries' charts
     const genres = genreRows(all.filter(v => !(v.ch && chanCountry[v.ch] && chanCountry[v.ch] !== code)), 40).map(g => ({ ...g, stories: g.stories.map(slimM) }));
