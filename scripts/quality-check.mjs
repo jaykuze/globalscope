@@ -17,6 +17,9 @@ const save = (p, o) => writeFile(new URL(p, ROOT), JSON.stringify(o));
 const ROW_MAX = 40;
 
 const NOT_FOR_KIDS = /\b(trump|biden|harris|vance|obama|election|congress|senate|impeach\w*|epstein|politic\w*|democrat\w*|republican\w*|maga|war|wars|military|missile|bomb\w*|shoot\w*|shot|gun\w*|murder\w*|kill\w*|dead|death|died|stab\w*|crime|criminal|arrest\w*|police|prison|drug\w*|cocaine|overdose|sex\w*|nsfw|porn\w*|onlyfans|nude|explicit|horror|gore|terror\w*|abuse\w*|assault\w*|suicide)\b/i;
+// news about politics doesn't belong on these tabs (a channel that posts it was set up wrong or isn't what it says)
+const POLITICS = /\b(trump|biden|harris|vance|obama|putin|zelensky|netanyahu|epstein|election|congress|senate|parliament|impeach\w*|veto\w*|maga|democrats?|republicans?|g20|white house|prime minister)\b/i;
+const NO_POLITICS = new Set(['teens', 'health', 'diy', 'sports', 'games', 'anime', 'women', 'streamers', 'tech', 'music']);
 const NOT_MUSIC = /\b(interview|podcast|episode|reacts?|reaction|review|explained|breakdown|analysis|documentary|trailer|behind the scenes|talks (about|with)|in conversation|q ?& ?a|vlog|unboxing|tutorial|lesson|how to|press conference|speech|red carpet|announcement)\b/i;
 const MEN = /\b(men's|mens|nba|nfl|mlb|nhl|atp|pga|boys?|man|husband|father|dad|king|he|his|him)\b/i;
 const WOMEN = /\b(women|woman|women's|womens|female|ladies|girls?|queen|actress|wnba|wta|lpga|nwsl|uswnt|lionesses|she|her|mom|mother|wife|sister|daughter|bride)\b/i;
@@ -32,6 +35,7 @@ for (const [code, c] of Object.entries(cfg.countries)) {
 }
 const ok = (topic, x) => {
   const text = `${x.title || ''}`;
+  if (NO_POLITICS.has(topic) && POLITICS.test(text)) return 'politics';
   if (topic === 'teens' && NOT_FOR_KIDS.test(`${text} ${(x.desc || '').slice(0, 200)}`)) return 'not for kids';
   if (topic === 'women' && !WOMEN.test(`${text} ${(x.desc || '').slice(0, 200)}`) && MEN.test(text)) return 'about men';
   return '';
@@ -76,7 +80,7 @@ for (const f of await readdir(new URL('data/national/', ROOT))) {
       if (seen.has(x.id)) why = 'repeat';
       else if (x.outlet && x.outlet !== o.name) why = `from ${x.outlet}, not ${o.name}`;   // a channel's row holds only its own videos
       else why = o.topical.map(t => ok(t, x)).find(Boolean) || '';
-      if (why) { removed(`${code} · ${o.name}`, x, why); return false; }
+      if (why) { removed(`${code} · ${o.name}`, { ...x, outlet: x.outlet || o.name }, why); return false; }
       seen.add(x.id); return true;
     });
     if (keep.length !== (o.stories || []).length) { o.stories = keep; changed = true; }
@@ -104,6 +108,10 @@ for (const f of await readdir(new URL('data/music/', ROOT))) {
   if (changed) await save(file, d);
 }
 
+// channels with many videos taken out are probably set up wrong (wrong handle / wrong topic): listed for the QC agent
+const byChan = {};
+for (const r of report.removed) { const k = `${r.where.split(' · ')[0]} · ${r.outlet}`; byChan[k] = (byChan[k] || 0) + 1; }
+report.suspectChannels = Object.entries(byChan).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 50).map(([channel, removed]) => ({ channel, removed }));
 report.short.sort((a, b) => a.videos - b.videos);
 report.short = report.short.slice(0, 400);
 await save('data/qc-report.json', report);
