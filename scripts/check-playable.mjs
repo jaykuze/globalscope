@@ -138,7 +138,29 @@ console.log(`Playable check: tested ${tested}, took out ${removed} entries from 
     else if (/^top-news\//.test(rel)) for (const x of j.videos || []) add(x, '', true);
     else walk(j, o => { for (const v of Object.values(o)) if (Array.isArray(v)) for (const x of v) add(x, '', false); });
   }
+  // social posts the site follows (Instagram, X): [id, title, outlet, daily, views, 2 (= social), date, src, url]
+  for (const [f, j] of docs) walk(j, o => {
+    if (!['ig', 'x'].includes(o.src) || !o.id || !o.title || !o.url) return;
+    const k = o.src + ':' + o.id;
+    if (!all.has(k)) all.set(k, [o.id, String(o.title).slice(0, 140), String(o.outlet || '').slice(0, 60), +o.daily || 0, +o.views || 0, 2, (o.published || '').slice(0, 10), o.src, o.url]);
+  });
   const list = [...all.values()].sort((a, b) => b[3] - a[3] || b[4] - a[4]);
   await writeFile(join(DATA, 'search.json'), JSON.stringify({ updated: new Date().toISOString(), fields: ['id', 'title', 'outlet', 'daily', 'views', 'news', 'date'], videos: list }));
   console.log(`Search list: ${list.length} videos (${list.filter(v => v[5]).length} from newsrooms)`);
+}
+
+// ---------- Which news channels are national and which are local (for the search panes) ----------
+{
+  const cfg = JSON.parse(await readFile(join(ROOT, 'outlets.json'), 'utf8'));
+  const national = new Set(['CNN', 'Fox News', 'MSNBC', 'MS NOW', 'NBC News', 'ABC News', 'CBS News', 'CBS Mornings', 'CBS Evening News', 'TODAY', 'Good Morning America',
+    'NBC Nightly News', 'ABC World News Tonight', 'NewsNation', 'PBS NewsHour', 'Bloomberg Television', 'CNBC', 'CNBC Television', 'Reuters', 'Associated Press', 'BBC News',
+    'Sky News', 'Al Jazeera English', 'The Wall Street Journal', 'The New York Times', 'Washington Post', 'USA TODAY', 'NPR', 'Fox Business', 'Newsmax', '60 Minutes',
+    'Face the Nation', 'Meet the Press', 'Dateline NBC', 'Inside Edition', 'Court TV', 'Law&Crime Network', 'The Hill', 'Forbes', 'Guardian News', 'Global News', 'CTV News',
+    'CBC News', 'ABC News (Australia)', 'Yahoo Finance', 'Scripps News', 'LiveNOW from FOX', 'FOX 10 Phoenix', 'Bloomberg Originals', 'Vox', 'VICE News', 'Daily Mail', 'The Independent']);
+  for (const c of Object.values(cfg.countries)) for (const o of c.outlets || []) national.add(o[0]);
+  const local = new Set();
+  for (const m of cfg.local) for (const o of m.outlets || []) { local.add(o[0]); national.delete(o[0]); }
+  ['LiveNOW from FOX'].forEach(n => national.add(n));
+  await writeFile(join(DATA, 'news-outlets.json'), JSON.stringify({ national: [...national], local: [...local] }));
+  console.log(`News outlets: ${national.size} national, ${local.size} local`);
 }

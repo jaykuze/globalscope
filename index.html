@@ -121,6 +121,8 @@ button{cursor:pointer}
 .pwiki p{margin:0 0 10px}
 .pwiki a{color:#9cc4ff;font-weight:700}
 .pwiki .wsrc{clear:both;font-size:11px;color:#8b96b3}
+.psocial{position:absolute;inset:0;z-index:5;background:#000;display:flex;justify-content:center}
+.psocial iframe{height:100%;width:min(100%,420px);border:0;background:#fff}
 .pnone{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:16px;background:#05070f;color:#c9d3ea;font-size:14px}
 .panes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#000}
 .pane{position:relative;min-width:0}
@@ -1774,63 +1776,85 @@ const main = {
   // middle = Wikipedia, right = most-watched newsroom coverage of it ----------
   search: null,
   async searchIndex() {
-    if (!this.sIndex) this.sIndex = fetch('data/search.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.json()).then(j => j.videos.map(v => ({ id: v[0], title: v[1], outlet: v[2], daily: v[3], views: v[4], news: v[5], date: v[6] || '', hay: ' ' + snorm(v[1] + ' ' + v[2]) + ' ' })));
+    if (!this.sIndex) this.sIndex = fetch('data/search.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.json()).then(j => j.videos.map(v => ({ id: v[0], title: v[1], outlet: v[2], daily: v[3], views: v[4], news: v[5], date: v[6] || '', src: v[7] || 'yt', url: v[8] || '', hay: ' ' + snorm(v[1] + ' ' + v[2]) + ' ' })));
     return this.sIndex;
   },
   async runSearch(q) {
     q = q.trim(); if (!q) return this.clearSearch();
     const msg = $('psmsg'); msg.textContent = 'Searching…';
     let idx = []; try { idx = await this.searchIndex(); } catch {}
+    const cls = await this.outletClasses();
+    // the site's own videos and posts that match (every word, or most of them for long searches)
     const words = snorm(q).split(' ').filter(Boolean), terms = words.filter(w => w.length > 1 && !STOP.has(w)), want = terms.length ? terms : words;
     const scored = [];
     for (const v of idx) { let n = 0; for (const t of want) if (v.hay.includes(' ' + t)) n++; if (n) scored.push([n, v]); }
     const best = Math.max(0, ...scored.map(x => x[0]));
-    const need = want.length <= 2 ? want.length : Math.max(best, Math.ceil(want.length * 0.6));   // every word, or most of them for long searches
-    const hits = scored.filter(x => x[0] >= need).map(x => [x[0], x[1], isEnglish(x[1].title) ? 1 : 0])
-      .sort((a, b) => b[0] - a[0] || b[2] - a[2] || tot(b[1]) - tot(a[1]) || b[1].daily - a[1].daily).map(x => x[1]);   // English first, then most views of all time
-    let left = hits.filter(v => !noPlay.has(v.id)), right = left.filter(v => v.news);
-    // All of YouTube (through the Global Scope server): most-viewed videos ever, and recent News & Politics
+    const need = want.length <= 2 ? want.length : Math.max(best, Math.ceil(want.length * 0.6));
+    const own = scored.filter(x => x[0] >= need).map(x => x[1]).filter(v => !noPlay.has(v.id));
+    // all of YouTube (and, when connected, TikTok / Instagram / Facebook / X) through the Global Scope server
     let api = null;
-    try { const r = await fetch((window.GS_CHAT_MONITOR || '') + '/search?q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(9000) }); if (r.ok) api = await r.json(); } catch {}
-    if (api && (api.top?.length || api.news?.length)) {
-      const seen = new Set(), uniq = l => l.filter(v => v && v.id && !noPlay.has(v.id) && !seen.has(v.id) && seen.add(v.id));
-      left = uniq([...(api.top || []).map(v => ({ ...v, daily: 0, news: 0 })), ...left]);
-      seen.clear();
-      right = uniq([...(api.news || []).map(v => ({ ...v, daily: 0, news: 1, date: (v.date || '').slice(0, 10), fromYt: 1 })), ...right]);
-    }
-    const outer = left.slice(0, 2).map(v => v.id);
-    // middle: the LATEST coverage — the most-watched newsroom video from the last 2 days (then 7, then 30, then any)
-    const ageD = v => v.date ? (Date.now() - Date.parse(v.date)) / 864e5 : 999;
-    const band = v => { const a = ageD(v); return a <= 2 ? 0 : a <= 7 ? 1 : a <= 30 ? 2 : 3; };
-    const news = right.filter(v => !outer.includes(v.id))
-      .map(v => [band(v), isEnglish(v.title) ? 0 : 1, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || tot(b[2]) - tot(a[2])).map(x => x[2]);
-    this.search = { q, lists: [left, news, left], pos: [0, 0, 1] };   // outer panes: the top 2 most-watched; middle: most-watched news
+    try { const r = await fetch((window.GS_CHAT_MONITOR || '') + '/search?q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(12000) }); if (r.ok) api = await r.json(); } catch {}
+    const seen = new Set(), uniq = l => l.filter(v => v && v.id && !noPlay.has(v.id) && !seen.has(v.id) && seen.add(v.id));
+    const newsRows = uniq([...(api?.news || []).map(v => ({ ...v, news: 1 })), ...(api?.top || []).map(v => ({ ...v, news: 0 })), ...own.filter(v => v.news === 1)]);
+    const byViews = (a, b) => (isEnglish(b.title) ? 1 : 0) - (isEnglish(a.title) ? 1 : 0) || tot(b) - tot(a);
+    const local = newsRows.filter(v => cls(v.outlet, v.news !== 1) === 'local').sort(byViews);   // newsrooms; other channels only if clearly a local station
+    const national = newsRows.filter(v => cls(v.outlet) === 'national').sort(byViews);
+    const social = [...(api?.social || []).map(v => ({ ...v, news: 2 })), ...own.filter(v => v.news === 2)]
+      .filter((v, i, a) => a.findIndex(x => (x.src + x.id) === (v.src + v.id)) === i).sort((a, b) => tot(b) - tot(a));
+    this.search = { q, lists: [local, national, social], pos: [0, 0, 0] };
     $('psclear').hidden = false;
-    msg.textContent = left.length ? `Results for "${q}": the 2 most-viewed videos of all time on the sides, the latest most-watched news coverage in the middle. Press ✕ Clear or Next › to go back to the top videos.`
-                                  : `No videos about "${q}" from our sources yet.`;
+    msg.textContent = (local.length || national.length || social.length)
+      ? `Results for "${q}": most-viewed local news · most-viewed national news · most-viewed social media post. Press ✕ Clear or Next › to go back to the top videos.`
+      : `No videos about "${q}" found yet.`;
     this.roundT = 0;
-    for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); }
-    for (const p of this.panes) p.el.querySelector('.pwiki')?.remove();
+    for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); p.el.querySelectorAll('.pwiki, .psocial').forEach(x => x.remove()); }
     this.panes.forEach(p => this.showSearchPane(p));
-    this.setActive(0);
+    this.setActive(this.search.lists[0].length ? 0 : this.search.lists[1].length ? 1 : 0);
   },
-  searchLabel(n) { return n === 1 ? 'Latest news coverage' : n === 0 ? '#1 most watched' : '#2 most watched'; },
+  // national or local newsroom? (the site's own lists, then the usual signs of a local TV station)
+  async outletClasses() {
+    if (!this.oc) this.oc = fetch('data/news-outlets.json?h=' + Math.floor(Date.now() / 864e5)).then(r => r.json()).catch(() => ({ national: [], local: [] }));
+    const j = await this.oc, nat = new Set(j.national.map(n => n.toLowerCase())), loc = new Set(j.local.map(n => n.toLowerCase()));
+    return (name, strict = false) => {
+      const n = String(name || '').trim(), k = n.toLowerCase();
+      if (nat.has(k)) return 'national';
+      if (loc.has(k)) return 'local';
+      if (/^(cnn|fox news|msnbc|ms now|nbc news|abc news|cbs news|newsnation|pbs|bbc|reuters|associated press|sky news|al jazeera|bloomberg|cnbc|usa today|nbc nightly|abc world|today|good morning america|inside edition|court tv|law&crime|scripps news|livenow from fox|the hill|newsmax|60 minutes|dateline)\b/i.test(n)) return 'national';
+      if (/\b[KW][A-Z]{2,3}\b/.test(n) || /\b(abc|nbc|cbs|fox|cw)\s?\d{1,2}\b|\b\d{1,2}\s?(abc|nbc|cbs|fox|news|wx)\b|\bnews\s?\d{1,2}\b|\bchannel\s?\d{1,2}\b|\b(local|county|city|metro|eyewitness|action news)\b/i.test(n)) return 'local';
+      return strict ? 'other' : 'local';   // other newsrooms are nearly always local stations or papers
+    };
+  },
+  searchLabel(n) { return n === 0 ? 'Local news' : n === 1 ? 'National news' : 'Social media'; },
   showSearchPane(p, label = this.searchLabel(p?.n)) {
     if (!p) return;
-    p.el.querySelector('.pnone')?.remove();
+    p.el.querySelectorAll('.pnone, .psocial').forEach(x => x.remove());
     let l = p.el.querySelector('.plabel'); if (!l) { l = document.createElement('span'); l.className = 'plabel'; p.el.appendChild(l); }
-    l.textContent = label;
     const list = this.search.lists[p.n], v = list[this.search.pos[p.n]];
+    l.textContent = label + (v && v.src && v.src !== 'yt' ? ' · ' + ({ ig: 'Instagram', x: 'X', tiktok: 'TikTok', fb: 'Facebook' }[v.src] || '') : '');
     if (!v) {
-      try { p.yt?.pauseVideo(); } catch {}
+      try { p.yt?.pauseVideo(); p.yt?.mute(); } catch {}
       const d = document.createElement('div'); d.className = 'pnone';
-      d.textContent = p.n === 1 ? `No news coverage of "${this.search.q}" from our newsrooms yet.` : p.n === 2 && list.length === 1 ? `Only one video about "${this.search.q}" from our sources so far.` : `No video about "${this.search.q}" from our sources yet.`;
+      d.textContent = p.n === 0 ? `No local news videos about "${this.search.q}" found yet.` : p.n === 1 ? `No national news videos about "${this.search.q}" found yet.` : `No social media posts about "${this.search.q}" found yet.`;
       p.el.appendChild(d); return;
     }
+    if (v.src && v.src !== 'yt') return this.showSocial(p, v);
     p.next = null; p.switching = false; p.box.classList.add('fading');
     setTimeout(() => this.load(p, v), 400);
   },
-  searchNext(p, step = 1) {   // that one won't play (or finished): the next most-watched match
+  // a social media post, in that platform's own official embedded player
+  showSocial(p, v) {
+    try { p.yt?.pauseVideo(); p.yt?.mute(); } catch {}
+    const url = String(v.url || '');
+    const src = v.src === 'ig' ? url.split('?')[0].replace(/\/?$/, '/') + 'embed/captioned/'
+      : v.src === 'tiktok' ? 'https://www.tiktok.com/player/v1/' + encodeURIComponent((url.match(/video\/(\d+)/) || [])[1] || v.id) + '?autoplay=1&description=1'
+      : v.src === 'x' ? 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=dark&id=' + encodeURIComponent((url.match(/status\/(\d+)/) || [])[1] || v.id)
+      : v.src === 'fb' ? 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(url) : '';
+    if (!src) return this.searchNext(p);
+    const d = document.createElement('div'); d.className = 'psocial';
+    d.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" title="${esc(v.title || 'Social media post')}"></iframe>`;
+    p.el.appendChild(d);
+  },
+  searchNext(p, step = 1) {   // that one won't play (or finished): the next most-viewed match
     if (!this.search) return;
     const list = this.search.lists[p.n]; if (!list.length) return;
     let i = this.search.pos[p.n];
@@ -1838,28 +1862,11 @@ const main = {
     this.search.pos[p.n] = i;
     this.showSearchPane(p);
   },
-  async showWiki(p, q) {
-    if (!p) return;
-    try { p.yt?.pauseVideo(); p.yt?.mute(); } catch {}
-    p.el.querySelector('.pwiki')?.remove();
-    const w = document.createElement('div'); w.className = 'pwiki'; w.innerHTML = '<span class="plabel">Wikipedia</span><p style="margin-top:30px">Looking it up…</p>';
-    p.el.appendChild(w);
-    try {
-      const sr = await (await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&format=json&origin=*`)).json();
-      const title = sr?.query?.search?.[0]?.title;
-      if (!title) { w.innerHTML = `<span class="plabel">Wikipedia</span><p style="margin-top:30px">Wikipedia has no article about "${esc(q)}".</p>`; return; }
-      const sm = await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')))).json();
-      if (!this.search || this.search.q !== q) return;
-      const url = sm?.content_urls?.desktop?.page || 'https://en.wikipedia.org/wiki/' + encodeURIComponent(title.replace(/ /g, '_'));
-      const img = sm?.thumbnail?.source;
-      w.innerHTML = `<span class="plabel">Wikipedia</span>${img ? `<img src="${esc(img)}" alt="">` : ''}<h3>${esc(sm.title || title)}</h3>${sm.description ? `<p class="wdesc">${esc(sm.description)}</p>` : ''}<p>${esc(sm.extract || '')}</p><p><a href="${esc(url)}" target="_blank" rel="noopener">Read the full article on Wikipedia ›</a></p><p class="wsrc">From Wikipedia, the free encyclopedia (CC BY-SA 4.0).</p>`;
-    } catch { w.innerHTML = `<span class="plabel">Wikipedia</span><p style="margin-top:30px">Couldn't reach Wikipedia right now.</p>`; }
-  },
   clearSearch() {
     $('psq').value = ''; $('psmsg').textContent = ''; $('psclear').hidden = true;
     if (!this.search) return;
     this.search = null;
-    for (const p of this.panes) { p.el.querySelectorAll('.pwiki, .pnone, .plabel').forEach(x => x.remove()); try { p.yt?.playVideo(); } catch {} }
+    for (const p of this.panes) { p.el.querySelectorAll('.pwiki, .pnone, .plabel, .psocial').forEach(x => x.remove()); try { p.yt?.playVideo(); } catch {} }
     this.newRound();
   },
   hush(why = 'row') { this.hushFor.add(why); this.hushed = true; this.applySound(); },
