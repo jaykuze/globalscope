@@ -103,6 +103,6 @@ export function genreRows(videos, max = 30, pool = [], min = 12) {
     list.forEach(x => delete x.elsewhere);
     { const per = {}; for (let i = 0; i < list.length; i++) { const a = artistKey(list[i]); per[a] = (per[a] || 0) + 1; if (per[a] > PER_ARTIST) list.splice(i--, 1); } }
     return { genre, daily: local.reduce((t, x) => t + (x.daily || 0), 0), stories: list.slice(0, max) };
-  }).filter(r => r.stories.length >= 2 || r.genre !== OTHER)
+  }).filter(r => r.stories.length >= 8)   // a genre with only a handful of songs here isn't shown (a row looks broken with 1)
     .sort((a, b) => (a.genre === OTHER) - (b.genre === OTHER) || b.daily - a.daily);
 }

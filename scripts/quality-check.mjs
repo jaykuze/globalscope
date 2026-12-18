@@ -23,6 +23,11 @@ const NOT_FOR_KIDS = /\b(trump|biden|harris|vance|obama|election|congress|senate
 // news about politics doesn't belong on these tabs (a channel that posts it was set up wrong or isn't what it says)
 const POLITICS = /\b(trump|biden|harris|vance|obama|putin|zelensky|netanyahu|epstein|election|congress|senate|parliament|impeach\w*|veto\w*|maga|democrats?|republicans?|g20|white house|prime minister)\b/i;
 const NO_POLITICS = new Set(['teens', 'health', 'diy', 'sports', 'games', 'anime', 'women', 'streamers', 'tech', 'music']);
+// Finance: a business channel's political segments don't count as finance unless they're about money or markets
+const FINANCE = /\b(stocks?|shares|markets?|wall street|dow|s&p|nasdaq|invest\w*|earnings|ipo|bonds?|yields?|crypto\w*|bitcoin|economy|economic|inflation|fed|interest rates?|tariffs?|trade|prices?|jobs|unemployment|gdp|recession|bank\w*|money|dollar|oil|gold|budget|tax\w*|debt|mortgage|housing|retail|sales|profit|revenue|ceo|compan(y|ies)|business|billion|million|financ\w*)\b/i;
+// Women: women's-sports channels are about women by definition; everywhere else the video must mention women
+const MAGAZINE = /\b(vogue|elle|cosmopolitan|glamour|allure|refinery29|bazaar|vanity fair|marie claire|instyle|people|the 19th|harper|teen vogue|e! news|access hollywood|today)\b/i;
+const WOMEN_ONLY = /\b(wnba|nwsl|wta|lpga|lionesses|uswnt|matildas|women's|womens)\b/i;
 const NOT_MUSIC = /\b(interview|podcast|episode|reacts?|reaction|review|explained|breakdown|analysis|documentary|trailer|behind the scenes|talks (about|with)|in conversation|q ?& ?a|vlog|unboxing|tutorial|lesson|how to|press conference|speech|red carpet|announcement)\b/i;
 const MEN = /\b(men's|mens|nba|nfl|mlb|nhl|atp|pga|boys?|man|husband|father|dad|king|he|his|him)\b/i;
 const WOMEN = /\b(women|woman|women's|womens|female|ladies|girls?|queen|actress|wnba|wta|lpga|nwsl|uswnt|lionesses|she|her|mom|mother|wife|sister|daughter|bride)\b/i;
@@ -40,12 +45,17 @@ const ok = (topic, x) => {
   const text = `${x.title || ''}`;
   if (NO_POLITICS.has(topic) && POLITICS.test(text)) return 'politics';
   if (topic === 'teens' && NOT_FOR_KIDS.test(`${text} ${(x.desc || '').slice(0, 200)}`)) return 'not for kids';
-  if (topic === 'women' && !WOMEN.test(`${text} ${(x.desc || '').slice(0, 200)}`) && MEN.test(text)) return 'about men';
+  if (topic === 'women') {
+    const both = `${text} ${(x.desc || '').slice(0, 300)}`;
+    // a video plainly about men (and not mentioning women) is taken out; women's sports channels are always in
+    if (!WOMEN_ONLY.test(x.outlet || '') && !WOMEN.test(both) && MEN.test(text)) return 'about men';
+  }
+  if (topic === 'stocks' && POLITICS.test(text) && !FINANCE.test(text)) return 'politics, not finance';
   return '';
 };
 
-const report = { updated: new Date().toISOString(), removed: [], short: [], rows: 0, full: 0 };
-const removed = (where, x, why) => report.removed.length < 500 && report.removed.push({ where, id: x.id, title: (x.title || '').slice(0, 90), outlet: x.outlet, why });
+const report = { updated: new Date().toISOString(), removedTotal: 0, removedWhy: {}, removed: [], short: [], rows: 0, full: 0 };
+const removed = (where, x, why) => { report.removedTotal++; const k = why.startsWith('from ') ? 'from another channel' : why.startsWith('more than') ? 'too many from one artist' : why; report.removedWhy[k] = (report.removedWhy[k] || 0) + 1; if (report.removed.length < 500) report.removed.push({ where, id: x.id, title: (x.title || '').slice(0, 90), outlet: x.outlet, why }); };
 
 // 1) Global page topic tabs: data/topics/<topic>.json, one row per country
 for (const f of await readdir(new URL('data/topics/', ROOT))) {
@@ -88,6 +98,7 @@ for (const f of await readdir(new URL('data/national/', ROOT))) {
     });
     if (keep.length !== (o.stories || []).length) { o.stories = keep; changed = true; }
     const vids = keep.filter(x => x.src !== 'article').length;
+    if (o.topical.includes('music')) continue;   // music channels feed the genre rows; they have no row of their own
     report.rows++; if (vids >= ROW_MAX) report.full++; else report.short.push({ where: `${code} · ${o.name} (${o.topical.join(' ')})`, videos: vids });
   }
   if (changed) await save(file, d);
@@ -121,4 +132,4 @@ report.suspectChannels = Object.entries(byChan).filter(([, n]) => n >= 3).sort((
 report.short.sort((a, b) => a.videos - b.videos);
 report.short = report.short.slice(0, 400);
 await save('data/qc-report.json', report);
-console.log(`Quality control: ${report.removed.length} videos taken out, ${report.full}/${report.rows} rows have ${ROW_MAX}`);
+console.log(`Quality control: ${report.removedTotal} videos taken out (${JSON.stringify(report.removedWhy)}), ${report.full}/${report.rows} rows have ${ROW_MAX}`);
