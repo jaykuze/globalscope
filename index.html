@@ -1796,7 +1796,7 @@ const main = {
     try { const r = await fetch((window.GS_CHAT_MONITOR || '') + '/search?q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(12000) }); if (r.ok) api = await r.json(); } catch {}
     const seen = new Set(), uniq = l => l.filter(v => v && v.id && !noPlay.has(v.id) && !seen.has(v.id) && seen.add(v.id));
     const newsRows = uniq([...(api?.news || []).map(v => ({ ...v, news: 1 })), ...(api?.top || []).map(v => ({ ...v, news: 0 })), ...own.filter(v => v.news === 1)]);
-    const byViews = (a, b) => (b.news === 2 ? 0 : (a.own ? 0 : 1) - (b.own ? 0 : 1)) * 0 + ((isEnglish(b.title) ? 1 : 0) - (isEnglish(a.title) ? 1 : 0)) || tot(b) - tot(a);
+    const byViews = (a, b) => (isEnglish(b.title) ? 1 : 0) - (isEnglish(a.title) ? 1 : 0) || tot(b) - tot(a);
     const local = newsRows.filter(v => cls(v.outlet, v.news !== 1) === 'local').sort(byViews);   // newsrooms; other channels only if clearly a local station
     const national = newsRows.filter(v => cls(v.outlet) === 'national').sort(byViews);
     const social = [...(api?.social || []).map(v => ({ ...v, news: 2 })), ...own.filter(v => v.news === 2)]
