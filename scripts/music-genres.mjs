@@ -54,7 +54,7 @@ export async function ytChart(region, key, get, cat, pages = 1) {
       if (st.privacyStatus !== 'public' || st.embeddable === false || v.contentDetails?.contentRating?.ytRating) continue;
       const blocked = v.contentDetails?.regionRestriction;
       if (blocked && ((blocked.blocked || []).includes(region) || (blocked.allowed && !blocked.allowed.includes(region)))) continue;
-      out.push({ id: v.id, title: v.snippet.title, outlet: v.snippet.channelTitle, published: v.snippet.publishedAt, kids: !!st.madeForKids,
+      out.push({ id: v.id, title: v.snippet.title, outlet: v.snippet.channelTitle, ch: v.snippet.channelId, published: v.snippet.publishedAt, kids: !!st.madeForKids,
         views: +(v.statistics?.viewCount || 0), tags: (v.snippet.tags || []).slice(0, 25),
         descFull: (v.snippet.description || '').slice(0, 400), desc: (v.snippet.description || '').split('\n').find(s => s.trim() && !/^https?:/.test(s.trim()))?.slice(0, 120) || '' });
     }

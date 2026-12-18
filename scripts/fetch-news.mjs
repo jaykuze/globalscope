@@ -363,6 +363,45 @@ const write = async (path, obj) => {
 const updated = new Date().toISOString();
 const rankSource = tranco.size ? 'Tranco list (Cloudflare Radar, Chrome UX Report and others), refreshed daily' : null;
 
+// ---------- each country shows only its own outlets ----------
+// A channel's home country comes from YouTube (the country its owner set on the channel), kept in
+// scripts/channel-country.json (1 quota unit per 50 channels, only for channels we haven't looked up yet).
+const CC_FILE = new URL('scripts/channel-country.json', ROOT);
+let chanCountry = {};
+try { chanCountry = JSON.parse(await readFile(CC_FILE, 'utf8')); } catch {}
+async function lookupCountries(ucs) {
+  const need = [...new Set(ucs)].filter(u => u && /^UC[\w-]{22}$/.test(u) && !(u in chanCountry));
+  if (!YT_KEY || !need.length) return;
+  for (let i = 0; i < need.length && i < 50 * 120; i += 50) {
+    const batch = need.slice(i, i + 50);
+    try {
+      const j = JSON.parse(await get(`https://www.googleapis.com/youtube/v3/channels?part=snippet&maxResults=50&id=${batch.join(',')}&key=${YT_KEY}`));
+      for (const u of batch) chanCountry[u] = '';
+      for (const c of j.items || []) chanCountry[c.id] = (c.snippet?.country || '').toUpperCase();
+    } catch (e) { if (/\b403\b/.test(e.message)) break; }
+  }
+  await writeFile(CC_FILE, JSON.stringify(chanCountry));
+}
+// Channels listed for many countries at once (streamers, kids, tech reviewers…) belong only to their home
+// country; one with no country set on YouTube is treated as American (almost all of them are).
+{
+  const seenIn = {};
+  for (const c of Object.values(cfg.countries)) for (const o of c.topical || []) if (o[2]) seenIn[o[2].toLowerCase()] = (seenIn[o[2].toLowerCase()] || 0) + 1;
+  const shared = h => h && seenIn[h.toLowerCase()] >= 8;
+  await lookupCountries(Object.values(cfg.countries).flatMap(c => (c.topical || []).filter(o => shared(o[2])).map(o => ids['@' + o[2]])));
+  let moved = 0;
+  for (const [code, c] of Object.entries(cfg.countries)) {
+    const before = (c.topical || []).length;
+    c.topical = (c.topical || []).filter(o => {
+      if (!shared(o[2])) return true;
+      const home = chanCountry[ids['@' + o[2]]] || 'US';
+      return home === code;
+    });
+    moved += before - c.topical.length;
+  }
+  console.log(`Own-country outlets: ${moved} shared channels kept only in their home country`);
+}
+
 const national = {};
 // countries we have no videos for yet go first, so a newly added country fills in on its first run
 const hasData = code => (cfg.countries[code].outlets || []).some(o => previous.get(o[1])?.length);
@@ -438,6 +477,7 @@ const charts = {};   // country -> category id -> today's chart videos (with vie
     console.log(`Charts: ${ok} country/category charts refreshed`);
   }
   for (const [code, cats] of Object.entries(cc.regions || {})) charts[code] = cats;
+  await lookupCountries(Object.values(charts).flatMap(cats => Object.values(cats).flat().map(v => v.ch)));
 }
 const NOT_SHOW = /\b(compilation|full movie|full episode|asmr)\b/i;
 // today's chart videos for a topic in one country (newest 36 hours, most viewed today first)
@@ -449,6 +489,7 @@ function chartFor(code, topic) {
     const text = `${v.title} ${v.outlet} ${(v.tags || []).join(' ')}`;
     if (rule.kids ? !(v.kids || rule.re.test(text)) : rule.re && !rule.re.test(text)) continue;
     if (Date.now() - Date.parse(v.published) > 36 * 36e5) continue;
+    if (v.ch && chanCountry[v.ch] && chanCountry[v.ch] !== code) continue;   // only this country's own channels
     seen.add(v.id); const { tags, descFull, kids, ...x } = v; out.push({ ...x, where: 'Trending on YouTube' });
   }
   return out.sort((a, b) => (b.daily || 0) - (a.daily || 0));
@@ -617,6 +658,7 @@ const NOT_MUSIC = /\b(interview|podcast|episode|ep\.? ?\d|reacts?|reaction|revie
     }
     console.log(`Music chart: ${ok} countries refreshed`);
   }
+  await lookupCountries(Object.values(cache.regions || {}).flat().map(v => v.ch));
   const slimM = ({ vh, desc, ...x }) => ({ ...x, desc: (desc || '').slice(0, 120) });
   const world = [], worldNews = [];
   for (const code of codes) {
@@ -625,8 +667,7 @@ const NOT_MUSIC = /\b(interview|podcast|episode|ep\.? ?\d|reacts?|reaction|revie
     const all = chart.filter(v => !NOT_MUSIC.test(v.title));
     world.push(...all);
     // a genre with only a few chart videos here is topped up with the same genre's biggest videos today from other countries' charts
-    const pool = Object.entries(cache.regions).filter(([c]) => c !== code).flatMap(([, v]) => v).filter(v => !NOT_MUSIC.test(v.title));
-    const genres = genreRows(all, 30, pool).map(g => ({ ...g, stories: g.stories.map(slimM) }));
+    const genres = genreRows(all.filter(v => !(v.ch && chanCountry[v.ch] && chanCountry[v.ch] !== code)), 40).map(g => ({ ...g, stories: g.stories.map(slimM) }));
     // Music news row: music news, podcasts, interviews, award shows and concert news from the music channels
     // (Billboard, Rolling Stone, GRAMMYs, MTV, BET, Genius...) plus the chart's own talk videos, newest + most watched today
     const talk = [...chart.filter(v => NOT_MUSIC.test(v.title))];

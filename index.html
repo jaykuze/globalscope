@@ -924,6 +924,8 @@ function localPlaceRe() {
   return { test: t => !!(a?.test(t) || b?.test(t)) };
 }
 const inPlace = x => !placeRe || placeRe.test(`${x.title || ''} ${x.desc || ''}`);
+// Instagram, X and Telegram rows come from mostly American accounts: shown on the Global page, the US page and Local only
+const socialHere = () => view === 'global' || view === 'local' || country === 'US';
 const viewsToday = o => o.topicDaily ?? (o.stories || []).reduce((t, x) => t + (x.daily || 0), 0);
 function render() {
   stop();
@@ -962,12 +964,12 @@ function render() {
     if (view === 'global') {
       if (!topicCache[topic]) { $('topstories').innerHTML = ''; $('rows').innerHTML = '<p class="empty">Loading…</p>'; loadTopic(topic).then(() => render()); return; }
       base = topicCache[topic].rows.map((r, i) => ({ id: 'topic-' + r.code, code: r.code, name: r.name, order: i, topicDaily: r.daily, channels: r.channels, stories: r.stories, topical: [topic] }));
-      base.push(...(tgRows || []).filter(o => o.topical.includes(topic)));
+      base.push(...(socialHere() ? tgRows || [] : []).filter(o => o.topical.includes(topic)));
     } else {
       const seenDom = new Set();
       base = [...outlets, ...(view === 'local' ? localNational || [] : [])]
         .filter(o => hasTopic(o, topic) && !seenDom.has(o.domain) && seenDom.add(o.domain));
-      base.push(...(tgRows || []).filter(o => o.topical.includes(topic)));
+      base.push(...(socialHere() ? tgRows || [] : []).filter(o => o.topical.includes(topic)));
       if (topic === 'entertainment' && view === 'local' && localSel) {
         const seenE = new Set(), ent = [];
         for (const o of outlets) if (!o.viral && !o.topical) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seenE.has(x.id) && ENT_RE.test(`${x.title} ${x.desc || ''}`)) { seenE.add(x.id); ent.push({ ...x, outlet: x.outlet || o.name }); }
@@ -986,7 +988,7 @@ function render() {
   }
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
   let n = 0;
-  base = [...base, ...socialRows.filter(o => o.topical.includes(topic) && topic !== 'music' && !(topic === 'top' && placeRe))];
+  base = [...base, ...(socialHere() ? socialRows : []).filter(o => o.topical.includes(topic) && topic !== 'music' && !(topic === 'top' && placeRe))];
   let rows = base.filter(o => !hidden.has(o.id))
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
     .filter(o => !o.topical || o.social || (topic !== 'top' && hasTopic(o, topic)))
@@ -1015,7 +1017,7 @@ function render() {
     if (view !== 'global' && globalRows && !special) {
       const home = view === 'national' ? country : 'US';
       const more = [];
-      for (const g of [...globalRows.filter(g => g.code === home), ...globalRows.filter(g => g.code !== home)])
+      for (const g of globalRows.filter(g => g.code === home))   // only this country's own outlets
         for (const x of g.stories || []) {
           if (x.src === 'article' || x.ad || !x.id || seen.has(x.id) || !inTopic(x) || !inPlace(x)) continue;
           if (x.outlet && hidden.has('o:' + x.outlet)) continue;
