@@ -406,7 +406,20 @@ for (const code of Object.keys(cfg.countries)) {
 const globalRows = talkedAbout(national, cfg.countries);
 // the Social media tab on Global: each country's row also gets what's going viral there
 for (const r of globalRows) if (viral[r.code]) r.stories.push(...viral[r.code].stories);
-await write('data/global.json', { updated, rankSource, rankedBy: 'stories mentioning each country in the last 48 hours, from outlets in other countries', outlets: globalRows });
+// Keep the Global page light: per country, the top 120 general stories and the top 40 for each tab
+// (the page never shows more), without the view history used only here, and with short descriptions
+const slimRow = r => {
+  const per = {}, out = [];
+  for (const st of r.stories || []) {
+    const tags = st.topics && st.topics.length ? st.topics : ['_news'];
+    if (st.viral || tags.some(t => (per[t] = (per[t] || 0) + 1) <= (t === '_news' ? 120 : 40))) {
+      const { vh, ...rest } = st;
+      out.push({ ...rest, desc: (rest.desc || '').slice(0, 200) });
+    }
+  }
+  return { ...r, stories: out };
+};
+await write('data/global.json', { updated, rankSource, rankedBy: 'stories mentioning each country in the last 48 hours, from outlets in other countries', outlets: globalRows.map(slimRow) });
 
 const stateTrends = {};
 const STATE_NAMES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'Washington, DC',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
