@@ -932,6 +932,8 @@ function render() {
     base = mg.genres.map((g, i) => ({ id: 'genre-' + g.genre.replace(/\W+/g, '-').toLowerCase(), mixed: true, last: g.genre === 'More top hits', order: i,
       name: `${g.genre} · ${mg.name}`, domain: 'youtube.com', topicDaily: g.daily, topical: ['music'],
       channels: [...new Set(g.stories.map(x => x.outlet).filter(Boolean))], stories: g.stories }));
+    if (mg.news?.length) base.unshift({ id: 'music-news', mixed: true, first: true, order: -1, name: `Music news · ${mg.name}`, domain: 'youtube.com', topical: ['music'],
+      topicDaily: mg.news.reduce((t, x) => t + (x.daily || 0), 0), channels: [...new Set(mg.news.map(x => x.outlet).filter(Boolean))], stories: mg.news });
   } else if (special) {
     if (view === 'global') {
       if (!topicCache[topic]) { $('topstories').innerHTML = ''; $('rows').innerHTML = '<p class="empty">Loading…</p>'; loadTopic(topic).then(() => render()); return; }
@@ -1006,7 +1008,7 @@ function render() {
       rows.splice(0, rows.length, ...keep);
     }
     const rank = o => o.viral ? 0 : (o.topical && topic !== 'top') ? 1 : 2;
-    if (special) { rows.forEach(o => { o.dailyViews = o.viral ? null : viewsToday(o); }); rows.sort((a, b) => (!!b.viral - !!a.viral) || (!!a.last - !!b.last) || ((b.dailyViews || 0) - (a.dailyViews || 0))); }   // what's going viral, then most watched today
+    if (special) { rows.forEach(o => { o.dailyViews = o.viral ? null : viewsToday(o); }); rows.sort((a, b) => (!!b.viral - !!a.viral) || (!!b.first - !!a.first) || (!!a.last - !!b.last) || ((b.dailyViews || 0) - (a.dailyViews || 0))); }   // what's going viral, then most watched today
     else rows.sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.order ?? 0) - (b.order ?? 0) : 0));
     { let k = 0; for (const o of rows) if (!o.viral && !o.added) o.rankNo = ++k; }
     // As few repeats as possible: the Shorts row picks one story per row first, then each row

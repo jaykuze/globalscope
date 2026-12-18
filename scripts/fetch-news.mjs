@@ -12,6 +12,8 @@ import { xViral, igViral } from './social-apis.mjs';
 import { isEnglish } from './is-english.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { musicChart, genreRows, dailyViews } from './music-genres.mjs';
+// "the latest and most viewed today": keep videos from the last 3 days, widening to 7 / 30 days only when there are too few
+const freshest = (list, min = 12) => { for (const days of [3, 7, 30]) { const r = list.filter(x => Date.now() - new Date(x.published) < days * 864e5); if (r.length >= min || days === 30) return r.length ? r : list; } };
 
 const ROOT = new URL('../', import.meta.url);
 const IDS_FILE = new URL('scripts/channel-ids.json', ROOT);
@@ -494,6 +496,7 @@ for (const [n, m] of cfg.local.entries()) {
       const MEN = /\b(men's|mens|man's|male|boys?|gentlemen|groom|king|prince|actor|dad|father|husband|brother|son|he|his|him|nba|atp|pga|mls)\b/i;
       const keep = x => topic !== 'women' || WOMEN.test(`${x.title} ${(x.desc || '').slice(0, 200)}`) || !MEN.test(x.title);
       for (const o of own) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seen.has(x.id) && keep(x)) { seen.add(x.id); stories.push({ ...x, outlet: x.outlet || o.name }); }
+      const latest = freshest(stories, 8); stories.length = 0; stories.push(...latest);
       stories.sort((a, b) => (b.daily || 0) - (a.daily || 0));
       const daily = stories.reduce((t, x) => t + (x.daily || 0), 0);
       if (stories.length) rows.push({ code, name: cfg.countries[code].name, daily, channels: own.map(o => o.name), stories: stories.slice(0, 24).map(slim) });
@@ -532,18 +535,26 @@ const NOT_MUSIC = /\b(interview|podcast|episode|ep\.? ?\d|reacts?|reaction|revie
     console.log(`Music chart: ${ok} countries refreshed`);
   }
   const slimM = ({ vh, desc, ...x }) => ({ ...x, desc: (desc || '').slice(0, 120) });
-  const world = [];
+  const world = [], worldNews = [];
   for (const code of codes) {
     const chart = (cache.regions[code] || []).map(v => ({ ...v, where: 'YouTube Music chart' }));
     // strictly music videos: only YouTube's Music chart (music category), minus talk, interviews, podcasts, reactions
     const all = chart.filter(v => !NOT_MUSIC.test(v.title));
     world.push(...all);
     const genres = genreRows(all).map(g => ({ ...g, stories: g.stories.map(slimM) }));
-    if (genres.length) await write(`data/music/${code}.json`, { updated, name: cfg.countries[code].name, genres });
+    // Music news row: music news, podcasts, interviews, award shows and concert news from the music channels
+    // (Billboard, Rolling Stone, GRAMMYs, MTV, BET, Genius...) plus the chart's own talk videos, newest + most watched today
+    const talk = [...chart.filter(v => NOT_MUSIC.test(v.title))];
+    for (const o of national[code] || []) if ((o.topical || []).includes('music')) for (const x of o.stories || []) if (x.id && x.src !== 'article') talk.push({ ...x, outlet: x.outlet || o.name });
+    const tseen = new Set(), news = freshest(talk.filter(x => !tseen.has(x.id) && tseen.add(x.id)), 12).sort((a, b) => (b.daily || 0) - (a.daily || 0)).slice(0, 30)
+      .map(({ tags, descFull, ...x }) => slimM(x));
+    worldNews.push(...news);
+    if (genres.length) await write(`data/music/${code}.json`, { updated, name: cfg.countries[code].name, news, genres });
   }
   const wseen = new Set(), wlist = world.filter(v => !wseen.has(v.id) && wseen.add(v.id));
   const wg = genreRows(wlist).map(g => ({ ...g, stories: g.stories.map(slimM) }));
-  if (wg.length) await write('data/music/WORLD.json', { updated, name: 'the world', genres: wg });
+  const wn = new Set(), wnews = worldNews.filter(x => !wn.has(x.id) && wn.add(x.id)).sort((a, b) => (b.daily || 0) - (a.daily || 0)).slice(0, 30);
+  if (wg.length) await write('data/music/WORLD.json', { updated, name: 'the world', news: wnews, genres: wg });
   console.log(`Music genres: ${codes.filter(c => cache.regions[c]).length} countries with charts, world ${wg.length} genres`);
 }
 // Verified public Telegram channels (Social media and DIY tabs), from Telegram's own public web pages
