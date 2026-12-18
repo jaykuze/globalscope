@@ -37,10 +37,34 @@ service cloud.firestore {
     match /presence/{u} {
       allow read: if true;
       allow write: if signedIn() && uid() == u
-        && request.resource.data.keys().hasOnly(['room', 'ts'])
+        && request.resource.data.keys().hasOnly(['room', 'ts', 'nick'])
         && request.resource.data.ts == request.time
+        && (!('nick' in request.resource.data) || (request.resource.data.nick is string && request.resource.data.nick.size() <= 20))
         && request.resource.data.room is string
         && (request.resource.data.room == 'local' || (validRoom(request.resource.data.room) && !request.resource.data.room.matches('^lc-.*')));
+    }
+
+    // live video: who is streaming in a room (heartbeat every 30 s), and each viewer's connection details
+    // (the video itself goes straight between browsers, never through Firebase). Adults only, not banned, no Local rooms.
+    function adultOk() { return signedIn() && !banned() && userDoc().adult == true; }
+    match /rooms/{room}/live/{s} {
+      allow read: if validRoom(room) && !room.matches('^lc-.*');
+      allow create, update: if adultOk() && uid() == s && validRoom(room) && !room.matches('^lc-.*')
+        && request.resource.data.keys().hasOnly(['nick', 'ts'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 20
+        && request.resource.data.ts == request.time;
+      allow delete: if (signedIn() && uid() == s) || admin();
+      match /peers/{v} {
+        allow read: if signedIn() && (uid() == v || uid() == s);
+        allow create: if adultOk() && uid() == v && v != s
+          && request.resource.data.keys().hasOnly(['offer', 'ts'])
+          && request.resource.data.offer is string && request.resource.data.offer.size() < 30000
+          && request.resource.data.ts == request.time;
+        allow update: if signedIn() && uid() == s
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer'])
+          && request.resource.data.answer is string && request.resource.data.answer.size() < 30000;
+        allow delete: if (signedIn() && (uid() == v || uid() == s)) || admin();
+      }
     }
 
     match /reports/{r} {

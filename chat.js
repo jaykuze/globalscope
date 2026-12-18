@@ -73,7 +73,7 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=6'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=7'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
@@ -228,6 +228,7 @@ function stop() { unsubs.forEach(u => u()); unsubs = []; }
 async function join(id) {
   stop(); room = id; store.set('gs-chat-room', id);
   els.list.innerHTML = ''; els.gate.hidden = true; els.title.textContent = roomName(id);
+  liveRoom(id);
   if (id === 'local') return joinLocal();
   setComposer();
   const q = query(collection(db, 'rooms', id, 'messages'), orderBy('ts', 'desc'), limit(60));
@@ -276,6 +277,7 @@ els.gate.addEventListener('click', async e => {
 
 // ---------- messages ----------
 function render(msgs) {
+  liveCounts(msgs.filter(m => !blocked.has(m.uid)));
   msgs = msgs.filter(m => !blocked.has(m.uid)).sort((a, b) => (a.ts?.toMillis?.() ?? Date.now()) - (b.ts?.toMillis?.() ?? Date.now())).slice(-80);
   const atBottom = els.list.scrollHeight - els.list.scrollTop - els.list.clientHeight < 60;
   els.list.innerHTML = msgs.length ? msgs.map(m => `
@@ -385,7 +387,7 @@ onAuthStateChanged(auth, async u => {
 let beatT = 0;
 function heartbeat() {
   clearTimeout(beatT);
-  if (user && profile) setDoc(doc(db, 'presence', user.uid), { room: room.startsWith('lc-') ? 'local' : room, ts: serverTimestamp() }).catch(() => {});
+  if (user && profile) setDoc(doc(db, 'presence', user.uid), { room: room.startsWith('lc-') ? 'local' : room, nick: profile.nick, ts: serverTimestamp() }).catch(() => {});
   beatT = setTimeout(heartbeat, 60000);
 }
 
@@ -419,3 +421,232 @@ async function refreshTicker() {
 }
 let tickN = 0;
 refreshTicker(); setInterval(refreshTicker, 60000);
+
+// ---------- live video in the chat rooms ----------
+// Anyone signed in (18+, not banned) can go live with their camera; others watch up to 4 streams at once.
+// Video goes straight from the streamer's browser to each viewer (WebRTC, free, no video server);
+// Firestore only passes the connection details. The video box slides down over the top of the chat,
+// can pop out into its own window (the chat slides back up over its place), and a People list shows
+// who's here: streamers first, then everyone else, each group ordered by who is talking most.
+const LIVE_MAX_VIEWERS = 6;   // each viewer is a direct connection to the streamer, so keep it small
+const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+const liveOK = r => r && r !== 'local' && !r.startsWith('lc-');
+const live = {
+  streams: new Map(),   // uid -> { nick } streaming in this room now
+  watching: [],         // uids being watched (max 4), in tile order
+  viewers: new Map(),   // when I'm live: viewer uid -> RTCPeerConnection
+  incoming: new Map(),  // uid I watch -> { pc, stream, unsub }
+  me: null,             // my camera stream when live
+  unsub: [], counts: {}, people: [], popped: false
+};
+const gathered = pc => new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 3000);
+  pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); });
+
+// the box: tiles + controls; sits at the top of the chat (slides down) or in its own window when popped out
+const vbox = document.createElement('div'); vbox.className = 'gcv'; vbox.hidden = true;
+vbox.innerHTML = `<div class="gcv-bar"><b class="gcv-t">Live</b>
+    <button type="button" class="gcv-b" data-v="pop" aria-label="Pop out the video">⤢</button>
+    <button type="button" class="gcv-b" data-v="close" aria-label="Hide the video">✕</button></div>
+  <div class="gcv-tiles"></div>
+  <div class="gcv-rs" aria-hidden="true"></div>`;
+const vtiles = $('.gcv-tiles', vbox);
+els.title.after(vbox);
+// controls under the room title: Go live, Video, People
+const lbar = document.createElement('div'); lbar.className = 'gcl';
+lbar.innerHTML = `<button type="button" class="gcl-b" data-l="golive">🎥 Go live</button>
+  <button type="button" class="gcl-b" data-l="video">📺 Video <span class="gcl-n"></span></button>
+  <button type="button" class="gcl-b" data-l="people">👥 People <span class="gcl-p"></span></button>
+  <div class="gcl-list" hidden></div>`;
+els.title.after(lbar);
+const plist = $('.gcl-list', lbar);
+
+function showBox(open) {
+  if (live.popped) { vbox.hidden = false; return; }
+  if (open) { vbox.hidden = false; requestAnimationFrame(() => vbox.classList.add('down')); }
+  else { vbox.classList.remove('down'); setTimeout(() => { if (!vbox.classList.contains('down') && !live.popped) vbox.hidden = true; }, 260); }
+}
+function drawTiles() {
+  const list = [...live.watching]; if (live.me) list.unshift(user.uid);
+  vtiles.dataset.n = Math.min(4, list.length);
+  vtiles.innerHTML = list.length ? '' : '<p class="gcv-empty">No one is live here yet. Tap 🎥 Go live to start, or pick someone in 👥 People.</p>';
+  for (const id of list.slice(0, 4)) {
+    const mine = id === user?.uid, s = live.streams.get(id) || {};
+    const t = document.createElement('div'); t.className = 'gcv-tile'; t.dataset.uid = id;
+    t.innerHTML = `<video autoplay playsinline ${mine ? 'muted' : ''}></video><span class="gcv-name">● ${esc(mine ? 'You' : s.nick || 'Live')}</span>
+      <span class="gcv-acts">${mine ? '<button type="button" data-v="stop">End my stream</button>' : `<button type="button" data-v="unwatch">✕</button><button type="button" data-v="mute">🔇</button><button type="button" data-v="report">Report</button>${isAdmin ? '<button type="button" data-v="end">End stream</button>' : ''}`}</span>`;
+    const v = $('video', t); v.srcObject = mine ? live.me : live.incoming.get(id)?.stream || null;
+    if (!mine) v.muted = true;   // starts muted (browsers block sound until you tap); tap 🔇 to hear
+    vtiles.append(t);
+  }
+  $('.gcl-n', lbar).textContent = live.streams.size ? `(${live.streams.size} live)` : '';
+  $('[data-l=golive]', lbar).textContent = live.me ? '⏹ Stop live' : '🎥 Go live';
+  $('.gcv-t', vbox).textContent = `Live in ${roomName(room)}`;
+}
+
+// ---------- watching ----------
+async function watch(uid) {
+  if (!user || !profile) return signIn();
+  if (uid === user.uid || live.watching.includes(uid)) return showBox(true);
+  if (live.watching.length >= 4) return flash('You can watch up to 4 people at once. Close one first (✕ on its video).');
+  live.watching.push(uid); showBox(true);
+  const r = room, pc = new RTCPeerConnection(ICE), stream = new MediaStream();
+  pc.addTransceiver('video', { direction: 'recvonly' }); pc.addTransceiver('audio', { direction: 'recvonly' });
+  pc.ontrack = e => { stream.addTrack(e.track); const v = vtiles.querySelector(`[data-uid="${uid}"] video`); if (v) v.srcObject = stream; };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { flash('Couldn’t connect to that stream (your network or theirs may block it).'); unwatch(uid); } };
+  const ref = doc(db, 'rooms', r, 'live', uid, 'peers', user.uid);
+  const entry = { pc, stream, unsub: null, ref }; live.incoming.set(uid, entry); drawTiles();
+  try {
+    await deleteDoc(ref).catch(() => {});
+    await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
+    await setDoc(ref, { offer: pc.localDescription.sdp, ts: serverTimestamp() });
+    entry.unsub = onSnapshot(ref, s => { const a = s.data()?.answer; if (a && !pc.currentRemoteDescription) pc.setRemoteDescription({ type: 'answer', sdp: a }).catch(() => {}); }, () => {});
+    setTimeout(() => { if (live.incoming.get(uid) === entry && !pc.currentRemoteDescription) { flash('That stream didn’t answer. It may be full or just ended.'); unwatch(uid); } }, 20000);
+  } catch (e) { showError(e); unwatch(uid); }
+}
+function unwatch(uid) {
+  const e = live.incoming.get(uid);
+  if (e) { e.unsub?.(); e.pc.close(); deleteDoc(e.ref).catch(() => {}); live.incoming.delete(uid); }
+  live.watching = live.watching.filter(x => x !== uid); drawTiles();
+  if (!live.watching.length && !live.me && !live.popped) showBox(false);
+}
+
+// ---------- going live ----------
+let liveBeat = 0;
+async function goLive() {
+  if (!user || !profile) return signIn();
+  if (profile.banned) return flash('You can’t go live right now.');
+  if (!liveOK(room)) return flash('Live video isn’t available in Local. Pick Guest, a state, a city or a country room.');
+  if (!navigator.mediaDevices?.getUserMedia) return flash('Your browser can’t share a camera.');
+  if (!confirm('Go live with your camera and microphone in this room?\n\nEveryone in the room can watch. Follow the chat rules: no nudity, no one under 18, nothing violent or hateful. Streams can be reported and ended by moderators.')) return;
+  try { live.me = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24 } }, audio: true }); }
+  catch { return flash('Camera or microphone was blocked. Allow them for this site (icon by the address bar) and try again.'); }
+  const r = room, me = doc(db, 'rooms', r, 'live', user.uid);
+  try { await setDoc(me, { nick: profile.nick, ts: serverTimestamp() }); } catch (e) { stopLive(); return showError(e); }
+  live.liveRoom = r; showBox(true); drawTiles();
+  clearInterval(liveBeat); liveBeat = setInterval(() => setDoc(me, { nick: profile.nick, ts: serverTimestamp() }).catch(() => stopLive()), 30000);
+  // a moderator ending the stream (or a ban) removes my live entry: stop at once
+  live.unsubMe = onSnapshot(me, s => { if (!s.exists() && live.me && live.liveRoom === r) { stopLive(true); flash('Your stream was ended by a moderator.'); } }, () => {});
+  // answer each viewer who asks to watch
+  live.unsubPeers = onSnapshot(collection(db, 'rooms', r, 'live', user.uid, 'peers'), s => s.docChanges().forEach(async ch => {
+    const vid = ch.doc.id, d = ch.doc.data();
+    if (ch.type === 'removed') { live.viewers.get(vid)?.close(); live.viewers.delete(vid); return; }
+    if (ch.type !== 'added' || !d.offer || d.answer) return;
+    if (live.viewers.size >= LIVE_MAX_VIEWERS || blocked.has(vid)) { deleteDoc(ch.doc.ref).catch(() => {}); return; }
+    const pc = new RTCPeerConnection(ICE); live.viewers.set(vid, pc);
+    live.me.getTracks().forEach(t => pc.addTrack(t, live.me));
+    pc.onconnectionstatechange = () => { if (['failed', 'closed'].includes(pc.connectionState)) { pc.close(); live.viewers.delete(vid); deleteDoc(ch.doc.ref).catch(() => {}); } };
+    try {
+      await pc.setRemoteDescription({ type: 'offer', sdp: d.offer });
+      await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
+      await setDoc(ch.doc.ref, { answer: pc.localDescription.sdp }, { merge: true });
+    } catch { pc.close(); live.viewers.delete(vid); }
+  }), () => {});
+}
+async function stopLive(byMod) {
+  clearInterval(liveBeat); live.unsubMe?.(); live.unsubPeers?.(); live.unsubMe = live.unsubPeers = null;
+  live.me?.getTracks().forEach(t => t.stop()); live.me = null;
+  for (const pc of live.viewers.values()) pc.close(); live.viewers.clear();
+  if (!byMod && user && live.liveRoom) {
+    const r = live.liveRoom;
+    getDocs(collection(db, 'rooms', r, 'live', user.uid, 'peers')).then(s => s.forEach(d => deleteDoc(d.ref).catch(() => {}))).catch(() => {});
+    await deleteDoc(doc(db, 'rooms', r, 'live', user.uid)).catch(() => {});
+  }
+  live.liveRoom = null; drawTiles(); if (!live.watching.length && !live.popped) showBox(false);
+}
+addEventListener('pagehide', () => { if (live.me && user && live.liveRoom) deleteDoc(doc(db, 'rooms', live.liveRoom, 'live', user.uid)).catch(() => {}); });
+
+// ---------- who's in the room (People list) ----------
+function liveRoom(r) {
+  live.unsub.forEach(u => u()); live.unsub = [];
+  for (const id of [...live.watching]) unwatch(id);
+  if (live.me && live.liveRoom !== r) stopLive();
+  live.streams.clear(); live.counts = {};
+  lbar.hidden = !liveOK(r); if (!liveOK(r)) { showBox(false); return; }
+  live.unsub.push(onSnapshot(collection(db, 'rooms', r, 'live'), s => {
+    live.streams.clear();
+    s.forEach(d => { const x = d.data(), t = x.ts?.toMillis?.() ?? Date.now(); if (Date.now() - t < 90000 && !blocked.has(d.id)) live.streams.set(d.id, { nick: x.nick }); });
+    for (const id of [...live.watching]) if (!live.streams.has(id)) unwatch(id);   // their stream ended
+    drawTiles(); drawPeople();
+  }, () => {}));
+  live.unsub.push(onSnapshot(query(collection(db, 'presence'), where('room', '==', r), limit(300)), s => {
+    live.people = s.docs.filter(d => Date.now() - (d.data().ts?.toMillis?.() ?? Date.now()) < 150000).map(d => ({ uid: d.id, nick: d.data().nick || '' })); drawPeople();
+  }, () => {}));
+  drawTiles();
+}
+function liveCounts(msgs) {   // who's talking most: messages in the room's recent chat
+  live.counts = {}; live.nicks = live.nicks || {};
+  for (const m of msgs) { live.counts[m.uid] = (live.counts[m.uid] || 0) + 1; live.nicks[m.uid] = m.nick; }
+  drawPeople();
+}
+function drawPeople() {
+  const all = new Map();
+  for (const p of live.people || []) all.set(p.uid, p.nick || live.nicks?.[p.uid] || '');
+  for (const [id, s] of live.streams) all.set(id, s.nick);
+  if (user && profile && liveOK(room)) all.set(user.uid, profile.nick);
+  const rows = [...all].filter(([id]) => !blocked.has(id)).map(([id, nick]) => ({ id, nick: nick || 'Someone', live: live.streams.has(id) || (id === user?.uid && !!live.me), n: live.counts[id] || 0 }))
+    .sort((a, b) => (b.live - a.live) || (b.n - a.n) || a.nick.localeCompare(b.nick));
+  $('.gcl-p', lbar).textContent = rows.length ? `(${rows.length})` : '';
+  plist.innerHTML = rows.length ? rows.map(p => `<button type="button" class="gcl-row${p.live ? ' live' : ''}" data-uid="${esc(p.id)}" ${p.live && p.id !== user?.uid ? '' : 'disabled'}>
+      <span class="gcl-dot">${p.live ? '🔴' : '⚪'}</span><b>${esc(p.nick)}</b><i>#${tag(p.id)}</i>${p.id === user?.uid ? ' (you)' : ''}
+      <span class="gcl-msgs">${p.n ? `${p.n} msg${p.n > 1 ? 's' : ''}` : ''}${p.live ? ' · LIVE' : ''}</span></button>`).join('')
+    : '<p class="gcl-none">No one else is here right now.</p>';
+}
+
+// ---------- buttons ----------
+lbar.addEventListener('click', e => {
+  const b = e.target.closest('[data-l]'), row = e.target.closest('.gcl-row');
+  if (row && !row.disabled) { plist.hidden = true; return watch(row.dataset.uid); }
+  if (!b) return;
+  if (b.dataset.l === 'golive') return live.me ? stopLive() : goLive();
+  if (b.dataset.l === 'video') { const open = vbox.hidden || !vbox.classList.contains('down'); if (live.popped) return; showBox(open);
+    if (open && !live.watching.length && !live.me) { const first = [...live.streams.keys()].find(id => id !== user?.uid); if (first) watch(first); } return; }
+  if (b.dataset.l === 'people') { plist.hidden = !plist.hidden; drawPeople(); }
+});
+document.addEventListener('click', e => { if (!plist.hidden && !e.target.closest('.gcl')) plist.hidden = true; });
+vbox.addEventListener('click', async e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  const t = b.closest('.gcv-tile'), uid = t?.dataset.uid;
+  if (b.dataset.v === 'close') { if (live.popped) popOut(false); showBox(false); return; }
+  if (b.dataset.v === 'pop') return popOut(!live.popped);
+  if (b.dataset.v === 'stop') return stopLive();
+  if (b.dataset.v === 'unwatch') return unwatch(uid);
+  if (b.dataset.v === 'mute') { const v = $('video', t); v.muted = !v.muted; b.textContent = v.muted ? '🔇' : '🔊'; return; }
+  if (b.dataset.v === 'report') {
+    if (!user) return signIn();
+    const why = prompt('Why are you reporting this live stream? (nudity, under 18, violence, harassment, other)'); if (why == null) return;
+    await addDoc(collection(db, 'reports'), { room, msg: 'live-stream', uid, reporter: user.uid, why: ('[LIVE] ' + why).slice(0, 200), ts: serverTimestamp() }).catch(showError);
+    b.textContent = 'Reported'; b.disabled = true; return;
+  }
+  if (b.dataset.v === 'end' && isAdmin && confirm('End this person’s stream?')) {
+    getDocs(collection(db, 'rooms', room, 'live', uid, 'peers')).then(s => s.forEach(d => deleteDoc(d.ref).catch(() => {}))).catch(() => {});
+    await deleteDoc(doc(db, 'rooms', room, 'live', uid)).catch(showError);
+  }
+});
+// pop out: the video gets its own window (drag the top bar to move, the corner to resize); the chat slides back up
+function popOut(on) {
+  live.popped = on;
+  if (on) {
+    const r = vbox.getBoundingClientRect();
+    vbox.classList.remove('down'); document.body.append(vbox); vbox.classList.add('popped'); vbox.hidden = false;
+    const w = store.get('gs-live-popw', 560), cr = bar.getBoundingClientRect();
+    Object.assign(vbox.style, { width: w + 'px', left: Math.max(38, cr.left - w - 38) + 'px', top: Math.max(38, r.top) + 'px' });
+  } else {
+    vbox.classList.remove('popped'); vbox.removeAttribute('style'); lbar.after(vbox);
+    showBox(true);
+  }
+  $('[data-v=pop]', vbox).textContent = on ? '⤡' : '⤢';
+  $('[data-v=pop]', vbox).setAttribute('aria-label', on ? 'Put the video back in the chat' : 'Pop out the video');
+  vbox.querySelectorAll('video').forEach(v => v.play().catch(() => {}));
+}
+$('.gcv-bar', vbox).addEventListener('pointerdown', e => {
+  if (!live.popped || e.target.closest('button')) return;
+  const sx = e.clientX - vbox.offsetLeft, sy = e.clientY - vbox.offsetTop; e.currentTarget.setPointerCapture(e.pointerId);
+  const mv = ev => { vbox.style.left = Math.max(0, Math.min(innerWidth - 120, ev.clientX - sx)) + 'px'; vbox.style.top = Math.max(0, Math.min(innerHeight - 60, ev.clientY - sy)) + 'px'; };
+  e.currentTarget.addEventListener('pointermove', mv); e.currentTarget.addEventListener('pointerup', () => e.currentTarget.removeEventListener('pointermove', mv), { once: true });
+});
+$('.gcv-rs', vbox).addEventListener('pointerdown', e => {
+  if (!live.popped) return; e.preventDefault();
+  const h = e.currentTarget, sx = e.clientX, w0 = vbox.offsetWidth; h.setPointerCapture(e.pointerId);
+  const mv = ev => { vbox.style.width = Math.max(300, Math.min(innerWidth - 76, w0 + ev.clientX - sx)) + 'px'; };
+  h.addEventListener('pointermove', mv); h.addEventListener('pointerup', () => { h.removeEventListener('pointermove', mv); store.set('gs-live-popw', vbox.offsetWidth); }, { once: true });
+});
