@@ -651,7 +651,8 @@ for (const [n, m] of cfg.local.entries()) {
   }
   // + a YouTube search for "breaking news" + the country, newest first (last 3 days), so each country's bar
   // reaches 40: the US every refresh, 3 other countries in turn (about 400 quota units a refresh)
-  if (YT_KEY) {
+  // (turned off: the Breaking news bar is gone and these searches used up YouTube's free daily limit)
+  if (false && YT_KEY) {
     const BC = new URL('data/breaking-search.json', ROOT);
     let bc = {}; try { bc = JSON.parse(await readFile(BC, 'utf8')); } catch {}
     const order = Object.keys(countries).filter(c => c !== 'US').sort((a, b) => (bc[a]?.at || 0) - (bc[b]?.at || 0));

@@ -1129,8 +1129,8 @@ function render() {
     // takes its own stories nobody above has shown, then unused videos on the same subject.
     // Only a row that would still have fewer than MIN_ROW videos may repeat one.
     const gview = view === 'global';
-    topPicks = [];   // (the top row is now the Breaking news bar, so no story is taken out of the rows for it)
-    for (const o of []) {
+    topPicks = [];   // the Top stories row: one story per row, none repeated
+    for (const o of rows) {
       if (gview ? !o.code : o.added) continue;
       const st = o.stories.find(x => !used.has(x.id) && x.src !== 'article') || o.stories.find(x => !used.has(x.id));
       if (st) { used.add(st.id); topPicks.push({ ...st, where: o.name }); }
@@ -1225,18 +1225,10 @@ function render() {
     const g = view === 'global';
     const area = view === 'national' ? (cfg.countries[country]?.name || '') : (localSel?.label || '');
     // the Shorts row's picks were chosen above (one story per row, none repeated)
-    // the Breaking news bar: ONLY videos titled "breaking news", newest first, up to 40 - this place's first,
-    // then breaking news from elsewhere to fill it
-    if (view === 'local' && localSel && localSearch['L|top|' + localPlaceName()] === undefined && topic !== 'top') {   // the Local bar uses the city's top news search too
-      const key = 'L|top|' + localPlaceName(); localSearch[key] = null;
-      fetch((window.GS_CHAT_MONITOR || '') + '/topicsearch?local=1&topic=top&place=' + encodeURIComponent(localPlaceName()), { signal: AbortSignal.timeout(20000) })
-        .then(r => r.ok ? r.json() : { videos: [] }).catch(() => ({ videos: [] })).then(j => { localSearch[key] = (j.videos || []).filter(v => !noPlay.has(v.id)); render(); });
-    }
-    const bn = topBarFor();
-    const picks = bn.map(x => ({ ...x, where: '' }));
-    const nOut = new Set(bn.map(x => (x.outlet || '').toLowerCase())).size;
-    const h = 'Top news';
-    const sub = `The top story from ${nOut} different outlet${nOut === 1 ? '' : 's'}${g ? ' around the world' : ' in ' + esc(area)}`;
+    const picks = topPicks;
+    const h = special ? (g ? `Top ${label} around the world` : `Top ${label} in ${area}`) : g ? 'Top stories around the world' : `Latest from ${area}`;
+    const sub = special ? (g ? `The most-watched ${label.toLowerCase()} video today from each country, countries ranked by views today` : `The most-watched video today from each ${label.toLowerCase()} channel, ranked by views today`)
+      : g ? 'The newest story about each of the most talked-about countries, most talked-about first' : 'The newest story from each top outlet, ranked by traffic';
     if (picks.length) top = `
     <section class="row toprow" aria-label="${esc(h)}">
       <header><div><h2>${esc(h)}</h2><p>${sub}</p></div></header>
