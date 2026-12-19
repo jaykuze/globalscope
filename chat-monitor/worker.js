@@ -273,41 +273,45 @@ async function braveWeb(q, env, fs) {
   return out;
 }
 
-// Local page: videos for one tab's subject in one city or state (a web video search, kept for a day and shared)
+// Local page: videos for one tab's subject in one city or state (YouTube results of a web video search, kept a day and shared)
 async function localTopic(url, env, cors) {
 const out = o => new Response(JSON.stringify(o), { headers: { ...cors, 'content-type': 'application/json' } });
 const place = (url.searchParams.get('place') || '').replace(/[^\p{L}\p{N} ,.'-]/gu, '').trim().slice(0, 60), topic = url.searchParams.get('topic') || '';
-const Q = { top: 'local news', stocks: 'business economy news', tech: 'tech technology business news', sports: 'sports news highlights', entertainment: 'TV movies film news', music: 'local rappers artists music videos concerts', health: 'health news', women: 'women news', teens: 'kids family activities fun' };
+const Q = { top: 'news', stocks: 'business news', tech: 'tech news', sports: 'sports', entertainment: 'TV movies film', music: 'rapper music video', health: 'health news', women: 'women', teens: 'kids family fun', streamers: 'streamer', podcasts: 'podcast' };
+const T = { stocks: /\b(business|econom\w*|jobs?|compan(y|ies)|market|money|invest\w*|real estate|housing|homes?|banks?|tax(es)?|budget|automakers?|gm|ford|stellantis|startups?|deals?|prices?|layoffs?|hiring|restaurants?|stores?|retail|development|wages?|finance|financial)\b/i, tech: /\b(tech|technology|ai|artificial intelligence|startups?|software|apps?|robots?|robotics|ev|evs|electric vehicles?|chips?|cyber\w*|innovation|data cent(er|re)s?|internet|broadband|computers?|digital|engineers?|autonomous|self-driving)\b/i, sports: /\b(sports?|games?|team|wins?|beat|vs\.?|score|highlights?|nfl|nba|mlb|nhl|wnba|mls|ncaa|coach|players?|football|basketball|baseball|hockey|soccer|boxing|playoffs?|season|draft|athletes?|high school)\b/i, health: /\b(health\w*|hospitals?|doctors?|medical|medicine|flu|covid|clinics?|nurses?|disease|mental|wellness|fitness|patients?|cancer|vaccines?|care)\b/i, women: /\b(women|woman|female|girls?|ladies|lady|moms?|mothers?|she|her|sisters?|wife|daughters?|queen)\b/i, entertainment: /\b(tv|television|movies?|films?|shows?|actors?|actress|premiere|series|netflix|hbo|hulu|theat(er|re)|cinema|comedy|comedians?|celebrit\w*|hollywood|filming|festival)\b/i, music: /\b(music|songs?|rappers?|rap|official (music )?video|albums?|concerts?|singers?|bands?|hip ?hop|freestyle|cypher|r&b|gospel|jazz|dj|performs?|live performance)\b/i, teens: /\b(kids?|children|child|family|families|teens?|students?|schools?|youth|fun|camp|zoo|museum|park|holiday|santa)\b/i, streamers: /\b(stream(er|ers|ing)?|twitch|kick|live|gaming|gamer|irl)\b/i, podcasts: /\b(podcasts?|episode|ep\.? ?\d+|show|interview|talks?)\b/i };
 if (!place || !Q[topic] || !env.BRAVE_KEY) return out({ videos: [] });
 const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
-const doc = 'searchcache/loc2-' + (topic + '-' + place.toLowerCase()).replace(/[^a-z0-9]+/g, '-').slice(0, 90);
-const old = await fs.get(doc).catch(() => null);
-if (old && old.json && Date.now() - Date.parse(old.at) < 24 * 3600e3) return out(JSON.parse(old.json));
+const doc = 'searchcache/loc4-' + (topic + '-' + place.toLowerCase()).replace(/[^a-z0-9]+/g, '-').slice(0, 90);
+const old = await fs.get(doc).catch(() => null), oldRes = old && old.json ? JSON.parse(old.json) : null;
+if (oldRes && Date.now() - Date.parse(old.at) < (oldRes.videos.length >= 20 ? 24 : 3) * 3600e3) return out(oldRes);
 const cdoc = 'searchcache/_brave-' + new Date().toISOString().slice(0, 7);
-const c = await fs.get(cdoc).catch(() => null); const used = +(c && c.n) || 0;
-if (used >= 900) return out(old && old.json ? JSON.parse(old.json) : { videos: [] });
+const c = await fs.get(cdoc).catch(() => null); let used = +(c && c.n) || 0;
+if (used >= 900) return out(oldRes || { videos: [] });
 const city = place.split(',')[0].trim();
-const r = await fetch('https://api.search.brave.com/res/v1/videos/search?count=50&country=US&search_lang=en&spellcheck=0&freshness=pm&safesearch=' + (topic === 'teens' ? 'strict' : 'moderate') + '&q=' + encodeURIComponent(place + ' ' + Q[topic]), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } });
-await fs.patch(cdoc, { n: { integerValue: String(used + 1) } }).catch(() => {});
-if (!r.ok) return out({ videos: [] });
-const j = await r.json(), seen = new Set(), videos = [];
 const cityRe = new RegExp('(^|[^\\p{L}])' + city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^\\p{L}]|$)', 'iu');
 const adult = /\b(murder|shot|shooting|killed|dead|death|stabb|sex|rape|assault|arrest|drugs?|gun|crash|abuse)\b/i;
+const seen = new Set(), videos = [];
+const search = async fresh => {
+used++;
+const r = await fetch('https://api.search.brave.com/res/v1/videos/search?count=50&country=US&search_lang=en&spellcheck=0' + (fresh ? '&freshness=pm' : '') + '&safesearch=' + (topic === 'teens' ? 'strict' : 'moderate') + '&q=' + encodeURIComponent(city + ' ' + Q[topic] + ' site:youtube.com'), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } });
+if (!r.ok) return;
+const j = await r.json();
 for (const v of j.results || []) {
-const u = String(v.url || ''); let m, s = null;
-if ((m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/))) s = ['yt', m[1]];
-else if ((m = u.match(/dailymotion\.com\/video\/([a-z0-9]+)/i))) s = ['dm', m[1]];
-if (!s || seen.has(s[1])) continue;
-const title = String(v.title || '').replace(/\s*-\s*YouTube$/, ''), text = title + ' ' + (v.description || '');
+const m = String(v.url || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/);
+if (!m || seen.has(m[1])) continue;
+const title = String(v.title || '').replace(/\s*-\s*YouTube$/, ''), text = title + ' ' + (v.description || '') + ' ' + ((v.video && v.video.creator) || '');
 if (!cityRe.test(text)) continue;
+if (T[topic] && !T[topic].test(text)) continue;
 if (topic === 'teens' && adult.test(text)) continue;
-seen.add(s[1]);
-const views = +(v.video && v.video.views) || 0, date = v.page_age || '', age = date ? Math.max(1, (Date.now() - Date.parse(date)) / 864e5) : 30;
-videos.push({ src: s[0], id: s[1], title, outlet: (v.video && v.video.creator) || (v.meta_url && v.meta_url.hostname) || '', published: date, views, daily: Math.round(views / age), local: 1 });
+seen.add(m[1]);
+videos.push({ src: 'yt', id: m[1], title, outlet: (v.video && v.video.creator) || '', published: v.page_age || '', views: 0, daily: 0, local: 1 });
 }
-// view counts (and the real upload date) from YouTube: 1 unit of the daily allowance for up to 50 videos
-if (env.YT_KEY && videos.some(x => x.src === 'yt')) { try { const yr = await fetch('https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=' + videos.filter(x => x.src === 'yt').map(x => x.id).slice(0, 50).join(',') + '&key=' + env.YT_KEY); if (yr.ok) { const st = new Map(((await yr.json()).items || []).map(i => [i.id, i])); for (const x of videos) { const i = st.get(x.id); if (i) { x.views = +i.statistics.viewCount || 0; x.published = i.snippet.publishedAt; x.outlet = i.snippet.channelTitle; x.daily = Math.round(x.views / Math.max(1, (Date.now() - Date.parse(x.published)) / 864e5)); } } } } catch (e) {} }
-videos.sort((a, b) => b.views - a.views);
+};
+await search(true);
+if (videos.length < 30 && used < 900) await search(false);
+await fs.patch(cdoc, { n: { integerValue: String(used) } }).catch(() => {});
+if (env.YT_KEY && videos.length) { try { const yr = await fetch('https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=' + videos.slice(0, 50).map(x => x.id).join(',') + '&key=' + env.YT_KEY); if (yr.ok) { const st = new Map(((await yr.json()).items || []).map(i => [i.id, i])); for (const x of videos) { const i = st.get(x.id); if (i) { x.views = +i.statistics.viewCount || 0; x.published = i.snippet.publishedAt; x.outlet = i.snippet.channelTitle; x.daily = Math.round(x.views / Math.max(1, (Date.now() - Date.parse(x.published)) / 864e5)); } } } } catch (e) {} }
+videos.sort((a, b) => b.views - a.views || String(b.published).localeCompare(String(a.published)));
 const res = { place, topic, videos: videos.slice(0, 40) };
 await fs.patch(doc, { json: { stringValue: JSON.stringify(res) }, at: { stringValue: new Date().toISOString() } }).catch(() => {});
 return out(res);

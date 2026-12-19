@@ -937,8 +937,8 @@ const PLACE_ALIASES = {
   'Chicago|IL': ['Chicagoland'], 'Detroit|MI': ['Motor City'], 'Boston|MA': ['Beantown'], 'St. Louis|MO': ['Saint Louis', 'STL'],
 };
 let placeRe = null;
-// the tabs that get their own local video search (streamers, podcasts, video games, anime and DIY are the same everywhere)
-const LOCAL_Q = { top: 1, stocks: 1, tech: 1, sports: 1, entertainment: 1, music: 1, health: 1, women: 1, teens: 1 };
+// the tabs that get their own local video search (DIY, video games and anime are the same everywhere)
+const LOCAL_Q = { top: 1, stocks: 1, tech: 1, sports: 1, entertainment: 1, music: 1, health: 1, women: 1, teens: 1, streamers: 1, podcasts: 1 };
 const localSearch = {};
 function localPlaceName() {   // "Detroit, Michigan" (one city) or "Michigan" (a whole state)
   if (!localSel) return '';
