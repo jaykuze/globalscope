@@ -10,6 +10,16 @@ const FILE = new URL('./discovered.json', import.meta.url);
 export const CAT_TAB = { 20: 'games', 17: 'sports', 26: 'diy', 28: 'tech', 1: 'entertainment', 24: 'entertainment', 10: 'music', 25: 'news' };
 const GENRE_CODE = { 'Hip-Hop & Rap': 'hiphop', 'R&B & Soul': 'rnb', 'Country': 'country', 'Pop': 'pop', 'Latin': 'latin', 'Rock & Metal': 'rock', 'Electronic & Dance': 'edm', 'Gospel & Christian': 'gospel', 'Jazz & Blues': 'jazz' };
 const MIN_SEEN = 2, PER_TAB = 30;
+// channels YouTube files under the wrong category: { channel id: { tab it lands on: right tab, or null = leave off } }
+export const FIX_TAB = {
+  'UCBRUau-a6bXukycionJueyA': { diy: 'sports' },            // Inside The Rink - figure skating
+  'UCggglXd7JUKznOeUq9Xrc3A': { entertainment: null },      // Military Exposed Shorts - military clips, not TV/film
+  'UC2Sd7G1KpdUoaSAU5IFZfpA': { entertainment: null },      // Poznavalkin - meme shorts
+  'UCzkBz_xJGoNLr1Aj4yAtG4A': { entertainment: null },      // НОВЫЕ ШОРТЫ - meme shorts
+  'UCSZ-TizEjbapKRMhW7CQYVg': { entertainment: null },    // KMS | Кругомемы - meme shorts
+  'UCIuz4wTD8TP5FFtcUXC7YPw': { entertainment: null, diy: null },   // LolloRewind - streamer clips
+};
+const fixTab = (uc, t) => (FIX_TAB[uc] && t in FIX_TAB[uc]) ? FIX_TAB[uc][t] : t;
 
 export async function loadDiscovered() { try { return JSON.parse(await readFile(FILE, 'utf8')); } catch { return {}; } }
 
@@ -23,10 +33,11 @@ export function mergeDiscovered(cfg, disc) {
     for (const [tab, chans] of Object.entries(tabs)) {
       const best = Object.entries(chans).filter(([, v]) => v.n >= MIN_SEEN).sort((a, b) => b[1].n - a[1].n || b[1].views - a[1].views).slice(0, PER_TAB);
       for (const [uc, v] of best) {
+        const t = fixTab(uc, tab); if (!t) continue;
         if (have.has(uc.toLowerCase()) || names.has(String(v.name).toLowerCase())) continue;
         const entry = [v.name, 'youtube.com/channel/' + uc, uc];
-        if (tab === 'news') (c.outlets ||= []).push(entry);
-        else (c.topical ||= []).push([...entry, tab === 'music' && v.genre ? `music g:${v.genre}` : tab]);
+        if (t === 'news') (c.outlets ||= []).push(entry);
+        else (c.topical ||= []).push([...entry, t === 'music' && v.genre ? `music g:${v.genre}` : t]);
         have.add(uc.toLowerCase()); n++;
       }
     }
@@ -44,6 +55,7 @@ export async function recordDiscovered(charts, chanCountry, genreOf) {
         if (!v.ch || chanCountry[v.ch] !== code) continue;   // only channels that say they're from this country
         let t = tab;
         if ((+cat === 27 || +cat === 1) && v.kids) t = 'teens';   // made-for-kids education / animation channels
+        t = fixTab(v.ch, t);
         if (!t) continue;
         const slot = ((disc[code] ||= {})[t] ||= {});
         const e = slot[v.ch] ||= { name: v.outlet, n: 0, views: 0, last: 0 };
