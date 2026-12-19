@@ -16,7 +16,7 @@
     { sel: '#topstories', text: () => `<b>Top stories</b>: one top video from each place, best first.` },
     { sel: '#rows section.row', text: () => `Each row is a country or outlet, ranked by today's views. ${phone() ? 'Swipe a row sideways' : 'Use the ‹ › arrows'} for more videos.` },
     { sel: '#rows .card[data-id]', text: () => `${tap()} any video to play it in the <b>pop-out player</b>. Prev / Next move through the row.` },
-    { sel: '.gchat-tab', text: () => `<b>Chat</b>: talk in Guest, Local, state and country rooms, and <b>go live</b> on camera. ${phone() ? 'Swipe the chat right to hide it, and in from the right edge to bring it back.' : 'Close it any time with ✕.'}` },
+    { sel: '.gchat-tab, html.gchat-open .gchat', text: () => `<b>Chat</b>: talk in Guest, Local, state and country rooms, and <b>go live</b> on camera. ${phone() ? 'Swipe the chat right to hide it, and in from the right edge to bring it back.' : 'Close it any time with ✕.'}` },
     { sel: '.gticker', text: () => `New chat messages scroll by down here.` },
     { sel: '.gfb-btn', text: () => `Tell us what to fix or add with <b>Feedback</b>. That's it, enjoy!` },
   ];
@@ -82,7 +82,7 @@
     tip.querySelector('.gtour-n').textContent = `${i + 1} of ${steps.length}`;
     tip.querySelector('.gtour-back').hidden = i === 0;
     tip.querySelector('.gtour-next').textContent = i === steps.length - 1 ? 'Done' : 'Next';
-    const fixed = getComputedStyle(el).position === 'fixed' || el.closest('.gchat-tab,.gticker,.gfb-btn');
+    const fixed = getComputedStyle(el).position === 'fixed' || el.closest('.gchat-tab,.gchat,.gticker,.gfb-btn');
     if (!fixed) { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 160) scrollTo({ top: scrollY + r.top - Math.max(80, innerHeight * 0.22), behavior: 'smooth' }); }
     setTimeout(() => { place(); hand.classList.remove('tap'); setTimeout(() => { hand.classList.add('tap'); }, 900); }, fixed ? 0 : 450);
     const bar = tip.querySelector('.gtour-bar i'); bar.style.transition = 'none'; bar.style.width = '0';
