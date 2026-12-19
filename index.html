@@ -937,6 +937,18 @@ const PLACE_ALIASES = {
   'Chicago|IL': ['Chicagoland'], 'Detroit|MI': ['Motor City'], 'Boston|MA': ['Beantown'], 'St. Louis|MO': ['Saint Louis', 'STL'],
 };
 let placeRe = null;
+// the tabs that get their own local video search (streamers, podcasts, video games, anime and DIY are the same everywhere)
+const LOCAL_Q = { top: 1, stocks: 1, tech: 1, sports: 1, entertainment: 1, music: 1, health: 1, women: 1, teens: 1 };
+const localSearch = {};
+function localPlaceName() {   // "Detroit, Michigan" (one city) or "Michigan" (a whole state)
+  if (!localSel) return '';
+  const ids = localSel.pick ? [localSel.pick] : localSel.ids || [];
+  const ms = ids.map(id => cfg.local.find(m => marketId(m) === id)).filter(Boolean);
+  if (ms.length === 1) return ms[0].state === 'DC' ? 'Washington, D.C.' : `${ms[0].city}, ${STATES[ms[0].state] || ms[0].state}`;
+  const st = [...new Set(ms.map(m => m.state))];
+  if (st.length === 1) return STATES[st[0]] || st[0];
+  return String(localSel.label || '').replace(/\b([A-Z]{2})\b/g, (m, a) => STATES[a] || a);
+}
 const PLACE_TABS = new Set(['entertainment', 'women', 'teens']);
 const ENT_RE = /\b(concerts?|tours?|festivals?|live music|performs?|performance|singers?|rappers?|bands?|music|albums?|songs?|musicals?|theat(er|re)|broadway|comedy|comedians?|awards?|grammys?|oscars?|emmys?|premiere|movies?|films?|cinema|tv shows?|series|celebrit\w*)\b/i;
 function localPlaceRe() {
@@ -1015,6 +1027,21 @@ function render() {
         all.sort((a, b) => (b.daily || 0) - (a.daily || 0));
         base = [...outlets.filter(o => o.viral), { id: 'mostwatched', mixed: true, name: `Most watched on YouTube today in ${area}`, domain: 'youtube.com', topical: ['social'], stories: all.slice(0, 40) }, ...base.filter(o => !o.viral)];
       }
+    }
+  }
+  // Local page: a video search for this tab's subject in the chosen city or state (searched the first time
+  // anyone opens it, then kept for a day on the Global Scope server and shared with everyone)
+  if (view === 'local' && localSel && LOCAL_Q[topic]) {
+    const place = localPlaceName(), key = topic + '|' + place, got = localSearch[key];
+    if (got === undefined) {
+      localSearch[key] = null;
+      fetch((window.GS_CHAT_MONITOR || '') + '/localtopic?topic=' + encodeURIComponent(topic) + '&place=' + encodeURIComponent(place), { signal: AbortSignal.timeout(20000) })
+        .then(r => r.ok ? r.json() : { videos: [] }).catch(() => ({ videos: [] }))
+        .then(j => { localSearch[key] = (j.videos || []).filter(v => !noPlay.has(v.id)); if (topic + '|' + localPlaceName() === key) render(); });
+    } else if (got && got.length) {
+      const name = `${TOPICS.find(t => t[0] === topic)[1]} in ${place}`;
+      base = [{ id: 'lsearch-' + topic, mixed: true, ownPlace: true, first: true, order: -2, name, domain: 'youtube.com', ...(topic === 'top' ? {} : { topical: [topic] }),
+        topicDaily: got.reduce((t, x) => t + (x.daily || 0), 0), channels: [...new Set(got.map(x => x.outlet).filter(Boolean))], stories: got }, ...base];
     }
   }
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
