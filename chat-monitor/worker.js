@@ -166,7 +166,7 @@ async function ytSearch(url, env, cors) {
   const q = (url.searchParams.get('q') || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 100);
   if (!q || !env.YT_KEY) return out({ top: [], news: [] });
   const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
-  const doc = 'searchcache/v8-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
+  const doc = 'searchcache/v9-' + (q.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'x');
   const old = await fs.get(doc).catch(() => null);
   if (old && old.json && Date.now() - Date.parse(old.at) < 6 * 3600e3) return out(JSON.parse(old.json));
   let failed = false;
@@ -254,7 +254,7 @@ async function braveWeb(q, env, fs) {
   const cdoc = 'searchcache/_brave-' + new Date().toISOString().slice(0, 7);
   const c = await fs.get(cdoc).catch(() => null); const used = +(c && c.n) || 0;
   if (used >= 900) return [];
-  const r = await fetch('https://api.search.brave.com/res/v1/videos/search?count=20&country=US&search_lang=en&safesearch=moderate&spellcheck=0&q=' + encodeURIComponent(q), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } });
+  const r = await fetch('https://api.search.brave.com/res/v1/videos/search?count=50&country=US&search_lang=en&safesearch=moderate&spellcheck=0&q=' + encodeURIComponent(q), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } });
   await fs.patch(cdoc, { n: { integerValue: String(used + 1) } }).catch(() => {});
   if (!r.ok) return [];
   const j = await r.json(), out = [];
@@ -267,7 +267,7 @@ async function braveWeb(q, env, fs) {
     else if ((m = u.match(/(?:x|twitter)\.com\/[^/]+\/status\/(\d+)/))) s = ['x', m[1]];
     else if (/facebook\.com\/.+\/videos?\//.test(u) || /fb\.watch/.test(u)) s = ['fb', u];
     if (s) out.push({ src: s[0], id: s[1], url: u, title: v.title, outlet: (v.video && v.video.creator) || (v.meta_url && v.meta_url.hostname) || '', date: v.page_age || v.age || '' });
-    if (out.length >= 12) break;
+    if (out.length >= 39) break;
   }
   return out;
 }
