@@ -22,6 +22,7 @@
     { sel: '.gfb-btn', text: () => `Tell us what to fix or add with <b>Feedback</b>. That's it, enjoy!` },
   ];
 
+  STEPS.forEach((s, n) => { s.v = n; });   // each step's recorded narration: voice/tour-<n>-<d|p>.mp3
   const css = document.createElement('style');
   css.textContent = `
 .gtour-btn{position:fixed;right:12px;top:12px;z-index:28;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(10,15,34,.85);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}
@@ -38,6 +39,7 @@
 .gtour-n{flex:1;color:#8890a6;font-size:12px}
 .gtour-row button{padding:7px 12px;border-radius:9px;border:0;font:600 13px system-ui,sans-serif;cursor:pointer;background:#253055;color:#fff}
 .gtour-row .gtour-next{background:#e0245e}
+.gtour-row .gtour-voice{padding:7px 9px;background:transparent;border:1px solid rgba(255,255,255,.2)}
 .gtour-bar{height:3px;margin:8px -14px -10px;border-radius:0 0 14px 14px;background:rgba(255,255,255,.08);overflow:hidden}
 .gtour-bar i{display:block;height:100%;width:0;background:#e0245e}
 .gtour-offer{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:69;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:999px;background:#0b1128;color:#fff;border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 30px rgba(0,0,0,.6);font:600 14px system-ui,sans-serif;white-space:nowrap}
@@ -49,12 +51,18 @@
   hand.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M5 2l14 11-6.2.9 3.6 7.2-2.7 1.3-3.6-7.2L5 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   const shade = document.createElement('div'); shade.className = 'gtour-shade'; shade.hidden = true;
   const tip = document.createElement('div'); tip.className = 'gtour-tip'; tip.hidden = true; tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-live', 'polite');
-  tip.innerHTML = '<p></p><div class="gtour-row"><span class="gtour-n"></span><button type="button" class="gtour-skip">Skip</button><button type="button" class="gtour-back">Back</button><button type="button" class="gtour-next">Next</button></div><div class="gtour-bar"><i></i></div>';
+  tip.innerHTML = '<p></p><div class="gtour-row"><span class="gtour-n"></span><button type="button" class="gtour-voice" aria-label="Turn the narration off">🔊</button><button type="button" class="gtour-skip">Skip</button><button type="button" class="gtour-back">Back</button><button type="button" class="gtour-next">Next</button></div><div class="gtour-bar"><i></i></div>';
   const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'gtour-btn'; btn.innerHTML = '<b>?</b>Tour'; btn.setAttribute('aria-label', 'Take a quick tour of Global Scope');
   document.body.append(shade, hand, tip, btn);
 
   let steps = [], i = 0, timer = 0, raf = 0, hx = innerWidth / 2, hy = innerHeight - 60;
-  const DWELL = 5200;
+  const DWELL = 7000;   // how long each step stays when the narration is off (a little slower than before)
+  // narration: a soft, natural woman's voice reading each step (recorded files, so it sounds the same on every device)
+  const voice = new Audio(); voice.preload = 'auto';
+  let voiceOn = store.get('gs-tour-voice') !== '0';
+  const vfile = s => `voice/tour-${s.v}-${phone() ? 'p' : 'd'}.mp3?v=1`;
+  const music = d => { try { if (typeof sound !== 'undefined' && sound.duck) sound.duck(d); } catch {} };   // background music quieter while she talks
+  const setVoiceBtn = () => { const b = tip.querySelector('.gtour-voice'); b.textContent = voiceOn ? '🔊' : '🔇'; b.setAttribute('aria-label', voiceOn ? 'Turn the narration off' : 'Turn the narration on'); };
   const visible = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== 'hidden'; };
   const find = s => [...document.querySelectorAll(s.sel)].find(visible);
 
@@ -88,8 +96,18 @@
     if (!fixed) { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 160) scrollTo({ top: scrollY + r.top - Math.max(80, innerHeight * 0.22), behavior: 'smooth' }); }
     setTimeout(() => { place(); hand.classList.remove('tap'); setTimeout(() => { hand.classList.add('tap'); }, 900); }, fixed ? 0 : 450);
     const bar = tip.querySelector('.gtour-bar i'); bar.style.transition = 'none'; bar.style.width = '0';
-    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${DWELL}ms linear`; bar.style.width = '100%'; }));
-    timer = setTimeout(() => go(i + 1), DWELL + 450);
+    const runBar = ms => requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${ms}ms linear`; bar.style.width = '100%'; }));
+    const silent = () => { runBar(DWELL); timer = setTimeout(() => go(i + 1), DWELL + 450); };
+    voice.pause(); voice.onended = null;
+    if (!voiceOn) return silent();
+    // she reads the step; the tour moves on a moment after she finishes
+    const me = i; voice.src = vfile(s);
+    voice.onloadedmetadata = () => { if (me === i) runBar(Math.max(4000, (voice.duration || 6) * 1000 + 1500)); };
+    voice.onended = () => { if (me === i) timer = setTimeout(() => go(i + 1), 1500); };
+    voice.onerror = () => { if (me === i) silent(); };
+    music(true);
+    voice.play().catch(() => { if (me === i) silent(); });   // (a browser that won't play sound yet: the tour just runs silently)
+    const nx = steps[i + 1]; if (nx) { const pre = new Audio(); pre.preload = 'auto'; pre.src = vfile(nx); }
   }
   function start() {
     store.set('gs-tour-seen', '1'); offer?.remove();
@@ -97,13 +115,14 @@
     steps = STEPS.filter(s => find(s));
     if (!steps.length) return;
     document.documentElement.classList.add('gtour-on');
-    shade.hidden = hand.hidden = tip.hidden = false;
+    shade.hidden = hand.hidden = tip.hidden = false; setVoiceBtn();
     hand.style.transition = 'none'; hand.style.transform = `translate(${innerWidth / 2}px,${innerHeight - 60}px)`;
     requestAnimationFrame(() => { hand.style.transition = ''; go(0); });
     addEventListener('scroll', follow, { passive: true }); addEventListener('resize', follow);
   }
   function end() {
-    clearTimeout(timer); document.documentElement.classList.remove('gtour-on');
+    clearTimeout(timer); voice.pause(); voice.onended = null; music(false);
+    document.documentElement.classList.remove('gtour-on');
     shade.hidden = hand.hidden = tip.hidden = true;
     removeEventListener('scroll', follow); removeEventListener('resize', follow);
     scrollTo({ top: 0, behavior: 'smooth' });   // back to the top of the page, to start fresh
@@ -112,6 +131,7 @@
   tip.querySelector('.gtour-next').onclick = () => go(i + 1);
   tip.querySelector('.gtour-back').onclick = () => go(i - 1);
   tip.querySelector('.gtour-skip').onclick = end;
+  tip.querySelector('.gtour-voice').onclick = () => { voiceOn = !voiceOn; store.set('gs-tour-voice', voiceOn ? '1' : '0'); setVoiceBtn(); if (!voiceOn) music(false); go(i); };
   addEventListener('keydown', e => { if (tip.hidden) return; if (e.key === 'Escape') end(); else if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); });
   window.GS_TOUR = start;
 
