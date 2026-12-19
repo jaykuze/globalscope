@@ -884,7 +884,7 @@ const TOPICS = [
   ['diy', 'DIY', /\b(diy|do-it-yourself|how to|how-to|life hacks?|home improvement|renovat\w*|remodel\w*|repairs?|garden\w*|crafts?|woodworking|decor\w*|cleaning|organiz\w*|recipes?|cooking|build your own|make your own|step-by-step|tutorial)\b/i],
   ['sports', 'Sports', /\b(sports?|football|soccer|nfl|nba|mlb|nhl|wnba|ncaa|premier league|champions league|world cup|olympic\w*|tennis|golf|f1|formula 1|grand prix|boxing|ufc|cricket|rugby|baseball|basketball|hockey|athletes?|head coach|quarterback|touchdown|playoffs?|tournament\w*|championship\w*|super bowl|fifa|uefa|fußball|bundesliga|fútbol|futebol|calcio|liga|sepak bola)\b/i],
   ['music', 'Music', /\b(music|musicians?|singers?|rappers?|rap|hip-?hop|r&b|pop stars?|k-?pop|albums?|songs?|music videos?|official video|official audio|lyrics?|concerts?|world tour|concert tour|music festivals?|live performance|tiny desk|grammys?|billboard|music charts?|spotify|vevo|dj|rock band|boy band|country music|afrobeats?|reggaeton|latin music|bts|blackpink|taylor swift|beyonc[eé]|drake)\b/i],
-  ['entertainment', 'Entertainment', /\b(entertainment|celebrit\w*|movies?|films?|hollywood|bollywood|nollywood|box office|oscars?|grammys?|emmys?|golden globes?|netflix|disney\+?|hbo|tv shows?|tv series|movie trailer|official trailer|premiere|red carpet|actors?|actress\w*|singers?|rappers?|pop stars?|k-?pop|albums?|concerts?|music videos?|songs?|billboard|taylor swift|beyonc[eé]|comedians?|late night|reality tv)\b/i],
+  ['entertainment', 'Entertainment', /\b(movies?|films?|cinema|box office|trailers?|teaser|tv shows?|tv series|series|season \d+|episodes?|premiere|sitcom|k-?drama|drama series|telenovela|soap opera|netflix|hbo|disney\+?|prime video|hulu|apple tv\+?|peacock|paramount\+?|hollywood|bollywood|nollywood|tollywood|actors?|actress\w*|the cast|director|oscars?|emmys?|golden globes?|baftas?|cannes|sundance|red carpet|official clip|behind the scenes|late night|tonight show|película|pelicula|serie|temporada|capítulo|filme|novela|kino|staffel|folge|série|épisode|saison|dizi|bölüm|sinetron|drakor)\b|映画|ドラマ|드라마|영화|电影|电视剧|फ़िल्म|फिल्म|सीरियल|فيلم|مسلسل|фильм|сериал/i],   // TV and movies only
   ['streamers', 'Streamers', /\b(streamers?|livestreamers?|twitch|kick\.com|kick stream|stream highlights?|irl stream|kai cenat|ishowspeed|xqc|pokimane|ludwig|valkyrae|jynxzi|duke dennis|agent ?00|caseoh|shroud|timthetatman|hasanabi|adin ross|fanum|nickmercs)\b/i],
   ['podcasts', 'Podcasts', /\b(podcasts?|full episodes?|episode \d+|ep\.? ?\d+)\b/i],
   ['games', 'Video games', /\b(video ?games?|gaming|gamers?|gameplay|playstation|ps5|xbox|nintendo|switch 2|steam deck|steam sale|pc gaming|esports|e-sports|fortnite|minecraft|roblox|call of duty|gta|game awards|game trailer|gameplay trailer)\b/i],
@@ -927,7 +927,7 @@ const STRONG = {
 };
 const POLITICS = /\b(trump|biden|kamala|vance|obama|putin|zelensk\w*|netanyahu|congress|senate|senators?|elections?|campaign(s|ing)?|democrats?|republicans?|gop|white house|parliament|prime minister|presidential|lawmakers?|impeach\w*|midterms?|ballot|maga|ukrain\w*|ucrani\w*|ucr[âa]ni\w*|gaza|hamas|hezbollah|nato|otan|senado|parlament\w*|congreso|congresso|elecci[oó]n\w*|elei[çc][õo]\w*|wahlkampf|[ée]lections?|bundestag)\b|ウクライナ|우크라이나|乌克兰|烏克蘭|украин|путин|зеленск|выбор|選挙|선거|选举/i;
 const CRIME = /\b(shooting|shot dead|gunman|gunfire|killed|killing|murder\w*|homicide|stabb\w*|arrested|charged with|police chase|manhunt|kidnap\w*|assault\w*|rape|missiles?|airstrikes?|bombing|terror\w*|massacre|hostages?|deadly|asesinat\w*|homicidio|assassinat\w*|getötet|ermordet)\b|убит|убийств|殺害|살해|谋杀/i;
-const MIXES = { entertainment: ['music', 'anime', 'games'], streamers: '*', games: ['streamers', 'anime', 'tech', 'sports'], anime: ['games'], tech: ['games', 'stocks'], stocks: ['tech'], diy: ['tech'], health: ['sports'], women: '*', teens: '*', podcasts: '*' };
+const MIXES = { entertainment: [], streamers: '*', games: ['streamers', 'anime', 'tech', 'sports'], anime: ['games'], tech: ['games', 'stocks'], stocks: ['tech'], diy: ['tech'], health: ['sports'], women: '*', teens: '*', podcasts: '*' };
 function offTopic(s, t = topic) {
   if (t === 'top' || t === 'live' || t === 'podcasts') return false;
   const title = String(s.title || ''), re = (TOPICS.find(x => x[0] === t) || [])[2];
@@ -940,7 +940,11 @@ function offTopic(s, t = topic) {
 }
 // does a video belong in this row on this tab? subject channels' own videos only need to pass the strict check;
 // newsrooms', searches' and outlets' videos must also be about the subject
-const fitsRow = (o, x) => o.topical && !o.strict ? !offTopic(x) : inTopic(x);
+// Entertainment is TV and movies only: a channel's video counts if its title is about a film or a show, or the
+// channel is a studio, streaming service or TV network
+const ENT_TRUST = /\b(netflix|hbo|max|youku|iqiyi|viu|wetv|mango tv|tencent video|zee5|hotstar|jiocinema|sonyliv|hoichoi|shemaroo|globoplay|vix|rtve|antena 3|atresplayer|movistar|crave|stan|showtime|starz|amc|fx|bravo|tlc|bet|mtv|disney|pixar|marvel|lucasfilm|prime video|amazon mgm|hulu|apple tv|peacock|paramount|warner bros|universal pictures|sony pictures|lionsgate|a24|20th century|focus features|neon|movieclips|rotten tomatoes|fandango|imdb|trailers?|tonight show|late show|late night|jimmy kimmel|saturday night live|snl|the daily show|graham norton|bbc one|bbc three|itv|channel 4|nbc|abc|cbs|fox|tv|televisi[oó]n|television|telemundo|univision|televisa|globo|caracol|rcn|kanal|canal|rtl|zdf|ard|npo|mediaset|rai|tf1|france\.tv|tv asahi|fuji|nippon|kbs|mbc|sbs|jtbc|tvn|star plus|zee|sony entertainment|colors|showmax|movies?|films?|cinema|studios?)\b/i;
+const fitsRow = (o, x) => topic === 'entertainment' && !inTopic(x) && !ENT_TRUST.test(String(x.outlet || o.name || '')) ? false
+  : o.topical && !o.strict ? !offTopic(x) : inTopic(x);
 $('topics').innerHTML = TOPICS.map(([id, label]) => `<button type="button" data-topic="${id}" aria-pressed="${id === topic}">${label}</button>`).join('');
 $('topics').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1118,7 +1122,7 @@ function render() {
       base = [...outlets, ...(view === 'local' && !onlyLocal ? localNational || [] : [])]
         .filter(o => hasTopic(o, topic) && !seenDom.has(o.domain) && seenDom.add(o.domain));
       if (!onlyLocal) base.push(...(socialHere() ? tgRows || [] : []).filter(o => o.topical.includes(topic)));
-      if (topic === 'entertainment' && view === 'local' && localSel) {
+      if (false && topic === 'entertainment' && view === 'local' && localSel) {   // (Entertainment is TV and movies only now: no concerts row)
         const seenE = new Set(), ent = [];
         for (const o of outlets) if (!o.viral && !o.topical) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seenE.has(x.id) && ENT_RE.test(`${x.title} ${x.desc || ''}`)) { seenE.add(x.id); ent.push({ ...x, outlet: x.outlet || o.name }); }
         ent.sort((a, b) => (b.daily || 0) - (a.daily || 0));

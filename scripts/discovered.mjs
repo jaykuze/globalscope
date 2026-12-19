@@ -7,7 +7,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const FILE = new URL('./discovered.json', import.meta.url);
-export const CAT_TAB = { 20: 'games', 17: 'sports', 26: 'diy', 28: 'tech', 24: 'entertainment', 23: 'entertainment', 10: 'music', 25: 'news' };
+export const CAT_TAB = { 20: 'games', 17: 'sports', 26: 'diy', 28: 'tech', 1: 'entertainment', 24: 'entertainment', 10: 'music', 25: 'news' };
 const GENRE_CODE = { 'Hip-Hop & Rap': 'hiphop', 'R&B & Soul': 'rnb', 'Country': 'country', 'Pop': 'pop', 'Latin': 'latin', 'Rock & Metal': 'rock', 'Electronic & Dance': 'edm', 'Gospel & Christian': 'gospel', 'Jazz & Blues': 'jazz' };
 const MIN_SEEN = 2, PER_TAB = 30;
 
