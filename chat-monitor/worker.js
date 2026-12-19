@@ -207,7 +207,7 @@ async function braveSocial(q, env, fs, words) {
   const c = await fs.get(cdoc).catch(() => null); let used = +(c && c.n) || 0;
   if (used >= 900) return [];
   const dbg = [];
-  const call = async site => { used++; const r = await fetch('https://api.search.brave.com/res/v1/' + (/tiktok|instagram/.test(site) ? 'web' : 'videos') + '/search?count=20&country=US&search_lang=en&safesearch=moderate&q=' + encodeURIComponent(q + ' site:' + site), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } }); const j = r.ok ? await r.json() : { results: [], e: (await r.text()).slice(0, 160) }; dbg.push(site + ':' + r.status + ':' + (j.results || []).length + (j.e ? ':' + j.e : '')); return j.results || (j.web && j.web.results) || []; };
+  const call = async site => { used++; const r = await fetch('https://api.search.brave.com/res/v1/' + (/tiktok|instagram/.test(site) ? 'web' : 'videos') + '/search?count=20&country=US&search_lang=en&safesearch=moderate&spellcheck=0&q=' + encodeURIComponent(q + ' site:' + site), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } }); const j = r.ok ? await r.json() : { results: [], e: (await r.text()).slice(0, 160) }; dbg.push(site + ':' + r.status + ':' + (j.results || []).length + (j.e ? ':' + j.e : '')); return j.results || (j.web && j.web.results) || []; };
   const plat = u => { u = String(u || ''); let m; if ((m = u.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/))) return ['tiktok', m[1]]; if ((m = u.match(/instagram\.com\/(?:[^/]+\/)?(?:reels?|p|tv)\/([\w-]+)/))) return ['ig', m[1]]; if ((m = u.match(/(?:x|twitter)\.com\/[^/]+\/status\/(\d+)/))) return ['x', m[1]]; if (/facebook\.com\/.*(videos|watch|reel|share\/v)/.test(u)) return ['fb', u]; return null; };
   const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
   const ok = t => { if (!words.length) return true; const n = nm(t); return words.filter(w => n.includes(w.slice(0, Math.max(4, w.length - 1)))).length >= Math.ceil(words.length / 2); };
@@ -254,7 +254,7 @@ async function braveWeb(q, env, fs) {
   const cdoc = 'searchcache/_brave-' + new Date().toISOString().slice(0, 7);
   const c = await fs.get(cdoc).catch(() => null); const used = +(c && c.n) || 0;
   if (used >= 900) return [];
-  const r = await fetch('https://api.search.brave.com/res/v1/videos/search?count=20&country=US&search_lang=en&safesearch=moderate&q=' + encodeURIComponent(q), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } });
+  const r = await fetch('https://api.search.brave.com/res/v1/videos/search?count=20&country=US&search_lang=en&safesearch=moderate&spellcheck=0&q=' + encodeURIComponent(q), { headers: { 'X-Subscription-Token': env.BRAVE_KEY, accept: 'application/json' } });
   await fs.patch(cdoc, { n: { integerValue: String(used + 1) } }).catch(() => {});
   if (!r.ok) return [];
   const j = await r.json(), out = [];
