@@ -1748,7 +1748,10 @@ const main = {
         }
         if (!pane.id) return;
         const v = [...(this.queues || []).flat(), ...(this.list || [])].find(x => x && x.id === pane.id);
-        pop.show(el, { id: pane.id, start: t, title: v?.title || pane.title || '' });
+        // Previous / Next in the large player: this video, then the top videos after it (each one once)
+        const seen = new Set([pane.id]), more = [...(this.queues?.[n] || []), ...(this.list || [])].filter(x => x && x.id && (!x.src || x.src === 'yt') && !noPlay.has(x.id) && !seen.has(x.id) && seen.add(x.id));
+        const first = { ...(v || {}), id: pane.id, title: v?.title || pane.title || '' };
+        pop.show(el, { id: pane.id, start: t, title: first.title, list: [first, ...more] });
       });
       this.panes.push(pane);
       this.load(pane, this.pick(pane));
@@ -2651,7 +2654,7 @@ const pop = {
     if (this.plist) {   // a search: the picked video first, then the rest of the 39 in order
       const i = this.pi + dir;
       if (i < 0) return;
-      if (i >= this.plist.length) { this.hide(); main.restartSearch(); return; }   // all played: back to the three, starting the list over
+      if (i >= this.plist.length) { this.hide(); if (main.search) main.restartSearch(); return; }   // all played: back to the three, starting the list over
       this.pi = i; this.ended = true;
       const v = this.plist[i], box = this.el.querySelector('.popvid'); box.classList.add('fading');
       setTimeout(() => { if (this.open && this.plist) this.loadMedia(this.card, { id: v.id, title: v.title || '', v }); }, 600);
