@@ -136,7 +136,18 @@ html.hs-min .tagline,html.hs-min #updated{display:none}
 .pane.badge .ppop,.ppop:focus-visible{opacity:1;visibility:visible;transition:opacity .2s}
 .pane.badge .ponair{opacity:1;visibility:visible;transition:opacity .2s}
 .trio .pctl{border-radius:0}
-@media(max-width:700px){.trio .panes{grid-template-columns:repeat(3,86%);overflow-x:auto;scroll-snap-type:x mandatory}.pane{scroll-snap-align:start}}
+/* phones: one big video at a time, the full width of the screen (the middle one first); swipe for the other two */
+@media(max-width:700px){.trio .panes{grid-template-columns:repeat(3,100%);gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.trio .panes::-webkit-scrollbar{display:none}.pane{scroll-snap-align:center;scroll-snap-stop:always}}
+.pswipe{display:none}
+@media(max-width:700px){
+  .pswipe{display:block;position:absolute;top:50%;z-index:6;width:34px;height:34px;margin-top:-17px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 22px/34px system-ui,sans-serif;text-align:center;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5);animation:pnudge 1.6s ease-in-out 2}
+  .pswipe.l{left:6px}.pswipe.r{right:6px}
+  .pdots{display:flex;justify-content:center;gap:7px;padding:6px 0 2px;background:#000}
+  .pdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .2s,transform .2s}
+  .pdots i.on{background:#fff;transform:scale(1.25)}
+}
+@media(min-width:701px){.pdots{display:none}}
+@keyframes pnudge{50%{transform:translateX(var(--nx,0))}}.pswipe.l{--nx:-4px}.pswipe.r{--nx:4px}
 .padslot{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#2a2f45,#0b0e1a);display:grid;place-items:center;text-align:center;padding:20px}
 .padslot[hidden]{display:none}
 /* the 15-second commercial in the ad break */
@@ -219,9 +230,15 @@ html.hs-min .tagline,html.hs-min #updated{display:none}
 .popsrc{position:relative}.popsrc::after{content:'';position:absolute;inset:0;background:#000;z-index:6;border-radius:inherit;pointer-events:none}
 .pctl button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(10,12,20,.5);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
 .pctl button:hover,.pctl button:focus-visible{background:rgba(10,12,20,.85)}
+/* phones: the five buttons share the width evenly and the words always fit inside the ovals */
+@media(max-width:700px){.pctl{gap:5px;padding:5px 6px}.pctl button{flex:1 1 0;min-width:0;padding:0 4px;font-size:clamp(10px,3.1vw,13px);letter-spacing:-.01em;overflow:hidden;text-overflow:clip}
+  .pctl #pMute{flex-grow:1.45}}
+@media(max-width:380px){.pctl{gap:4px;padding:5px 4px}.pctl button{padding:0 2px}.pctl #pMute{flex-grow:1.9}}
 #pMute[aria-pressed=false]{background:rgba(228,0,43,.6);border-color:rgba(255,120,140,.8)}
 .tapsound{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:pulse 1.6s ease-in-out infinite}
 .tapsound[hidden]{display:none}
+.tapsound{white-space:nowrap;max-width:calc(100vw - 24px)}
+@media(max-width:700px){.tapsound{font-size:14px;padding:0 16px;min-height:40px;bottom:calc(64px + env(safe-area-inset-bottom))}}
 @keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
 .snd .on{display:none}.snd[aria-pressed=true] .on{display:inline}.snd[aria-pressed=true] .off{display:none}
 .tabbar{display:flex;align-items:center;gap:clamp(14px,2vw,28px);padding:4px var(--pad) 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -1843,7 +1860,7 @@ const main = {
     if (!list.length) { $('hero').hidden = true; return; }
     $('hero').hidden = false;
     this.list = list;
-    if (!this.panes.length) this.build();
+    if (!this.panes.length) { this.build(); this.phoneSwipe(); }
   },
   build() {
     const box = $('panes');
@@ -1858,6 +1875,9 @@ const main = {
         <span class="sp-ticker"><span>BREAKING · THE WORLD'S TOP NEWS VIDEOS · ALL IN ONE PLACE · YOUR AD COULD BE HERE · ADVERTISE ON GLOBAL SCOPE · </span><span>BREAKING · THE WORLD'S TOP NEWS VIDEOS · ALL IN ONE PLACE · YOUR AD COULD BE HERE · ADVERTISE ON GLOBAL SCOPE · </span></span>
       </a><span class="tag ad">ad</span><i></i></div><button type="button" class="ponair" aria-label="Mute or unmute this video">Sound on</button><button type="button" class="ppop" aria-label="Pop out this video" title="Pop out">⤢ Pop out</button></div>`;
       box.appendChild(el);
+      // phones: arrows on the sides show there's another video to swipe to
+      if (n > 0) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pswipe l'; b.textContent = '‹'; b.setAttribute('aria-label', 'Previous video'); b.onclick = e => { e.stopPropagation(); this.showPane(n - 1); }; el.appendChild(b); }
+      if (n < this.PANES - 1) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pswipe r'; b.textContent = '›'; b.setAttribute('aria-label', 'Next video'); b.onclick = e => { e.stopPropagation(); this.showPane(n + 1); }; el.appendChild(b); }
       const pane = { n, el, box: el.querySelector('.pbox'), yt: null, id: null, hist: [], adOn: false, switching: false, played: 0, waiting: 0, lastT: 0, checked: '' };
       // pointing at a pane gives it the sound right away
       el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { this.setActive(n); this.showBadge(pane); } });
@@ -2003,12 +2023,31 @@ const main = {
   searchAtEnd(q) { const l = this.search.lists[q.n]; return !l.length || this.search.pos[q.n] >= l.length - 1; },
   searchFinished() { return this.panes.every(q => !this.search.lists[q.n].length || (q.sdone && this.searchAtEnd(q))); },
   nextTurn() { this.setActive((this.active + 1) % this.panes.length); },
+  // phones: the three videos sit side by side, one screen wide each; the one on screen is the one with the sound
+  phoneSwipe() {
+    const box = $('panes'); if (this.swipeReady || !box) return; this.swipeReady = true;
+    const dots = document.createElement('div'); dots.className = 'pdots'; dots.setAttribute('aria-hidden', 'true');
+    dots.innerHTML = '<i></i>'.repeat(this.PANES); box.after(dots);
+    const seen = () => Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
+    const mark = n => dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === n));
+    let t = 0;
+    box.addEventListener('scroll', () => { mark(seen()); clearTimeout(t); t = setTimeout(() => { if (innerWidth <= 700 && seen() !== this.active) this.setActive(seen()); }, 180); }, { passive: true });
+    box.addEventListener('touchstart', () => { this.touchedAt = Date.now(); }, { passive: true });
+    const middle = Math.floor(this.PANES / 2);
+    requestAnimationFrame(() => { if (innerWidth <= 700) { box.scrollLeft = middle * box.clientWidth; this.setActive(middle); } mark(seen()); });
+  },
+  showPane(n, smooth = true) {
+    const box = $('panes'); if (!box || innerWidth > 700) return;
+    box.scrollTo({ left: n * box.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+  },
   setActive(n) {
     if (!this.panes[n]) return;
     const moved = n !== this.active;
     this.active = n;
     this.panes.forEach(q => q.el.classList.toggle('speaking', q.n === n));
     this.applySound();
+    // phones: when the sound moves on to the next video by itself, bring that video on screen (unless they're swiping)
+    if (moved && innerWidth <= 700 && Date.now() - (this.touchedAt || 0) > 8000) this.showPane(n);
     if (moved) this.showBadge(this.panes[n]);
   },
   showBadge(pane) {   // "Sound on" (or "Sound off") on the pane with the sound, for 3 seconds
@@ -2948,7 +2987,7 @@ $('none').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').f
 <script>window.GS_FIREBASE = { apiKey: "AIzaSyCTAA87IruMQHoLVwCKFH4ICgU5x6TxfMs", authDomain: "globalscope-chat.firebaseapp.com", projectId: "globalscope-chat", storageBucket: "globalscope-chat.firebasestorage.app", messagingSenderId: "50307351694", appId: "1:50307351694:web:39ed831782fe5ececa35df" };</script>
 <script>window.GS_CHAT_MONITOR = "https://globalscope-chat-monitor.jaykuze3618.workers.dev";</script>
 <script type="module" src="chat.js?v=20"></script>
-<script defer src="tour.js?v=2"></script>
+<script defer src="tour.js?v=3"></script>
 <script>
 // The header (logo + title) shrinks just enough that, on a computer, the first screen shows the three big
 // videos, the search bar, the tabs and the whole "Top stories" row of videos without scrolling.
