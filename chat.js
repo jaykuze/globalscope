@@ -332,7 +332,7 @@ function render(msgs) {
   const atBottom = els.list.scrollHeight - els.list.scrollTop - els.list.clientHeight < 60;
   els.list.innerHTML = msgs.length ? msgs.map(m => `
     <li data-id="${esc(m.id)}" data-room="${esc(m.room)}" data-uid="${esc(m.uid)}" class="${m.uid === user?.uid ? 'mine' : ''}">
-      <span class="gc-who">${who(m.uid, m.nick)}</span><span class="gc-ago">${ago(m.ts)}</span>
+      <span class="gc-who">${who(m.uid, m.nick)}</span>
       <p>${emo(esc(mask(m.text)))}</p>
       <span class="gc-acts">${m.uid !== user?.uid ? '<button type="button" data-a="report">Report</button><button type="button" data-a="block">Block</button>' : ''}${isAdmin ? '<button type="button" data-a="del">Delete</button><button type="button" data-a="ban">Ban</button>' : ''}</span>
     </li>`).join('') : `<li class="gc-empty">No messages yet. Say hi 👋</li>`;
