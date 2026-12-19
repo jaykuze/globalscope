@@ -81,6 +81,14 @@ jobs:
       - name: Top news bar (each outlet's top story)
         continue-on-error: true
         run: node scripts/top-outlets.mjs
+      - name: Live on Kick and Twitch (official APIs; does nothing until the free developer apps are added as secrets)
+        continue-on-error: true
+        run: node scripts/live-streams.mjs
+        env:
+          KICK_CLIENT_ID: ${{ secrets.KICK_CLIENT_ID }}
+          KICK_CLIENT_SECRET: ${{ secrets.KICK_CLIENT_SECRET }}
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
       - name: Test every video and take out any that can't play
         continue-on-error: true
         run: node scripts/check-playable.mjs

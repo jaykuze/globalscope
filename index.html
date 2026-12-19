@@ -489,6 +489,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .card iframe{width:316%;left:-108%;pointer-events:none;z-index:1}
 .card video.tgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;background:#000}
 .wide .card video.tgv{inset:auto;top:0;left:0;height:56.25cqw;border-radius:10px}
+.plat{position:absolute;top:8px;right:8px;z-index:3;font:900 11px system-ui,sans-serif;padding:2px 7px;border-radius:4px;color:#000}.plat.kick{background:#53fc18}.plat.twitch{background:#9146ff;color:#fff}
 .liveb{position:absolute;top:8px;left:8px;z-index:3;background:#e6001e;color:#fff;font-size:12px;font-weight:900;padding:2px 8px;border-radius:4px;animation:livePulse 1.6s ease-in-out infinite}
 @keyframes livePulse{50%{opacity:.6}}
 .rank.livedot{color:#e6001e;animation:livePulse 1.6s ease-in-out infinite}
@@ -704,6 +705,32 @@ function breakingFor() {
 // there are, up to 40), then each outlet's next-best to fill to 40; on Local, also the top web-search results
 let topOutlets = null;
 getJSON('data/top-outlets.json').then(j => { topOutlets = j; try { render(); } catch {} }).catch(() => {});
+// Live on Kick and Twitch (official APIs, refreshed with every update): rows at the top of the Streamers tab
+let streams = null;
+getJSON('data/streams.json').then(j => { streams = j; try { render(); } catch {} }).catch(() => {});
+const STREAM_LANG = { US: 'en', GB: 'en', CA: 'en', AU: 'en', IE: 'en', NZ: 'en', NG: 'en', ZA: 'en', IN: 'en', PH: 'en', ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', BR: 'pt', PT: 'pt', DE: 'de', AT: 'de', CH: 'de', FR: 'fr', IT: 'it', JP: 'ja', KR: 'ko', RU: 'ru', UA: 'uk', TR: 'tr', PL: 'pl', NL: 'nl', SA: 'ar', ID: 'id' };
+// which tab a stream belongs on, from the category Kick / Twitch give it (every stream is also on Streamers)
+function streamTab(cat) {
+  const c = String(cat || '').toLowerCase().trim();
+  if (!c || /just chatting|^irl|travel|outdoors|pools|hot tub|asmr|special events|watch party|politics|slots|casino|gambling/.test(c)) return '';
+  if (/^(music|djs?|music & performing arts|singing|karaoke)/.test(c)) return 'music';
+  if (/^(sports|ufc|boxing|football|basketball|soccer|wrestling)$|^sports & fitness/.test(c)) return 'sports';
+  if (/podcast|talk shows?/.test(c)) return 'podcasts';
+  if (/science & technology|software and game development|^tech/.test(c)) return 'tech';
+  if (/makers & crafting|food & drink|cooking|^art$|beauty & body art/.test(c)) return 'diy';
+  if (/fitness & health|^fitness|health/.test(c)) return 'health';
+  return 'games';   // everything else on Kick and Twitch is a game
+}
+function streamRows(tab = 'streamers') {
+  if (!streams) return [];
+  const lang = view === 'global' ? '' : view === 'local' ? 'en' : STREAM_LANG[country] || '';
+  const label = (TOPICS.find(t => t[0] === tab) || [, ''])[1];
+  return [['kick', 'Kick'], ['twitch', 'Twitch']].map(([k, plat]) => {
+    const list = (streams[k] || []).filter(x => !noPlay.has(x.id) && (!lang || (x.lang || '').toLowerCase().startsWith(lang)) && (tab === 'streamers' || streamTab(x.cat) === tab));
+    return list.length >= 3 ? { id: 'live-' + k + '-' + tab, mixed: true, ownPlace: true, first: true, liveRow: plat, liveTab: tab === 'streamers' ? '' : label, topical: [tab], name: tab === 'streamers' ? `Live on ${plat} right now` : `Live on ${plat} · ${label}`,
+      domain: k === 'kick' ? 'kick.com' : 'www.twitch.tv', channels: list.map(x => x.outlet), viewers: list.reduce((t, x) => t + (x.viewers || 0), 0), stories: list.slice(0, 40) } : null;
+  }).filter(Boolean);
+}
 function topBarFor() {
   const byOutlet = new Map(), add = (name, x) => { if (!x || !x.id || x.src === 'article' || x.ad || noPlay.has(x.id)) return; const k = (x.outlet || name || '').toLowerCase(); if (!k) return; (byOutlet.get(k) || byOutlet.set(k, []).get(k)).push({ ...x, outlet: x.outlet || name }); };
   for (const o of outlets || []) { if (o.viral || o.topical || o.social || o.telegram || o.chart || o.mixed) continue; for (const x of o.stories || []) add(o.name, x); }
@@ -778,6 +805,7 @@ function outletRows(got, base) {
   return { rows: out.slice(0, 15), replaced };
 }
 function stat(o) {
+  if (o.liveRow) return `<b>${compact(o.viewers || 0)}</b> watching live right now · the most-watched ${o.liveTab ? esc(o.liveTab.toLowerCase()) + ' ' : ''}streams on ${o.liveRow}`;
   if (o.outletRow) { const label = (TOPICS.find(t => t[0] === topic) || [, ''])[1]; return `Found by searching <b>latest news on ${esc(label.toLowerCase())} in ${esc(localPlaceName())}</b> · this outlet’s own ${esc(label.toLowerCase())} videos`; }
   if (o.hilite) return `<b>${compact(o.dailyViews || 0)}</b> views today · the ${o.stories.length} most-watched videos from ${o.channels.length} channels, posted in ${o.span}`;
   if (o.chart) return `<b>${compact(viewsToday(o))}</b> views today · the most-watched new videos on all of YouTube right now, from YouTube’s trending chart`;
@@ -868,6 +896,9 @@ function card(s) {
   if (s.src === 'x' || s.src === 'ig') return `<a class="card" href="${esc(s.url || '#')}" target="_blank" rel="noopener" data-id="${esc(s.src + ':' + s.id)}" data-src="${s.src}"${s.video ? ` data-video="${esc(s.video)}"` : ''}>
     <img src="${esc(s.img || '')}" alt="" loading="lazy"><time title="When it was posted, and how many times it was watched today">${s.chart ? 'Top today' : agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time><span class="tag soc ${s.src}">${s.src === 'x' ? 'X' : 'Instagram'}</span>
     <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3></div><span class="bar"></span></a>`;
+  if (s.src === 'kick' || s.src === 'twitch') return `<a class="card livecard" href="${esc(s.url || '#')}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="${s.src}" data-live="1"${(s.lang || '').startsWith('en') ? ' data-en="1"' : ''}>
+    <img src="${esc(s.img || '')}" alt="" loading="lazy"><span class="liveb">● LIVE${s.viewers ? ' · ' + compact(s.viewers) + ' watching' : ''}</span><span class="plat ${s.src}">${s.src === 'kick' ? 'KICK' : 'Twitch'}</span>
+    <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3>${s.cat ? `<p>${esc(s.cat)}</p>` : ''}</div><span class="bar"></span></a>`;
   if (s.src === 'tg') return `<a class="card" href="https://t.me/${esc(s.id)}" target="_blank" rel="noopener" data-id="${esc(s.id)}" data-src="tg" data-video="${esc(s.video || '')}"${isEnglish(s.title + ' ' + (s.desc || '')) ? ' data-en="1"' : ''}>
     <img src="${esc(s.img || '')}" alt="" loading="lazy"><time title="When it was posted, and how many times it was watched today">${s.chart ? 'Top today' : agoL(s.published)}${s.daily >= 1000 ? ` · ${compact(s.daily)} views today` : ''}</time><span class="tag tg" title="From a verified public Telegram channel">Telegram</span>
     <div class="info"><b class="src notranslate">${esc(s.outlet || '')}</b><h3>${esc(s.title)}</h3><p>${esc(s.desc || '')}</p></div><span class="bar"></span></a>`;
@@ -1184,6 +1215,7 @@ function render() {
         topicDaily: got.reduce((t, x) => t + (x.daily || 0), 0), channels: [...new Set(got.map(x => x.outlet).filter(Boolean))], stories: got }, ...base];
     }
   }
+  if (!['top', 'live'].includes(topic)) base = [...streamRows(topic), ...base];   // the biggest live streams on Kick and Twitch first (on the tab their category belongs to; all on Streamers)
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
   let n = 0;
   if (!(view === 'local' && localSel && LOCAL_Q[topic])) base = [...base, ...(socialHere() ? socialRows : []).filter(o => o.topical.includes(topic) && topic !== 'music' && !(topic === 'top' && placeRe))];
@@ -2393,7 +2425,7 @@ function play(c) {
     if (sound.active && mode === 'row') sound.unmuteVideo(warmed);
     return;
   }
-  if (c.dataset.src === 'x' || c.dataset.src === 'ig') return;   // X / Instagram: shown as a picture; a click opens the post in its own player
+  if (c.dataset.src === 'x' || c.dataset.src === 'ig' || c.dataset.src === 'kick' || c.dataset.src === 'twitch') return;   // X / Instagram / live streams: shown as a picture; a click opens it in its own player
   if (c.dataset.src === 'tg') {   // verified Telegram channel: the post's own video, from Telegram
     const v = document.createElement('video');
     v.className = 'tgv'; v.src = c.dataset.video; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
@@ -2467,7 +2499,7 @@ function visibleCards(track) {
     if (noPlay.has(c.dataset.id) || inPanes(c.dataset.id)) return false;
     const r = c.getBoundingClientRect(), t = (c.closest('.track') || c.parentElement).getBoundingClientRect();
     if (!r.width || !r.height) return false;
-    if (c.dataset.src === 'x' || c.dataset.src === 'ig') return false;   // pictures that link out, not playable
+    if (c.dataset.src === 'x' || c.dataset.src === 'ig' || c.dataset.src === 'kick' || c.dataset.src === 'twitch') return false;   // pictures, not previewed
     if (pop.open && pop.id && c.dataset.id === pop.id) return false;   // the one playing in the pop-out
     if (pop.box) { const b = pop.box; if (r.right > b.left - 4 && r.left < b.right + 4 && r.bottom > b.top - 4 && r.top < b.bottom + 4) return false; }   // under the pop-out player
     // the whole card must be on screen: top to bottom, side to side, and not under the chat bar or the ticker
@@ -2640,7 +2672,7 @@ function randomVisible() {
 // the next playable video after c in its row, left to right; null at the end of the row (no going round again)
 function rowAfter(track, c) {
   const all = [...track.querySelectorAll('.card:not(.adcard)')], i = all.indexOf(c);
-  for (let j = i + 1; j < all.length; j++) { const x = all[j]; if (x.dataset.src !== 'x' && x.dataset.src !== 'ig' && !noPlay.has(x.dataset.id) && !inPanes(x.dataset.id)) return x; }
+  for (let j = i + 1; j < all.length; j++) { const x = all[j]; if (x.dataset.src !== 'x' && x.dataset.src !== 'ig' && x.dataset.src !== 'kick' && x.dataset.src !== 'twitch' && !noPlay.has(x.dataset.id) && !inPanes(x.dataset.id)) return x; }
   return null;
 }
 function nextInRow(track, c, k = 1) {
@@ -2713,7 +2745,9 @@ function socialEmbed(v) {
     : v.src === 'tiktok' ? 'https://www.tiktok.com/player/v1/' + encodeURIComponent((url.match(/video\/(\d+)/) || [])[1] || v.id) + '?autoplay=1&description=1'
     : v.src === 'x' ? 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=dark&id=' + encodeURIComponent((url.match(/status\/(\d+)/) || [])[1] || v.id)
     : v.src === 'fb' ? 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(url)
-    : v.src === 'dm' ? 'https://www.dailymotion.com/embed/video/' + encodeURIComponent(v.id) + '?autoplay=1' : '';
+    : v.src === 'dm' ? 'https://www.dailymotion.com/embed/video/' + encodeURIComponent(v.id) + '?autoplay=1'
+    : v.src === 'kick' ? 'https://player.kick.com/' + encodeURIComponent(v.id) + '?autoplay=true'
+    : v.src === 'twitch' ? 'https://player.twitch.tv/?channel=' + encodeURIComponent(v.id) + '&parent=' + encodeURIComponent(location.hostname) + '&autoplay=true' : '';
 }
 // The tour: while it plays, every video and the background music go quiet (the narrator talks); all back after
 window.GS_TOUR_HUSH = on => {
@@ -2733,7 +2767,7 @@ window.GS_TOUR_HUSH = on => {
 const pop = {
   open: false, box: null, card: null,
   el: null, dim: null,
-  can(c) { return (['yt', 'dm', undefined].includes(c.dataset.src) && c.dataset.id && !/^https?:/.test(c.dataset.id)) || (c.dataset.src === 'ig' && /instagram\.com\/(reel|p|tv)\//.test(c.getAttribute('href') || '')); },
+  can(c) { return (['kick', 'twitch'].includes(c.dataset.src) && !!c.dataset.id) || (['yt', 'dm', undefined].includes(c.dataset.src) && c.dataset.id && !/^https?:/.test(c.dataset.id)) || (c.dataset.src === 'ig' && /instagram\.com\/(reel|p|tv)\//.test(c.getAttribute('href') || '')); },
   build() {
     if (this.el) return;
     this.dim = document.createElement('div'); this.dim.className = 'popdim'; this.dim.hidden = true;
@@ -2809,11 +2843,12 @@ const pop = {
   },
   loadMedia(c, opt = {}) {
     clearTimeout(this.socialT);
+    if (!opt.v && c && ['kick', 'twitch'].includes(c.dataset.src)) opt = { ...opt, v: { src: c.dataset.src, id: c.dataset.id, url: c.getAttribute('href'), title: c.querySelector('.info h3')?.textContent || '' } };
     if (opt.v && opt.v.src && opt.v.src !== 'yt') {   // a search result from TikTok, Instagram, X, Facebook or Dailymotion
       const v = opt.v, src = socialEmbed(v);
       this.ratio = ['tiktok', 'ig'].includes(v.src) ? 9 / 16 : 16 / 9;
       this.el.querySelector('.poptitle').textContent = (v.title || '').trim();
-      const yt = this.el.querySelector('.popyt'); yt.hidden = !v.url; yt.href = v.url || '#'; yt.textContent = 'Open original';
+      const yt = this.el.querySelector('.popyt'); yt.hidden = !v.url; yt.href = v.url || '#'; yt.textContent = v.src === 'kick' ? 'Open on Kick' : v.src === 'twitch' ? 'Open on Twitch' : 'Open original';
       const box = this.el.querySelector('.popvid'); box.innerHTML = '';
       this.card = c; this.id = v.id; this.ended = false; if (this.open) this.blackout(c);
       this.el.classList.add('has-row');
@@ -2821,7 +2856,7 @@ const pop = {
       f.src = src; box.append(f); this.frame = f;
       setTimeout(() => box.classList.remove('fading'), 600);
       if (this.open) this.place(true);
-      this.socialT = setTimeout(() => this.open && this.frame === f && this.nextInRow(), 90000);   // these players can't say when they end
+      if (!['kick', 'twitch'].includes(v.src)) this.socialT = setTimeout(() => this.open && this.frame === f && this.nextInRow(), 90000);   // these players can't say when they end (a live stream just keeps going)
       return v.id;
     }
     const id = opt.id || c.dataset.id, dm = !opt.id && c.dataset.src === 'dm', ig = !opt.id && c.dataset.src === 'ig', start = Math.floor(opt.start || 0);
