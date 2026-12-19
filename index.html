@@ -349,6 +349,15 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
     <button role="tab" id="tab-national" data-view="national" aria-selected="false"><b>National</b><span>Pick a country</span></button>
     <button role="tab" id="tab-local" data-view="local" aria-selected="false"><b>Local</b><span>Your city or state</span></button>
   </nav>
+  <!-- Local: the city box and the list of cities sit right next to the tabs (nothing drops down below) -->
+  <form class="ctrl inl" id="ctrl-local" hidden autocomplete="off">
+    <label for="place" class="sr">City or state</label>
+    <input id="place" list="places" placeholder="City or state, e.g. Chicago, IL" enterkeyhint="search">
+    <datalist id="places"></datalist>
+    <button class="go" type="submit">Go</button>
+    <select id="markets" aria-label="Pick a city" hidden></select>
+    <p class="msg" id="localMsg" role="status"></p>
+  </form>
   <label class="xlate notranslate"><b>Translate</b>
     <select id="lang" aria-label="Translate the page into">
       <option value="orig">Original languages</option>
@@ -389,19 +398,18 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .msg{flex-basis:100%;margin:0;color:var(--grey);font-size:14px}
 .msg:empty{display:none}
+.ctrl.inl{padding:0;gap:6px;flex-wrap:nowrap;position:relative}
+.ctrl.inl .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ctrl.inl input{width:200px;min-height:34px;font-size:14px;padding:0 12px;border-width:1px}
+.ctrl.inl .go{min-height:34px;padding:0 14px;font-size:13px}
+.ctrl.inl select{min-height:34px;font-size:14px;padding:0 30px 0 12px;border-width:1px;max-width:210px}
+.ctrl.inl .msg{position:absolute;left:0;top:100%;margin-top:2px;font-size:12px;white-space:nowrap;z-index:5;background:rgba(10,15,34,.85);padding:2px 8px;border-radius:6px}
+@media(max-width:700px){.ctrl.inl{flex-wrap:wrap;flex-basis:100%}.ctrl.inl input{flex:1 1 150px;width:auto}}
 </style>
 <div class="ctrl" id="ctrl-national" hidden>
   <label for="country">Country</label>
   <select id="country"></select>
 </div>
-<form class="ctrl" id="ctrl-local" hidden autocomplete="off">
-  <label for="place">City or state</label>
-  <input id="place" list="places" placeholder="e.g. Chicago, IL or Texas" enterkeyhint="search">
-  <datalist id="places"></datalist>
-  <button class="go" type="submit">Show local news</button>
-  <div class="chips" id="markets"></div>
-  <p class="msg" id="localMsg"></p>
-</form>
 
 <style>
 main{padding:4px 0 48px;min-height:50vh}
@@ -1376,14 +1384,15 @@ async function withTopAndAdded() {
 async function showLocal() {
   const chips = $('markets');
   if (!localSel) {
-    chips.innerHTML = ''; $('localMsg').textContent = '';
+    chips.innerHTML = ''; chips.hidden = true; $('localMsg').textContent = '';
     return message(`<div class="start"><h2>Find your local news</h2><p>Type your city or state above. Local TV newsrooms covering all 50 states and Washington, DC are included.</p></div>`);
   }
   $('place').value = localSel.label;
   const markets = localSel.ids.map(id => cfg.local.find(m => marketId(m) === id)).filter(Boolean);
   const isState = Object.values(STATES).includes(localSel.label);
-  chips.innerHTML = markets.length > 1 ? [isState ? `<button type="button" data-m="" aria-pressed="${!localSel.pick}">All of ${esc(localSel.label)}</button>` : '',
-    ...markets.map(m => `<button type="button" data-m="${marketId(m)}" aria-pressed="${localSel.pick === marketId(m)}">${esc(m.city)}, ${esc(m.state)}</button>`)].join('') : '';
+  chips.innerHTML = markets.length > 1 ? [isState ? `<option value=""${!localSel.pick ? ' selected' : ''}>All of ${esc(localSel.label)}</option>` : '',
+    ...markets.map(m => `<option value="${marketId(m)}"${localSel.pick === marketId(m) ? ' selected' : ''}>${esc(m.city)}, ${esc(m.state)}</option>`)].join('') : '';
+  chips.hidden = markets.length < 2;
   const ids = localSel.pick ? [localSel.pick] : localSel.ids;
   const lists = await Promise.all(ids.map(id => loadSection('local', id)));
   const seen = new Map();
@@ -1516,10 +1525,11 @@ $('ctrl-local').addEventListener('submit', async e => {
   $('localMsg').textContent = found.note || '';
   showLocal();
 });
-$('markets').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  localSel.pick = b.dataset.m; store.set('globalscope-local', localSel); showLocal();
+$('markets').addEventListener('change', e => {
+  localSel.pick = e.target.value; store.set('globalscope-local', localSel); showLocal();
 });
+// the little note under the city box goes away after a few seconds
+new MutationObserver(() => { clearTimeout(window.__lmT); if ($('localMsg').textContent) window.__lmT = setTimeout(() => { $('localMsg').textContent = ''; }, 6000); }).observe($('localMsg'), { childList: true, characterData: true, subtree: true });
 
 onCards('click', e => {
   const src = e.target.closest('.src[data-site]');
