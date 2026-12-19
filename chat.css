@@ -112,3 +112,21 @@ html.gticker-on .gfb-btn{bottom:46px}
 .gc-ago{margin-left:8px}
 
 .gsup-btn{left:132px;text-decoration:none;color:#ffd0dd}
+
+/* phones: a round chat button, the chat slides over the page (swipe it right to hide it, in from the
+   right edge to bring it back), your own camera stays small at the top so the messages still fit */
+@media (max-width:700px){
+  .gchat-tab{top:auto;bottom:calc(52px + env(safe-area-inset-bottom));right:12px;writing-mode:horizontal-tb;transform:none;border-radius:999px;padding:11px 15px;font-size:15px}
+  .gchat-tab span{transform:none;margin:0 4px 0 0}
+  html:not(.gticker-on) .gchat-tab{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .gchat{touch-action:pan-y;padding-bottom:env(safe-area-inset-bottom)}
+  .gcv.down{max-height:38vh}
+  .gcv-tiles[data-n="2"] .gcv-tile,.gcv-tiles[data-n="3"] .gcv-tile,.gcv-tiles[data-n="4"] .gcv-tile{aspect-ratio:4/3}
+  .gcv-acts{opacity:1}
+  .gc-acts{display:flex}
+  .gc-in{font-size:16px}   /* (16px stops phones from zooming in when you tap the box) */
+  .gcv.popped{border-radius:10px;cursor:pointer;touch-action:none}
+  .gcv.popped .gcv-rs{display:none}
+  .gcv.popped .gcv-bar{opacity:1;pointer-events:auto}
+  .gcv.popped .gcv-acts{display:none}
+}

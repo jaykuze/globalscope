@@ -85,7 +85,7 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=11'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=12'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
@@ -154,9 +154,43 @@ els.emoPanel.onclick = e => {
 document.addEventListener('click', e => { if (!els.emoPanel.hidden && !e.target.closest('.gc-emopanel,.gc-emo')) els.emoPanel.hidden = true; });
 
 // open / close; docked on wide screens, sliding over the page on phones
+const phone = () => innerWidth <= 700;
 function setOpen(open) {
   document.documentElement.classList.toggle('gchat-open', open); store.set('gs-chat-open', open);
-  tab.hidden = open; if (open) els.input.focus({ preventScroll: true });
+  tab.hidden = open; bar.style.transform = '';
+  if (open && !phone()) els.input.focus({ preventScroll: true });   // (on a phone, the keyboard only comes up when they tap the box)
+  // on a phone: a live video (theirs or one they watch) keeps playing in a small window when the chat slides away,
+  // and goes back into the chat when it slides back
+  try {   // (the live-video part is set up further down; this runs once before it exists)
+    if (phone() && (live.me || live.watching.length)) {
+      if (!open && !live.popped) { popOut(true); live.autoPop = true; }
+      else if (open && live.popped && live.autoPop) popOut(false);
+    }
+  } catch {}
+}
+// phones: swipe the chat to the right to slide it away; swipe in from the right edge to bring it back
+{
+  let sx = 0, sy = 0, dx = 0, drag = null;
+  addEventListener('touchstart', e => {
+    const t = e.touches[0]; if (!phone() || e.touches.length > 1) return;
+    const open = document.documentElement.classList.contains('gchat-open');
+    if (open && bar.contains(e.target) && !e.target.closest('input,textarea,select,.gc-list,.gcv,.gcl-list,.gc-emopanel')) drag = 'close';
+    else if (open && bar.contains(e.target) && e.target.closest('.gc-list')) drag = 'close-maybe';
+    else if (!open && t.clientX > innerWidth - 22) drag = 'open';
+    else drag = null;
+    sx = t.clientX; sy = t.clientY; dx = 0;
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!drag) return; const t = e.touches[0]; dx = t.clientX - sx; const dy = t.clientY - sy;
+    if (drag === 'close-maybe') { if (Math.abs(dy) > 12) { drag = null; return; } if (dx > 16 && dx > Math.abs(dy) * 2) drag = 'close'; else return; }
+    if (drag === 'close' && dx > 0) { bar.style.transition = 'none'; bar.style.transform = `translateX(${dx}px)`; }
+    if (drag === 'open' && dx < 0) { bar.style.transition = 'none'; bar.style.transform = `translateX(calc(100% + ${dx}px))`; }
+  }, { passive: true });
+  addEventListener('touchend', () => {
+    if (!drag) return; bar.style.transition = '';
+    if (drag === 'close') setOpen(!(dx > 70)); else if (drag === 'open') setOpen(dx < -60); else bar.style.transform = '';
+    drag = null;
+  });
 }
 tab.onclick = () => setOpen(true);
 $('.gc-x', bar).onclick = () => setOpen(false);
@@ -639,12 +673,13 @@ vbox.addEventListener('click', async e => {
 });
 // pop out: the video gets its own window (drag the top bar to move, the corner to resize); the chat slides back up
 function popOut(on) {
-  live.popped = on;
+  live.popped = on; if (!on) live.autoPop = false;
   if (on) {
     const r = vbox.getBoundingClientRect();
     vbox.classList.remove('down'); document.body.append(vbox); vbox.classList.add('popped'); vbox.hidden = false;
     const w = store.get('gs-live-popw', 560), cr = bar.getBoundingClientRect();
-    Object.assign(vbox.style, { width: w + 'px', left: Math.max(38, cr.left - w - 38) + 'px', top: Math.max(38, r.top) + 'px' });
+    if (phone()) { const pw = Math.round(Math.min(innerWidth * 0.46, 220)); Object.assign(vbox.style, { width: pw + 'px', left: (innerWidth - pw - 10) + 'px', top: Math.max(10, innerHeight - pw * 0.5625 - 130) + 'px' }); }
+    else Object.assign(vbox.style, { width: w + 'px', left: Math.max(38, cr.left - w - 38) + 'px', top: Math.max(38, r.top) + 'px' });
   } else {
     vbox.classList.remove('popped'); vbox.removeAttribute('style'); $('.gc-head', bar).after(vbox);
     showBox(true);
@@ -653,10 +688,11 @@ function popOut(on) {
   $('[data-v=pop]', vbox).setAttribute('aria-label', on ? 'Put the video back in the chat' : 'Pop out the video');
   vbox.querySelectorAll('video').forEach(v => v.play().catch(() => {}));
 }
+vbox.addEventListener('click', e => { if (phone() && live.popped && live.autoPop && !e.target.closest('button') && !vbox.dataset.moved) setOpen(true); delete vbox.dataset.moved; });
 vbox.addEventListener('pointerdown', e => {
   if (!live.popped || e.target.closest('button,.gcv-rs')) return;
   const sx = e.clientX - vbox.offsetLeft, sy = e.clientY - vbox.offsetTop; vbox.setPointerCapture(e.pointerId);
-  const mv = ev => { vbox.style.left = Math.max(0, Math.min(innerWidth - 120, ev.clientX - sx)) + 'px'; vbox.style.top = Math.max(0, Math.min(innerHeight - 60, ev.clientY - sy)) + 'px'; };
+  const mv = ev => { vbox.dataset.moved = 1; vbox.style.left = Math.max(0, Math.min(innerWidth - 120, ev.clientX - sx)) + 'px'; vbox.style.top = Math.max(0, Math.min(innerHeight - 60, ev.clientY - sy)) + 'px'; };
   vbox.addEventListener('pointermove', mv); vbox.addEventListener('pointerup', () => vbox.removeEventListener('pointermove', mv), { once: true });
 });
 $('.gcv-rs', vbox).addEventListener('pointerdown', e => {
