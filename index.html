@@ -1698,7 +1698,7 @@ onCards('keydown', e => {
   });
 }
 
-// Background music: Global Scope's own jingle, looped without gaps (Web Audio).
+// Background music: "Cyber Wonder" by welc0mei0 (Pixabay, Pixabay Content License), a 40-bar loop, looped without gaps (Web Audio).
 // Browsers only allow sound after a click or tap, so it starts on the first one
 // once the person has switched sound on (the choice is remembered).
 const sound = {
@@ -1714,10 +1714,15 @@ const sound = {
         this.gain = this.ctx.createGain(); this.gain.gain.value = 0; this.gain.connect(this.ctx.destination);
       }
       if (this.ctx.state === 'suspended') await this.ctx.resume();
-      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=13')).arrayBuffer());
+      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=14')).arrayBuffer());
       if (!this.src) {
         this.src = this.ctx.createBufferSource(); this.src.buffer = this.buf; this.src.loop = true;
-        this.src.connect(this.gain); this.src.start();
+        // MP3 files carry a few milliseconds of silence at the start and end: loop only the music itself, so the
+        // beat never skips at the loop point
+        const d = this.buf.getChannelData(0), sr = this.buf.sampleRate;
+        let a = 0, z = d.length - 1; while (a < d.length && Math.abs(d[a]) < 1e-4) a++; while (z > a && Math.abs(d[z]) < 1e-4) z--;
+        if (z - a > sr * 10) { this.src.loopStart = a / sr; this.src.loopEnd = (z + 1) / sr; }
+        this.src.connect(this.gain); this.src.start(0, this.src.loopStart || 0);
       }
       this.level();
     } catch (e) { console.warn('Music could not start', e); }
