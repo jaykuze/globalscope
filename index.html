@@ -1752,7 +1752,7 @@ const sound = {
     const b = $('soundBtn'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Music on' : 'Music off');
     if (on) this.start(); else this.level();
   },
-  cmd(f, func, args = []) { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*'); } catch {} },
+  cmd(f, func, args = []) { if (this.tour && func === 'unMute') func = 'mute'; try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*'); } catch {} },   // (nothing gets sound while the tour plays)
   unmuteVideo(f) {
     // The player may still be starting up: ask a few times
     for (const ms of [100, 500, 1200, 2500]) setTimeout(() => {
@@ -2397,7 +2397,7 @@ function play(c) {
   if (c.dataset.src === 'tg') {   // verified Telegram channel: the post's own video, from Telegram
     const v = document.createElement('video');
     v.className = 'tgv'; v.src = c.dataset.video; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
-    v.muted = !(sound.active && mode === 'row' && fullyVisible(c)); v.volume = sound.VIDEO_CHOSEN / 100;
+    v.muted = sound.tour || !(sound.active && mode === 'row' && fullyVisible(c)); v.volume = sound.VIDEO_CHOSEN / 100;
     c.prepend(v); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
     return;
   }
@@ -2452,7 +2452,7 @@ function checkPreviewSound() {
     if (want) { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); } else sound.cmd(f, 'mute');
   }
   const tv = current?.querySelector('video.tgv');
-  if (tv) { tv.muted = !want; tv.volume = sound.VIDEO_CHOSEN / 100; if (want && tv.currentTime > 0.6 && tv.currentTime < 10) tv.currentTime = 0; }
+  if (tv) { tv.muted = !want || !!sound.tour; tv.volume = sound.VIDEO_CHOSEN / 100; if (want && tv.currentTime > 0.6 && tv.currentTime < 10) tv.currentTime = 0; }
   want ? main.hush('row') : main.unhush('row');
 }
 setInterval(checkPreviewSound, 200);
@@ -2719,7 +2719,14 @@ function socialEmbed(v) {
 window.GS_TOUR_HUSH = on => {
   try {
     sound.tour = on; sound.level();
-    if (on) { main.hush('tour'); if (pop.open) pop.hide(); document.querySelectorAll('iframe').forEach(f => { if (!f.closest('.pane')) sound.cmd(f, 'mute'); }); }
+    const quiet = () => {   // every video on the page silent: the 3 big ones, every row's previews, the pop-up, live channels
+      main.panes.forEach(p => { try { p.yt?.mute?.(); } catch {} });
+      document.querySelectorAll('iframe').forEach(f => { if (!f.closest('.pane')) sound.cmd(f, 'mute'); });
+      document.querySelectorAll('video').forEach(v => { if (!v.closest('.gcv')) v.muted = true; });
+      if (pop.open) pop.hide();
+    };
+    clearInterval(window.GS_TOUR_QUIET);
+    if (on) { main.hush('tour'); quiet(); window.GS_TOUR_QUIET = setInterval(quiet, 500); }   // kept quiet the whole tour, even as it scrolls
     else main.unhush('tour');
   } catch (e) { console.warn('tour hush', e); }
 };
