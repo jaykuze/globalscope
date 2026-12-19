@@ -1698,7 +1698,7 @@ onCards('keydown', e => {
   });
 }
 
-// Background music: "Cyber Wonder" by welc0mei0 (Pixabay, Pixabay Content License), a 40-bar loop, looped without gaps (Web Audio).
+// Background music: "Cyber Wonder" by welc0mei0 (Pixabay, Pixabay Content License), the whole song, looped without gaps (Web Audio).
 // Browsers only allow sound after a click or tap, so it starts on the first one
 // once the person has switched sound on (the choice is remembered).
 const sound = {
@@ -1714,7 +1714,7 @@ const sound = {
         this.gain = this.ctx.createGain(); this.gain.gain.value = 0; this.gain.connect(this.ctx.destination);
       }
       if (this.ctx.state === 'suspended') await this.ctx.resume();
-      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=14')).arrayBuffer());
+      if (!this.buf) this.buf = await this.ctx.decodeAudioData(await (await fetch('jingle.mp3?v=15')).arrayBuffer());
       if (!this.src) {
         this.src = this.ctx.createBufferSource(); this.src.buffer = this.buf; this.src.loop = true;
         // MP3 files carry a few milliseconds of silence at the start and end: loop only the music itself, so the
