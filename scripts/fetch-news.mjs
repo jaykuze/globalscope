@@ -135,8 +135,20 @@ const firstLine = d => d.split('\n').map(s => s.trim()).filter(Boolean)
   .filter(s => !/^https?:\/\/|subscribe|follow us|download the|^#|watch more|►/i.test(s))[0] || '';
 const short = d => d.length > 160 ? d.slice(0, 157).trimEnd() + '…' : d;
 
-async function ytStories(uc) {
-  if (DEEP) {
+// Channels whose rows are short (fewer than 30 videos saved) get their last 50 uploads from YouTube's API
+// twice a day (1 unit each), so every row can fill to 40; the others use the free feed of the newest 15
+let storedCount = null;
+async function stored(domain) {
+  if (!storedCount) {
+    storedCount = new Map();
+    const files = ['data/global.json', ...Object.keys(cfg.countries).map(c => `data/national/${c}.json`), ...cfg.local.map(m => `data/local/${slug(m.city + '-' + m.state)}.json`)];
+    for (const f of files) { try { for (const o of JSON.parse(await readFile(new URL(f, ROOT), 'utf8')).outlets || []) if (o.domain) storedCount.set(o.domain, Math.max(storedCount.get(o.domain) || 0, (o.stories || []).length)); } catch {} }
+  }
+  return storedCount.get(domain) ?? 0;
+}
+async function ytStories(uc, short = false) {
+  const slot = Math.floor(Date.now() / (15 * 60 * 1000)) % 48;
+  if (DEEP || (YT_KEY && short && slot === (hashKey(uc) % 48))) {
     try {
       const j = JSON.parse(await get(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=UU${uc.slice(2)}&key=${YT_KEY}`));
       return (j.items || []).map(i => i.snippet).filter(sn => sn && !/^(Private|Deleted) video$/.test(sn.title))
@@ -191,7 +203,7 @@ async function fetchFound(name, domain, handle) {
   const found = [];
   try {
     const key = handle ? '@' + handle : domain;
-    let uc = await channelId(name, domain, handle), vids = await ytStories(uc);
+    let uc = await channelId(name, domain, handle), vids = await ytStories(uc, (await stored(domain)) < 30);
     if (newestAge(vids) > STALE_DAYS && !ids['checked:' + key]) {
       ids['checked:' + key] = new Date().toISOString().slice(0, 10);
       for (const alt of await searchChannel(name)) {
