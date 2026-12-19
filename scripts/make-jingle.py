@@ -1,27 +1,30 @@
-# Global Scope's background theme: an upbeat, repeating news beat under a smooth, melancholy solo violin,
-# building to a crescendo and settling back so it loops. Every sound is a real recorded instrument:
-# solo violin, violin/viola/cello sections, double bass, bass drum, snare drum, shaker, woodblock, timpani
-# and suspended cymbal. Nothing is synthesised.
-# Samples: VS Chamber Orchestra Community Edition (VSCO-2-CE, CC0 public domain), https://github.com/sgossner/VSCO-2-CE
-# 120 BPM, D minor, 30 bars = 60 seconds, loops seamlessly.
-# Run: python3 scripts/make-jingle.py /path/to/VSCO-2-CE   -> jingle.wav (then encode to MP3)
+# Global Scope's background theme: melancholy liquid drum & bass. Fast two-step breakbeat with a rolling double
+# bass underneath, and something soft and sad floating on top: grand piano, a smooth solo violin, soft strings.
+# Every sound is a real recorded instrument (nothing synthesised):
+#   VSCO-2-CE (CC0): solo violin, violin/viola/cello sections, double bass (pizzicato + bowed)
+#     https://github.com/sgossner/VSCO-2-CE
+#   VCSL (CC0): cajon (the kick), modern snare drum, hi-hat, suspended cymbal, Kawai grand piano
+#     https://github.com/sgossner/VCSL
+# 176 BPM, D minor, 44 bars = 60 seconds, loops seamlessly.
+# Run: python3 scripts/make-jingle.py /path/to/VSCO-2-CE /path/to/VCSL   -> jingle.wav (then encode to MP3)
 import sys, re, glob, os, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 
 LIB = sys.argv[1] if len(sys.argv) > 1 else 'VSCO-2-CE'
+LIB2 = sys.argv[2] if len(sys.argv) > 2 else 'VCSL'
 SR = 44100
-BPM = 120
+BPM = 176
 BEAT = 60 / BPM
 BAR = 4 * BEAT
-BARS = 30
+BARS = 44
 LEN = int(round(BARS * BAR * SR))
-TAIL = int(6.0 * SR)
+TAIL = int(4.0 * SR)
 N = LEN + TAIL
-rng = np.random.default_rng(11)
+rng = np.random.default_rng(7)
 MIX = np.zeros((2, N))
-VIOL = np.zeros((2, N))   # the violins get their own (softened) bus
-
+VIOL = np.zeros((2, N))   # violin and piano get their own (softened) bus
+DRUM = np.zeros((2, N))
 NOTE = {'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11}
 def midi_of(name, octv): return 12 * (int(octv) + 1) + NOTE[name]
 def at(bar, beat=0.0): return int(round((bar * 4 + beat) * BEAT * SR))
@@ -51,10 +54,10 @@ def read_wav(path):
     return x[:, max(0, start - 200):]
 
 
-def load(folder, pick=None):
+def load(folder, pick=None, lib=None):
     """{midi: [samples]} for every file in a folder, optionally filtered by a substring (dynamic layer)."""
     out = {}
-    for f in sorted(glob.glob(os.path.join(LIB, folder, '*.wav'))):
+    for f in sorted(glob.glob(os.path.join(lib or LIB, folder, '*.wav'))):
         base = os.path.basename(f)
         if pick and pick not in base: continue
         m = re.search(r'_([A-G]#?)(-?\d)_', base)
@@ -98,128 +101,117 @@ def highpass(x, fc): return sosfilt(butter(2, fc / (SR / 2), 'high', output='sos
 
 
 
+
 print('loading samples...')
-SOLO = load('Strings/Solo Violin/Arco Vib', '_p')          # soft, singing solo violin (the gentle layer: no edge)
-VLN = load('Strings/Violin Section/susVib', '_v1')         # a few violins together, for the crescendo
+SOLO = load('Strings/Solo Violin/Arco Vib', '_p')
+VLN = load('Strings/Violin Section/susVib', '_v1')
 VLA = load('Strings/Viola Section/susvib', '_v1')
 VC = load('Strings/Cello Section/susvib', '_v1')
-CB = load('Strings/Solo Contrabass/SusVib', '_v1')
-VC_SP = load('Strings/Cello Section/spic', '_v1')          # short bouncing bow strokes: the driving news pulse
-CB_SP = load('Strings/Solo Contrabass/Spic', '_v1')
-def files(*pats): return [read_wav(f) for p in pats for f in sorted(glob.glob(os.path.join(LIB, p)))]
-BD = files('VSCO 1 Percussion/drums/bass/bdrum_muted_mp_*.wav', 'VSCO 1 Percussion/drums/bass/bdrum_muted_mf_*.wav')   # bass drum, damped: a tight kick
-SN = files('Percussion/Snare2-HitSN_v3_*.wav')             # snare drum, soft
-SNR = files('Percussion/Snare2-rollSN_v3_*.wav')           # snare roll into the peak
-SHK = files("VSCO 1 Percussion/varWood/Camo's Shaker/shake*.wav")
-WB = files('VSCO 1 Percussion/varWood/wood_click_pp_*.wav', 'VSCO 1 Percussion/varWood/wood_click_mp.wav')   # woodblock: the ticking news clock
-CYM = files('VSCO 1 Percussion/varMetal/Cymbals/susp/susp_hit_softmall_roll2_cresc.wav')
-CRASH = files('Percussion/cymbal-crash1_mf*.wav')
-ROLL = files('Percussion/Timpani/Rolls/*Roll_v3*.wav')
-TIMP = {}
-for f in sorted(glob.glob(os.path.join(LIB, 'Percussion/Timpani/Timpani*_Hit_v3_rr1_Sum.wav'))):
-    x = read_wav(f)
-    seg = x[0, int(0.05 * SR):int(0.8 * SR)]
-    spec = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))
-    fr = np.fft.rfftfreq(len(seg), 1 / SR)
-    band = (fr > 50) & (fr < 220)
-    TIMP[int(round(69 + 12 * np.log2(fr[band][np.argmax(spec[band])] / 440)))] = [x]
-for name, b in [('bass drum', BD), ('snare', SN), ('shaker', SHK), ('woodblock', WB), ('cymbal', CYM), ('crash', CRASH)]:
+CBP = load('Strings/Solo Contrabass/Pizz', '_v3')             # plucked double bass
+PNO = load('Chordophones/Zithers/Grand Piano, Kawai/Sustains', '_v2_', lib=LIB2)
+def files(lib, *pats): return [read_wav(f) for p in pats for f in sorted(glob.glob(os.path.join(lib, p)))]
+KICK = files(LIB2, 'Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_*.wav', 'Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_*.wav')
+SNARE = files(LIB2, 'Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v7_*.wav')
+GHOST = files(LIB2, 'Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v3_*.wav')
+ROLLS = files(LIB2, 'Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v4_*.wav')
+HAT = files(LIB2, 'Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_*.wav', 'Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v3_*.wav')
+OHAT = files(LIB2, 'Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitO_*.wav')
+SWELL = files(LIB2, 'Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_cresc_4s.wav')
+for name, b in [('kick', KICK), ('snare', SNARE), ('ghost', GHOST), ('hat', HAT), ('open hat', OHAT), ('swell', SWELL)]:
     if not b: raise SystemExit('missing samples: ' + name)
-def hit(bank, length=1.5):
+def hit(bank, length=0.8, tone=None):
     x = bank[rng.integers(len(bank))][:, :int(length * SR)].copy()
-    f = min(int(0.03 * SR), x.shape[1]); x[:, -f:] *= np.linspace(1, 0, f)
+    if tone: x = np.vstack([lowpass(x[0], tone), lowpass(x[1], tone)])
+    f = min(int(0.02 * SR), x.shape[1]); x[:, -f:] *= np.linspace(1, 0, f)
     return x
 
 # ---------- form and harmony (D minor) ----------
-# bars 0-3 intro | 4-11 the beat + the violin theme | 12-17 crescendo | 18-25 the peak | 26-29 settles (loops to the intro)
+# 0-7 intro (piano, strings, hats) | 8-23 the drop | 24-27 breakdown + crescendo | 28-42 the drop again | 43 breath (loops)
 D, F, G, A, Bb, C = 50, 53, 55, 57, 58, 48
-CHORD = {'Dm': (D, [0, 3, 7]), 'Bb': (Bb - 12, [0, 4, 7]), 'F': (F, [0, 4, 7]), 'C': (C, [0, 4, 7]),
-         'Gm': (G - 12, [0, 3, 7]), 'A': (A - 12, [0, 4, 7])}
-PROG = ['Dm', 'Bb', 'F', 'C', 'Gm', 'Bb', 'A', 'Dm']
-CRESC = ['Gm', 'Bb', 'Bb', 'C', 'A', 'A']
-def part(bar): return 'intro' if bar < 4 else 'theme' if bar < 12 else 'cresc' if bar < 18 else 'peak' if bar < 26 else 'end'
-def chord(bar):
-    p = part(bar)
-    if p == 'intro': return CHORD[PROG[bar]]
-    if p == 'theme': return CHORD[PROG[bar - 4]]
-    if p == 'cresc': return CHORD[CRESC[bar - 12]]
-    if p == 'peak': return CHORD[PROG[bar - 18]]
-    return CHORD[PROG[4 + bar - 26]]
+CHORD = {'Dm': (D, [0, 3, 7, 10]), 'Bb': (Bb - 12, [0, 4, 7, 11]), 'F': (F, [0, 4, 7, 11]), 'C': (C, [0, 4, 7, 9]),
+         'Gm': (G - 12, [0, 3, 7, 10]), 'A': (A - 12, [0, 4, 7, 10])}
+LOOP = ['Dm', 'Dm', 'Bb', 'Bb', 'F', 'F', 'C', 'C']              # two bars per chord
+BREAK = ['Gm', 'Bb', 'C', 'A']
+def part(bar): return 'intro' if bar < 8 else 'drop' if bar < 24 else 'break' if bar < 28 else 'drop2' if bar < 43 else 'end'
+def chord(bar): return CHORD[BREAK[bar - 24]] if part(bar) == 'break' else CHORD[LOOP[bar % 8]]
 
-# ---------- the news beat: the same quick pattern all the way through ----------
+# ---------- drums: the two-step break ----------
 for bar in range(BARS):
-    p, root = part(bar), chord(bar)[0]
-    while root > 50: root -= 12
-    for s16 in range(16):          # woodblock ticking the news clock
-        on = s16 % 4 == 0
-        add(hit(WB, 0.3), at(bar, s16 / 4), gain=(0.30 if on else 0.13) * (0.8 if p == 'intro' else 1), pan=0.3 if s16 % 2 else -0.3)
-    for e in range(8):             # cellos and bass, short bouncing strokes on every 8th
-        g = 0.45 if p == 'intro' else 0.7
-        add(note(VC_SP, root + (12 if e % 4 == 3 else 0), 0.16, 1.0, attack=0.004, release=0.12), at(bar, e / 2), gain=g, pan=-0.3)
-        if p != 'intro': add(note(CB_SP, root - 12, 0.16, 1.0, attack=0.004, release=0.12), at(bar, e / 2), gain=0.45 * g)
-    if bar == BARS - 1: continue                # the last bar breathes before the loop starts again
-    for e in range(8): add(hit(SHK, 0.25), at(bar, e / 2), gain=0.20 if e % 2 else 0.13, pan=0.35)
-    if p == 'intro' and bar < 2: continue
-    for b in (0, 2): add(hit(BD), at(bar, b), gain=0.9)
-    add(hit(BD), at(bar, 2.5), gain=0.55)
-    if p == 'intro': continue
-    for b in (1, 3): add(hit(SN), at(bar, b), gain=0.42, pan=0.05)
-SNR and add(SNR[0][:, :int(BAR * SR)] * np.linspace(0.2, 1.0, int(BAR * SR)) ** 1.5, at(17), gain=0.5, pan=0.05)
-
-# ---------- soft string bed: long held chords ----------
-for bar in range(BARS):
-    root, iv = chord(bar)
     p = part(bar)
-    soft = {'intro': 0.5, 'theme': 0.75, 'cresc': 0.75 + 0.35 * (bar - 12) / 5, 'peak': 1.05, 'end': 0.75 - 0.25 * (bar - 26) / 3}[p]
-    hold = BAR + 0.15
-    add(note(VC, root, hold, 0.9, attack=0.4, release=1.2), at(bar), gain=0.45 * soft, pan=-0.35)
-    add(note(VLA, root + 12 + iv[1], hold, 0.8, attack=0.5, release=1.2), at(bar), gain=0.32 * soft, pan=0.25)
-    add(note(VLA, root + 12 + iv[2], hold, 0.8, attack=0.5, release=1.2), at(bar), gain=0.27 * soft, pan=0.1)
-    if p != 'intro': add(note(CB, root - 12, hold, 0.9, attack=0.3, release=1.0), at(bar), gain=0.30 * soft)
+    full = p in ('drop', 'drop2')
+    for s16 in range(16):   # hi-hat on every 16th, the offbeats a touch louder (that rolling DnB shuffle)
+        if p == 'end': break
+        g = (0.30 if s16 % 4 == 2 else 0.17 if s16 % 2 == 0 else 0.10) * (0.8 if p in ('intro', 'break') else 1)
+        if p == 'intro' and bar < 4 and s16 % 2: continue
+        add(hit(HAT, 0.25), at(bar, s16 / 4), gain=g, pan=0.3, bus=DRUM)
+    if full and bar % 2 == 1: add(hit(OHAT, 0.6), at(bar, 3.5), gain=0.22, pan=0.3, bus=DRUM)
+    if not full: continue
+    add(hit(KICK, 0.6, 1800), at(bar, 0), gain=1.0, bus=DRUM)
+    add(hit(KICK, 0.6, 1800), at(bar, 2.5), gain=0.9, bus=DRUM)
+    if bar % 4 == 3: add(hit(KICK, 0.6, 1800), at(bar, 3.25), gain=0.6, bus=DRUM)
+    for b in (1, 3): add(hit(SNARE, 0.9), at(bar, b), gain=0.75, pan=0.05, bus=DRUM)
+    for g16 in ((1.75, 0.16), (2.25, 0.12), (3.75, 0.14)) if bar % 2 else ((1.75, 0.16), (3.75, 0.14)):   # soft ghost notes
+        add(hit(GHOST, 0.4), at(bar, g16[0]), gain=g16[1], pan=0.05, bus=DRUM)
+# build into the second drop: snare roll + cymbal swell
+if ROLLS:
+    r = ROLLS[0]; n = min(r.shape[1], int(2 * BAR * SR))
+    add(r[:, :n] * np.linspace(0.1, 1.0, n) ** 1.6, at(26), gain=0.6, pan=0.05, bus=DRUM)
+sw = SWELL[0]; add(sw, max(0, at(28) - sw.shape[1]), gain=0.5, bus=DRUM)
+sw2 = sw[:, :int(BAR * 2 * SR)]; add(sw2, max(0, at(8) - sw2.shape[1]), gain=0.35, bus=DRUM)   # a smaller swell into the first drop
 
-# ---------- the crescendo: timpani roll and the suspended cymbal swelling into the peak, then the hits ----------
-def timp(midi, vel=1.0):
-    keys = np.array(list(TIMP)); k = int(keys[np.argmin(np.abs(keys - midi))])
-    return note(TIMP, midi if abs(midi - k) <= 5 else k, 2.5, vel, attack=0.0, release=1.5)
-if ROLL:
-    r = ROLL[0]; n = min(r.shape[1], int(4 * BAR * SR))
-    add(r[:, :n] * np.linspace(0.05, 1.0, n) ** 2, at(14), gain=0.55)
-c = CYM[0]; L = c.shape[1]; start = at(18) - L
-if start > 0: add(c, start, gain=0.45)
-else: add(c[:, -start:], 0, gain=0.45)
-add(hit(CRASH, 3.0), at(18), gain=0.35)
-for bar in range(18, 26):
-    root = chord(bar)[0] - 12
-    while root > 50: root -= 12
-    while root < 38: root += 12
-    add(timp(root, 1.0), at(bar), gain=0.5 if bar > 18 else 0.75)
+# ---------- double bass: rolling under the drums ----------
+for bar in range(BARS):
+    p = part(bar)
+    if p in ('intro', 'end') or (p == 'break' and bar < 26): continue
+    root = chord(bar)[0]
+    while root > 40: root -= 12
+    pat = [(0, 0.6), (0.75, 0.3), (1.5, 0.45), (2.5, 0.35), (3.25, 0.5)] if p != 'break' else [(0, 1.8), (2, 1.8)]
+    for off, ln in pat:
+        m = root + (7 if off == 1.5 and bar % 2 else 0)
+        add(note(CBP, m, ln, 1.0, attack=0.002, release=0.15), at(bar, off), gain=0.9, pan=-0.05)
 
-# ---------- the violin: long, smooth, melancholy lines (original tune) ----------
-THEME_A = [(0, 69, 2), (2, 74, 2), (4, 77, 4), (8, 76, 3), (11, 74, 1), (12, 76, 4),
-           (16, 74, 2), (18, 70, 2), (20, 74, 2), (22, 77, 2), (24, 76, 3), (27, 73, 1), (28, 74, 4)]
-THEME_B = [(0, 81, 4), (4, 79, 2), (6, 77, 2), (8, 77, 2), (10, 76, 2), (12, 79, 4),
-           (16, 79, 2), (18, 77, 2), (20, 74, 4), (24, 76, 2), (26, 73, 2), (28, 74, 4)]
-def play(theme, start_bar, gain, inst=None, up=0, pan=0.05, skip=0):
-    for off, m, ln in theme:
-        if off < skip: continue
-        dur = ln * BEAT + 0.18                        # each note flows into the next (legato)
-        add(note(inst or SOLO, m + up, dur, 1.0, attack=0.35, release=1.2), at(start_bar, off - skip), gain=gain, pan=pan, bus=VIOL)
-add(note(SOLO, 74, 2 * BAR + 0.2, 0.8, attack=0.8, release=1.5), at(2), gain=0.16, pan=0.05, bus=VIOL)   # intro: one long, quiet note
-play(THEME_A, 4, 0.30)
-for i, (m, sec_m) in enumerate(zip([74, 77, 77, 79, 81, 81], [67, 70, 72, 72, 76, 73])):   # climbing, growing louder
-    g = 0.22 + 0.16 * i / 5
-    if i in (0, 1, 3, 4): add(note(SOLO, m, (2 if i in (1, 4) else 1) * BAR + 0.2, 1.0, attack=0.6, release=1.2), at(12 + i), gain=g, pan=0.05, bus=VIOL)
-    add(note(VLN, sec_m, BAR + 0.2, 0.9, attack=0.5, release=1.0), at(12 + i), gain=0.06 + 0.16 * i / 5, pan=-0.15, bus=VIOL)
-play(THEME_B, 18, 0.34)                          # the peak: the high theme, with the violins underneath
-play(THEME_B, 18, 0.13, inst=VLN, up=-12, pan=-0.2)
-play(THEME_A, 26, 0.24, skip=16)                 # settling back down: the theme's last line
+# ---------- soft strings ----------
+for bar in range(BARS):
+    root, iv = chord(bar); p = part(bar)
+    soft = {'intro': 1.5, 'drop': 0.6, 'break': 1.6 + 0.3 * (bar - 24) / 3, 'drop2': 0.8, 'end': 1.3}[p]
+    hold = BAR + 0.1
+    add(note(VC, root, hold, 0.9, attack=0.4, release=1.0), at(bar), gain=0.35 * soft, pan=-0.35)
+    add(note(VLA, root + 12 + iv[1], hold, 0.8, attack=0.5, release=1.0), at(bar), gain=0.26 * soft, pan=0.25)
+    add(note(VLA, root + 12 + iv[2], hold, 0.8, attack=0.5, release=1.0), at(bar), gain=0.22 * soft, pan=0.1)
+
+# ---------- grand piano: sad chords in the intro and breakdown, a soft rolling arpeggio in the drops ----------
+for bar in range(BARS):
+    root, iv = chord(bar); p = part(bar)
+    base = root + 12
+    tones = [base + i for i in iv] + [base + 12 + iv[0], base + 12 + iv[2]]
+    if p in ('intro', 'break', 'end'):
+        if bar % 2 == 0 or p == 'break':
+            for k, m in enumerate(tones[:4]): add(note(PNO, m, 2 * BAR if p != 'break' else BAR, 0.9, attack=0.0, release=1.5), at(bar, k * 0.06), gain=0.55, pan=-0.1 + 0.07 * k, bus=VIOL)
+    else:
+        seq = [tones[0], tones[2], tones[4], tones[3], tones[5], tones[3], tones[4], tones[2]]
+        for e, m in enumerate(seq): add(note(PNO, m, 0.5, 0.9, attack=0.0, release=0.8), at(bar, e / 2), gain=0.13 if e else 0.16, pan=-0.15 + 0.04 * e, bus=VIOL)
+
+# ---------- the violin: long, smooth, melancholy (original tune) ----------
+MEL1 = [(0, 69, 6), (6, 72, 2), (8, 74, 6), (14, 72, 2), (16, 72, 4), (20, 69, 4), (24, 67, 6), (30, 69, 2)]   # 8 bars
+MEL2 = [(0, 77, 6), (6, 76, 2), (8, 74, 8), (16, 72, 4), (20, 76, 4), (24, 79, 6), (30, 76, 2)]
+def play(mel, bar0, gain, inst=None, up=0, pan=0.05):
+    for off, m, ln in mel:
+        add(note(inst or SOLO, m + up, ln * BEAT + 0.15, 1.0, attack=0.3, release=1.0), at(bar0, off), gain=gain, pan=pan, bus=VIOL)
+add(note(SOLO, 69, 4 * BAR, 0.8, attack=1.0, release=1.5), at(4), gain=0.4, pan=0.05, bus=VIOL)
+play(MEL1, 8, 0.26); play(MEL2, 16, 0.27)
+for i, m in enumerate([74, 77, 79, 81]):     # breakdown: climbing, growing louder
+    add(note(SOLO, m, BAR + 0.15, 1.0, attack=0.4, release=1.0), at(24 + i), gain=0.4 + 0.08 * i, pan=0.05, bus=VIOL)
+    add(note(VLN, m - 12, BAR + 0.15, 0.9, attack=0.4, release=1.0), at(24 + i), gain=0.15 + 0.07 * i, pan=-0.15, bus=VIOL)
+play(MEL2, 28, 0.30); play(MEL2, 28, 0.10, inst=VLN, up=-12, pan=-0.2)
+play(MEL1[:6], 36, 0.24)
+add(note(SOLO, 69, 2 * BAR, 0.8, attack=0.5, release=1.5), at(41), gain=0.35, pan=0.05, bus=VIOL)
 # ---------- loop seam, room, level ----------
-# the violins: a gentle top-end roll-off so they're smooth, never edgy
-VIOL = np.vstack([lowpass(VIOL[0], 6000), lowpass(VIOL[1], 6000)])
-MIX += VIOL
+# violin and piano: a gentle top-end roll-off so they're smooth, never edgy; drums slightly tucked back
+VIOL = np.vstack([lowpass(VIOL[0], 6500), lowpass(VIOL[1], 6500)])
+MIX += VIOL + DRUM * 0.85
 # the overall rise and fall: quiet intro, building, the peak, and back down to where the loop starts
 bars = np.arange(N) / SR / BAR
-curve = np.interp(bars, [0, 4, 12, 17.5, 18, 26, 29, 30, 40], [0.75, 0.66, 0.66, 1.0, 1.0, 0.92, 0.66, 0.75, 0.75])
+curve = np.interp(bars, [0, 8, 24, 27.9, 28, 42, 44, 60], [0.8, 0.9, 0.9, 1.0, 1.0, 0.95, 0.8, 0.8])
 MIX *= curve
 mix = MIX[:, :LEN].copy()
 mix[:, :TAIL] += MIX[:, LEN:LEN + TAIL]          # the end's ring-out flows into the start
