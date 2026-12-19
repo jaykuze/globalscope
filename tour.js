@@ -28,6 +28,7 @@
 .gtour-btn{position:fixed;right:12px;top:12px;z-index:28;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(10,15,34,.85);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}
 .gtour-btn b{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:5px;border-radius:50%;background:#e0245e;font-size:12px}
 .gtour-on .gtour-btn{display:none}
+.gtour-btn{transition:opacity .5s,transform .5s}.gtour-btn.gone{opacity:0;transform:scale(.85)}
 @media (max-width:700px){.gtour-btn{top:8px;right:8px;width:34px;height:34px;padding:0;font-size:0;border-radius:50%}.gtour-btn b{margin:0;width:22px;height:22px;font-size:14px}}
 .gtour-shade{position:fixed;z-index:70;pointer-events:none;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.55),0 0 0 3px #e0245e;transition:all .55s cubic-bezier(.4,.1,.2,1)}
 .gtour-hand{position:fixed;z-index:72;left:0;top:0;width:34px;height:34px;pointer-events:none;transition:transform .9s cubic-bezier(.5,.05,.2,1);filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
@@ -128,8 +129,21 @@
     shade.hidden = hand.hidden = tip.hidden = true;
     removeEventListener('scroll', follow); removeEventListener('resize', follow);
     scrollTo({ top: 0, behavior: 'smooth' });   // back to the top of the page, to start fresh
+    showBtn();   // the button shows again for 10 seconds, then fades
   }
-  btn.onclick = start;
+  // the button fades away 10 seconds after the page opens (and after a tour), and comes back when the mouse goes
+  // over it (on a phone, the first tap on it brings it back, the next one starts the tour)
+  let hideT = 0;
+  const hideLater = () => { clearTimeout(hideT); hideT = setTimeout(() => btn.classList.add('gone'), 10000); };
+  const showBtn = () => { btn.classList.remove('gone'); hideLater(); };
+  let tapWhileGone = false;
+  btn.addEventListener('pointerdown', e => { tapWhileGone = e.pointerType !== 'mouse' && btn.classList.contains('gone'); });
+  btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { btn.classList.remove('gone'); clearTimeout(hideT); } });
+  btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideLater(); });
+  btn.addEventListener('focus', () => { if (!btn.matches(':focus-visible')) return; btn.classList.remove('gone'); clearTimeout(hideT); });
+  btn.addEventListener('blur', hideLater);
+  hideLater();
+  btn.onclick = e => { if (tapWhileGone || btn.classList.contains('gone')) { tapWhileGone = false; e.preventDefault(); showBtn(); return; } start(); };
   tip.querySelector('.gtour-next').onclick = () => go(i + 1);
   tip.querySelector('.gtour-back').onclick = () => go(i - 1);
   tip.querySelector('.gtour-skip').onclick = end;
