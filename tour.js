@@ -12,6 +12,7 @@
     { sel: '.tabbar .tabs', text: () => `<b>Global</b> is the whole world. <b>National</b> is one country. <b>Local</b> is your city or state.` },
     { sel: '#lang', text: () => `<b>Translate</b> the whole site into your language.` },
     { sel: '#pickBtn', text: () => `<b>Choose outlets</b>: turn news outlets on or off.` },
+    { sel: '#soundBtn', text: () => `This button turns the <b>background music</b> on or off. ${tap()} it any time to mute the music. Your choice is remembered.` },
     { sel: '#topics', text: () => `Pick a subject: <b>Live TV, Finance, Sports, Music</b> and more. ${phone() ? 'Swipe for more.' : ''}` },
     { sel: '#topstories', text: () => `<b>Top stories</b>: one top video from each place, best first.` },
     { sel: '#rows section.row', text: () => `Each row is a country or outlet, ranked by today's views. ${phone() ? 'Swipe a row sideways' : 'Use the ‹ › arrows'} for more videos.` },
