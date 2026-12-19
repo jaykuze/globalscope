@@ -94,7 +94,8 @@ document.body.append(bar, tab, ticker);
 // stays pinned to the top of the screen once that line scrolls away
 const head = document.querySelector('header.top');
 let placeQ = 0;
-function placeBar() { placeQ = 0; const b = head ? head.getBoundingClientRect().bottom : 0; bar.style.top = Math.max(0, Math.round(b)) + 'px'; }
+function placeBar() { placeQ = 0; if (innerWidth <= 700) { bar.style.top = '0px'; return; }   // (on a phone the chat covers the whole screen)
+  const b = head ? head.getBoundingClientRect().bottom : 0; bar.style.top = Math.max(0, Math.round(b)) + 'px'; }
 const queuePlace = () => { if (!placeQ) placeQ = requestAnimationFrame(placeBar); };
 addEventListener('scroll', queuePlace, { passive: true }); addEventListener('resize', queuePlace);
 if (head && 'ResizeObserver' in window) new ResizeObserver(queuePlace).observe(head);
