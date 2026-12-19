@@ -78,6 +78,9 @@ jobs:
       - name: Quality control (every video in its right category, report short rows)
         continue-on-error: true
         run: node scripts/quality-check.mjs
+      - name: Top news bar (each outlet's top story)
+        continue-on-error: true
+        run: node scripts/top-outlets.mjs
       - name: Test every video and take out any that can't play
         continue-on-error: true
         run: node scripts/check-playable.mjs
