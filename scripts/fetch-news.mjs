@@ -654,8 +654,9 @@ for (const [n, m] of cfg.local.entries()) {
         const v = [];
         for (let i = 0; i < ids.length; i += 50) v.push(...(JSON.parse(await get(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status&id=${ids.slice(i, i + 50).join(',')}&key=${YT_KEY}`)).items || []));
         bc[code] = { at: Date.now(), videos: v.filter(x => x.status?.embeddable !== false).map(x => ({ id: x.id, title: x.snippet.title, outlet: x.snippet.channelTitle, published: x.snippet.publishedAt, views: +(x.statistics?.viewCount || 0), src: 'yt', desc: (x.snippet.description || '').slice(0, 300), ch: x.snippet.channelId })) };
-      } catch (e) { if (/\b403\b/.test(e.message)) break; }
+      } catch (e) { console.log('Breaking search', code, String(e.message).slice(0, 200)); if (/\b403\b/.test(e.message)) break; }
     }
+    console.log('Breaking search done:', todo.join(' ') || 'nothing due', bc.US?.videos?.length || 0, 'US candidates');
     await writeFile(BC, JSON.stringify(bc));
     await lookupCountries(Object.values(bc).flatMap(x => (x.videos || []).map(v => v.ch)));
     for (const code of Object.keys(countries)) {
