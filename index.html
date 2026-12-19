@@ -1010,9 +1010,10 @@ function render() {
       base.push(...(socialHere() ? tgRows || [] : []).filter(o => o.topical.includes(topic)));
     } else {
       const seenDom = new Set();
-      base = [...outlets, ...(view === 'local' ? localNational || [] : [])]
+      const onlyLocal = view === 'local' && localSel && LOCAL_Q[topic];   // Local: only this place's own videos on these tabs
+      base = [...outlets, ...(view === 'local' && !onlyLocal ? localNational || [] : [])]
         .filter(o => hasTopic(o, topic) && !seenDom.has(o.domain) && seenDom.add(o.domain));
-      base.push(...(socialHere() ? tgRows || [] : []).filter(o => o.topical.includes(topic)));
+      if (!onlyLocal) base.push(...(socialHere() ? tgRows || [] : []).filter(o => o.topical.includes(topic)));
       if (topic === 'entertainment' && view === 'local' && localSel) {
         const seenE = new Set(), ent = [];
         for (const o of outlets) if (!o.viral && !o.topical) for (const x of o.stories || []) if (x.id && x.src !== 'article' && !seenE.has(x.id) && ENT_RE.test(`${x.title} ${x.desc || ''}`)) { seenE.add(x.id); ent.push({ ...x, outlet: x.outlet || o.name }); }
@@ -1046,7 +1047,7 @@ function render() {
   }
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
   let n = 0;
-  base = [...base, ...(socialHere() ? socialRows : []).filter(o => o.topical.includes(topic) && topic !== 'music' && !(topic === 'top' && placeRe))];
+  if (!(view === 'local' && localSel && LOCAL_Q[topic])) base = [...base, ...(socialHere() ? socialRows : []).filter(o => o.topical.includes(topic) && topic !== 'music' && !(topic === 'top' && placeRe))];
   base = base.filter(o => !o.chart && !String(o.id).startsWith('mostwatched') && !String(o.id).startsWith('chart-'));   // no 'Trending' or 'Most watched' rows
   let rows = base.filter(o => !hidden.has(o.id))
     // topic channels (e.g. ESPN, CNBC) only appear in their own topic tabs, with all their videos
