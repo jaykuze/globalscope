@@ -715,7 +715,43 @@ function ago(iso) {
   const d = new Date(iso);   // older than a week: the date it was posted
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
 }
+// Local topic tabs: one row per outlet the "latest news on <subject> in <city>" search found (best first),
+// each filled with that outlet's videos from the search + its saved videos on the subject (station rows here)
+const outletKeys = (name, domain) => {
+  const k = new Set(), flat = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  if (flat.length >= 4) k.add('f:' + flat);
+  for (const m of String(name || '').matchAll(/\b([KW][A-Z]{2,3})\b/g)) k.add('c:' + m[1]);
+  const stem = String(domain || '').toLowerCase().replace(/^www\./, '').split('.')[0];
+  if (stem.length >= 6) k.add('d:' + stem);
+  return k;
+};
+const sameOutlet = (a, b) => { for (const x of a) { if (b.has(x)) return true; if (x.startsWith('f:')) for (const y of b) if (y.startsWith('d:') && x.slice(2).startsWith(y.slice(2))) return true; } for (const y of b) if (y.startsWith('f:')) for (const x of a) if (x.startsWith('d:') && y.slice(2).startsWith(x.slice(2))) return true; return false; };
+function outletRows(got, base) {
+  const order = [], by = new Map();
+  for (const x of got) { const n = (x.outlet || '').trim(); if (!n) continue; if (!by.has(n)) { by.set(n, []); order.push(n); } by.get(n).push({ ...x, outlet: n }); }
+  const saved = [...base, ...(localNational || [])].filter(o => !o.viral && !o.mixed && !o.chart && !o.social);
+  const out = [], replaced = new Set();
+  order.forEach((n, i) => {
+    const keys = outletKeys(n), seen = new Set(by.get(n).map(x => x.id)), stories = [...by.get(n)];
+    for (const o of saved) {
+      const rowMatch = sameOutlet(keys, outletKeys(o.name, o.domain));
+      for (const x of o.stories || []) {
+        if (!x.id || x.src === 'article' || seen.has(x.id)) continue;
+        if (!(x.outlet ? sameOutlet(keys, outletKeys(x.outlet)) : rowMatch)) continue;
+        if (!o.topical && !inTopic(x)) continue;
+        seen.add(x.id); stories.push({ ...x, outlet: n });
+      }
+      if (rowMatch && !o.topical) replaced.add(o);   // that station's own row is replaced by this one
+    }
+    if (stories.length < 3) return;   // an outlet needs at least 3 videos of its own for a row
+    const ch = (by.get(n).find(x => /^UC[\w-]{22}$/.test(x.ch || '')) || {}).ch;
+    out.push({ id: 'lo-' + topic + '-' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-'), mixed: true, ownPlace: true, first: true, searchRank: i, outletRow: true, name: n,
+      domain: ch ? 'www.youtube.com/channel/' + ch : 'www.youtube.com', topical: [topic], channels: [n], stories });
+  });
+  return { rows: out.slice(0, 15), replaced };
+}
 function stat(o) {
+  if (o.outletRow) { const label = (TOPICS.find(t => t[0] === topic) || [, ''])[1]; return `Found by searching <b>latest news on ${esc(label.toLowerCase())} in ${esc(localPlaceName())}</b> · this outlet’s own ${esc(label.toLowerCase())} videos`; }
   if (o.hilite) return `<b>${compact(o.dailyViews || 0)}</b> views today · the ${o.stories.length} most-watched videos from ${o.channels.length} channels, posted in ${o.span}`;
   if (o.chart) return `<b>${compact(viewsToday(o))}</b> views today · the most-watched new videos on all of YouTube right now, from YouTube’s trending chart`;
   if (o.dailyViews != null && SPECIAL.has(topic)) {
@@ -1066,6 +1102,20 @@ function render() {
       fetch((window.GS_CHAT_MONITOR || '') + '/topicsearch?topic=' + encodeURIComponent(topic) + '&place=' + encodeURIComponent(tsPlace) + (view === 'local' ? '&local=1' : ''), { signal: AbortSignal.timeout(20000) })
         .then(r => r.ok ? r.json() : { videos: [] }).catch(() => ({ videos: [] }))
         .then(j => { localSearch[key] = (j.videos || []).filter(v => !noPlay.has(v.id)); render(); });
+    }
+    // Local topic tabs: the outlets that search found, in the order it found them, one row each, filled with
+    // what each outlet's own channel has on this subject (Global Scope server, /outletrows); until that answers
+    // (or if it can't), the single "Latest news on <subject> in <city>" row below
+    const okey = 'O|' + topic + '|' + tsPlace, og = view === 'local' && topic !== 'top' && SPECIAL.has(topic) && got && got.length ? localSearch[okey] : null;
+    if (view === 'local' && topic !== 'top' && SPECIAL.has(topic) && got && got.length && og === undefined) {
+      localSearch[okey] = null;
+      fetch((window.GS_CHAT_MONITOR || '') + '/outletrows?topic=' + encodeURIComponent(topic) + '&place=' + encodeURIComponent(tsPlace), { signal: AbortSignal.timeout(25000) })
+        .then(r => r.ok ? r.json() : { outlets: [] }).catch(() => ({ outlets: [] }))
+        .then(j => { localSearch[okey] = (j.outlets || []).map(o => ({ ...o, videos: (o.videos || []).filter(v => !noPlay.has(v.id)) })).filter(o => o.videos.length); if (localSearch[okey].length) render(); });
+    }
+    const lo = og && og.length ? outletRows(og.flatMap(o => o.videos.map(v => ({ ...v, outlet: o.name, ch: o.ch }))), base) : null;
+    if (lo && lo.rows.length) {
+      base = [...lo.rows, ...base.filter(o => !lo.replaced.has(o))];
     } else if (got && got.length) {
       const label = TOPICS.find(t => t[0] === topic)[1];
       const name = topic === 'top' ? `Latest news in ${tsPlace}` : `Latest news on ${label.toLowerCase()} in ${tsPlace}`;
@@ -1122,7 +1172,7 @@ function render() {
       rows.splice(0, rows.length, ...keep);
     }
     const rank = o => o.viral ? 0 : (o.topical && topic !== 'top') ? 1 : 2;
-    if (special) { rows.forEach(o => { o.dailyViews = o.viral ? null : viewsToday(o); }); rows.sort((a, b) => (!!b.viral - !!a.viral) || (!!b.first - !!a.first) || (!!a.last - !!b.last) || ((b.dailyViews || 0) - (a.dailyViews || 0))); }   // what's going viral, then most watched today
+    if (special) { rows.forEach(o => { o.dailyViews = o.viral ? null : viewsToday(o); }); rows.sort((a, b) => (!!b.viral - !!a.viral) || (!!b.first - !!a.first) || ((a.searchRank ?? 1e9) - (b.searchRank ?? 1e9)) || (!!a.last - !!b.last) || ((b.dailyViews || 0) - (a.dailyViews || 0))); }   // what's going viral, then most watched today
     else rows.sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.order ?? 0) - (b.order ?? 0) : 0));
     { let k = 0; for (const o of rows) if (!o.viral && !o.added) o.rankNo = ++k; }
     // As few repeats as possible: the Shorts row picks one story per row first, then each row

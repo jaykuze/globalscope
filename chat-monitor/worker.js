@@ -34,6 +34,7 @@ export default {
     if (url.pathname === '/breaking') return breakingSearch(url, env, cors);
     if (url.pathname === '/localtopic') return localTopic(url, env, cors);
     if (url.pathname === '/topicsearch') return topicSearch(url, env, cors);
+    if (url.pathname === '/outletrows') return outletRows(url, env, cors);
     if (req.method !== 'POST' || url.pathname !== '/send') return reply(404, { error: 'not found' });
     try {
       const project = env.FIREBASE_PROJECT || 'globalscope-chat';
@@ -362,4 +363,64 @@ videos.sort((a, b) => b.views - a.views || String(b.published).localeCompare(Str
 const res = { place, topic, q, videos: videos.slice(0, 40) };
 await fs.patch(doc, { json: { stringValue: JSON.stringify(res) }, at: { stringValue: new Date().toISOString() } }).catch(() => {});
 return out(res);
+}
+
+// Local topic tabs, step 2: take the outlets the "latest news on <subject> in <city>" search found (in the order
+// it found them) and ask each outlet's own YouTube channel for its newest videos on that subject.
+// Official YouTube Data API only, about 2 quota units per outlet (no extra Brave searches); kept 12 hours.
+async function outletRows(url, env, cors) {
+const out = o => new Response(JSON.stringify(o), { headers: { ...cors, 'content-type': 'application/json' } });
+const place = (url.searchParams.get('place') || '').replace(/[^\p{L}\p{N} ,.'-]/gu, '').trim().slice(0, 60), topic = url.searchParams.get('topic') || '';
+const R = { stocks: /\b(business|econom\w*|financ\w*|jobs?|compan(y|ies)|markets?|money|invest\w*|real estate|housing|homes?|banks?|tax(es)?|budget|prices?|startups?|layoffs?|hiring|retail|stores?|restaurants?|automakers?|wages?|rent|mortgage|stocks?|development|dollars?|\$\d)/i,
+  tech: /\b(tech\w*|startups?|ai|artificial intelligence|robot\w*|software|apps?|internet|cyber\w*|data|electric vehicles?|evs?|innovation|science|gadgets?|computers?|phones?)\b/i,
+  sports: /\b(sports?|game|games|team|coach\w*|players?|season|playoffs?|score\w*|win|wins|loss|nfl|nba|mlb|nhl|mls|ncaa|football|basketball|baseball|hockey|soccer|golf|boxing|lions|tigers|pistons|red wings|wolverines|spartans|high school)\b/i,
+  entertainment: /\b(movies?|films?|tv|shows?|actors?|actress|celebrit\w*|concerts?|festivals?|theat(er|re)|comedy|premiere|entertainment|events?)\b/i,
+  music: /\b(music|songs?|singers?|rappers?|albums?|concerts?|tour|bands?|hip hop|jazz|official video|live performance)\b/i,
+  health: /\b(health\w*|hospitals?|doctors?|medic\w*|nurses?|patients?|flu|covid|vaccines?|cancer|disease|mental health|wellness|fitness|clinics?)\b/i,
+  women: /\b(women|woman|girls?|female|mothers?|moms?|she|her)\b/i,
+  teens: /\b(kids?|children|family|families|students?|schools?|teens?|youth|toys?|fun)\b/i,
+  streamers: /\b(stream\w*|twitch|kick|gaming|gamers?|live)\b/i,
+  podcasts: /\b(podcasts?|episode|ep\.?\s?\d+|interview|talk|show)\b/i };
+if (!place || !R[topic] || !env.YT_KEY) return out({ outlets: [] });
+const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
+const doc = 'searchcache/out1-' + (topic + '-' + place.toLowerCase()).replace(/[^a-z0-9]+/g, '-').slice(0, 90);
+const old = await fs.get(doc).catch(() => null);
+if (old && old.json && Date.now() - Date.parse(old.at) < 12 * 3600e3) return out(JSON.parse(old.json));
+// step 1: the outlets the search found (the same cached search the Local page already shows)
+const first = await (await topicSearch(new URL('https://x/topicsearch?local=1&topic=' + topic + '&place=' + encodeURIComponent(place)), env, cors)).json().catch(() => ({ videos: [] }));
+const found = (first.videos || []).filter(v => v.src === 'yt' && v.id);
+if (!found.length) return out({ outlets: [] });
+const yt = async p => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '&key=' + env.YT_KEY); if (!r.ok) throw new Error('yt ' + r.status); return r.json(); };
+try {
+  const info = await yt('videos?part=snippet&id=' + found.slice(0, 50).map(v => v.id).join(','));
+  const chOf = new Map((info.items || []).map(v => [v.id, { ch: v.snippet.channelId, name: v.snippet.channelTitle }]));
+  const order = [], seenCh = new Set();
+  for (const v of found) { const c = chOf.get(v.id); if (c && c.ch && !seenCh.has(c.ch)) { seenCh.add(c.ch); order.push(c); } }
+  const city = place.split(',')[0].trim(), state = (place.split(',')[1] || '').trim();
+  const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const cityRe = new RegExp('(^|[^\\p{L}])(' + esc(city) + ')([^\\p{L}]|$)', 'iu');
+  const localName = new RegExp('(^|[^\\p{L}])(' + [city, state].filter(Boolean).map(esc).join('|') + ')([^\\p{L}]|$)|\\b[KW][A-Z]{2,3}\\b', 'u');
+  const newsroom = /\b(news|tv|channel \d+|local \d+|fox \d+|cbs|nbc|abc|press|times|post|tribune|herald|radio|public media)\b/i;
+  const outlets = [];
+  // step 2: each outlet's own newest uploads (2 quota units), kept when they're on the subject
+  for (const c of order.slice(0, 12)) {
+    const pl = await yt('playlistItems?part=contentDetails&maxResults=50&playlistId=UU' + c.ch.slice(2)).catch(() => ({ items: [] }));
+    const ids = (pl.items || []).map(i => i.contentDetails.videoId).filter(Boolean);
+    if (!ids.length) continue;
+    const vs = await yt('videos?part=snippet,statistics,status,contentDetails&id=' + ids.join(',')).catch(() => ({ items: [] }));
+    const isLocal = localName.test(c.name), isNews = newsroom.test(c.name);
+    const videos = (vs.items || []).filter(v => v.status.embeddable && (v.contentDetails.contentRating || {}).ytRating !== 'ytAgeRestricted' && v.snippet.liveBroadcastContent !== 'upcoming')
+      .filter(v => { const t = v.snippet.title + ' ' + String(v.snippet.description || '').slice(0, 300), on = R[topic].test(t);
+        return isLocal ? on : (cityRe.test(t) && (on || !isNews)); })
+      .map(v => ({ src: 'yt', id: v.id, title: v.snippet.title, outlet: c.name, published: v.snippet.publishedAt, views: +v.statistics.viewCount || 0, daily: 0 }));
+    // the outlet's videos from the search come first, then its own newest on the subject
+    const fromSearch = found.filter(v => (chOf.get(v.id) || {}).ch === c.ch).map(v => ({ ...v, outlet: c.name }));
+    const have = new Set(fromSearch.map(v => v.id));
+    const all = [...fromSearch, ...videos.filter(v => !have.has(v.id))].slice(0, 40);
+    if (all.length) outlets.push({ name: c.name, ch: c.ch, videos: all });
+  }
+  const res = { place, topic, outlets };
+  await fs.patch(doc, { json: { stringValue: JSON.stringify(res) }, at: { stringValue: new Date().toISOString() } }).catch(() => {});
+  return out(res);
+} catch (e) { return out(old && old.json ? JSON.parse(old.json) : { outlets: [] }); }
 }
