@@ -673,6 +673,20 @@ function breakingFor() {
   for (const x of [...(breakingLive[p.key] || []), ...mine]) { if (seen.has(x.id)) continue; seen.add(x.id); out.push(x); if (out.length >= 40) break; }
   return out;
 }
+// The Top news bar: the top news video from each outlet covering this place (as many different outlets as
+// there are, up to 40), then each outlet's next-best to fill to 40; on Local, also the top web-search results
+function topBarFor() {
+  const byOutlet = new Map(), add = (name, x) => { if (!x || !x.id || x.src === 'article' || x.ad || noPlay.has(x.id)) return; const k = (x.outlet || name || '').toLowerCase(); if (!k) return; (byOutlet.get(k) || byOutlet.set(k, []).get(k)).push({ ...x, outlet: x.outlet || name }); };
+  for (const o of outlets || []) { if (o.viral || o.topical || o.social || o.telegram || o.chart || o.mixed) continue; for (const x of o.stories || []) add(o.name, x); }
+  if (view === 'local' && localSel) for (const x of localSearch['top|' + localPlaceName()] || []) add(x.outlet, x);
+  const score = x => (isFresh(x) ? 1e12 : 0) + (x.daily || 0);
+  const lists = [...byOutlet.values()].map(l => l.sort((a, b) => score(b) - score(a)));
+  lists.sort((a, b) => score(b[0]) - score(a[0]));   // the outlet with the most-watched top story first
+  const out = [], seen = new Set();
+  for (let round = 0; out.length < 40 && lists.some(l => l[round]); round++)
+    for (const l of lists) { const x = l[round]; if (!x) continue; const k = titleKey(x); if (seen.has(x.id) || (k && seen.has(k))) continue; seen.add(x.id); if (k) seen.add(k); out.push(x); if (out.length >= 40) break; }
+  return out;
+}
 const titleKey = x => { const t = (x.title || '').toLowerCase().replace(/#\w+/g, '').replace(/\bshorts?\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); return t.length >= 12 ? 't:' + t.slice(0, 80) : ''; };
 const FRESH_MS = 36 * 3600e3;
 const isFresh = x => x.chart || x.live || !x.published || Date.now() - Date.parse(x.published) < FRESH_MS || isNaN(Date.parse(x.published));
@@ -1207,10 +1221,16 @@ function render() {
     // the Shorts row's picks were chosen above (one story per row, none repeated)
     // the Breaking news bar: ONLY videos titled "breaking news", newest first, up to 40 - this place's first,
     // then breaking news from elsewhere to fill it
-    const bn = breakingFor();
-    const picks = bn.map(x => ({ ...x, where: x.where || '' }));
-    const h = 'Breaking news';
-    const sub = g ? 'Every video titled “Breaking news”, newest first' : `Every video titled “Breaking news” from or about ${esc(area)}, newest first`;
+    if (view === 'local' && localSel && localSearch['top|' + localPlaceName()] === undefined && topic !== 'top') {   // the Local bar uses the city's top news search too
+      const key = 'top|' + localPlaceName(); localSearch[key] = null;
+      fetch((window.GS_CHAT_MONITOR || '') + '/localtopic?topic=top&place=' + encodeURIComponent(localPlaceName()), { signal: AbortSignal.timeout(20000) })
+        .then(r => r.ok ? r.json() : { videos: [] }).catch(() => ({ videos: [] })).then(j => { localSearch[key] = (j.videos || []).filter(v => !noPlay.has(v.id)); render(); });
+    }
+    const bn = topBarFor();
+    const picks = bn.map(x => ({ ...x, where: '' }));
+    const nOut = new Set(bn.map(x => (x.outlet || '').toLowerCase())).size;
+    const h = 'Top news';
+    const sub = `The top story from ${nOut} different outlet${nOut === 1 ? '' : 's'}${g ? ' around the world' : ' in ' + esc(area)}`;
     if (picks.length) top = `
     <section class="row toprow" aria-label="${esc(h)}">
       <header><div><h2>${esc(h)}</h2><p>${sub}</p></div></header>
