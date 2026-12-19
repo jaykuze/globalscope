@@ -130,3 +130,20 @@ html.gticker-on .gfb-btn{bottom:46px}
   .gcv.popped .gcv-bar{opacity:1;pointer-events:auto}
   .gcv.popped .gcv-acts{display:none}
 }
+
+/* compact chat: everything around the messages is kept small so the messages get as much room as possible */
+.gc-head{padding:6px 10px;gap:6px}.gc-head b{font-size:14px}.gc-online{font-size:11px}.gc-x{font-size:16px;padding:0 4px}
+.gc-rooms{padding:5px 8px;gap:5px}
+.gc-kinds{gap:4px}.gc-kinds button{padding:4px 2px;font-size:12px;border-radius:7px}
+.gc-pick select,.gc-cpick select{padding:3px 5px;font-size:12px}
+.gc-radius{font-size:12px;gap:2px 8px}.gc-radius span{font-size:11px}
+.gc-title{padding:3px 10px;font-size:12px}
+.gcl{padding:4px 8px;gap:4px}.gcl-b{padding:3px 4px;font-size:11px;border-radius:7px}
+.gc-list{padding:5px 8px;gap:4px}
+.gc-list li{padding:4px 8px;border-radius:7px}
+.gc-list p{margin-top:1px}
+.gc-send{padding:5px 8px;gap:5px}
+.gc-in{padding:7px 9px}
+.gc-send button{padding:0 11px}
+.gc-foot{padding:2px 10px 4px;font-size:11px}
+.gc-flash{margin:0 8px 4px;padding:4px 8px;font-size:12px}

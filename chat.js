@@ -85,7 +85,7 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=12'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=13'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
