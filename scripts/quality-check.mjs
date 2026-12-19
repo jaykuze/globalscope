@@ -11,6 +11,7 @@
 //  - No video twice in the same row (same ID, or the same title under another ID, e.g. a Short and a regular upload).
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { artistKey, PER_ARTIST } from './music-genres.mjs';
+import { offTopic } from './topic-guard.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const read = async p => JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
@@ -53,6 +54,8 @@ const ok = (topic, x) => {
     if (!WOMEN_ONLY.test(x.outlet || '') && !WOMEN.test(both) && MEN.test(text)) return 'about men';
   }
   if (topic === 'stocks' && POLITICS.test(text) && !FINANCE.test(text)) return 'politics, not finance';
+  // the strict subject check (a sports video on Finance, war news on DIY...): see topic-guard.mjs
+  if (topic !== 'music') { const g = offTopic(topic, text, topic === 'stocks' && FINANCE.test(text)); if (g) return g; }
   return '';
 };
 

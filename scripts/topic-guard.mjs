@@ -1,0 +1,32 @@
+// Strict subject check, shared by quality control (and copied in index.html for the page itself):
+// a video whose TITLE is clearly about another subject (a sports video on Finance), or about politics, war or
+// crime, stays off a subject tab unless its title is clearly about that tab's subject too.
+// On Kids, politics, war and crime are never allowed.
+export const STRONG = {
+  sports: /\b(nfl|nba|mlb|nhl|wnba|mls|ncaa|ufc|wwe|fifa|uefa|premier league|champions league|la liga|serie a|bundesliga|super bowl|world cup|olympics?|touchdowns?|quarterbacks?|playoffs?|grand slam|wimbledon|formula 1|f1|grand prix|boxing|football|soccer|basketball|baseball|hockey|tennis|golf|cricket|rugby|highlights|figure ?skating|ice skating|f[úu]tbol|futebol|fu(ß|ss)ball|calcio|tenis|baloncesto|wickets?|golazo)\b/i,
+  stocks: /\b(stock market|stocks?|wall street|dow jones|s&p 500|nasdaq|earnings|ipo|bitcoin|crypto\w*|ethereum|interest rates?|federal reserve|inflation|recession|mortgage rates?|investing|investors?|economy|gdp)\b/i,
+  tech: /\b(artificial intelligence|generative ai|ai (tools?|models?|agents?|chatbots?|startups?)|chatgpt|openai|nvidia|iphone|android|smartphones?|software|semiconductors?|cybersecurity|robots?|gadgets?|tech|technology|unboxing)\b/i,
+  music: /\b(official (music )?video|official audio|lyrics?|lyric video|album|music video|concert|tiny desk|live performance|rapper|singer|ft\.|feat\.|remix|grammys?)\b/i,
+  games: /\b(video ?games?|gaming|gameplay|football manager|ea ?(sports )?fc ?\d*|fifa ?\d{2}|madden|nba ?2k\d*|mlb the show|f1 ?\d{2}|gran turismo|forza|ultimate team|pack opening|rocket league|playstation|ps5|xbox|nintendo|fortnite|minecraft|roblox|call of duty|gta ?(5|6|v|vi)|esports|let'?s play|speedrun)\b/i,
+  anime: /\b(anime|manga|crunchyroll|one piece|naruto|demon slayer|jujutsu kaisen|dragon ball)\b/i,
+  health: /\b(health|hospitals?|doctors?|diseases?|cancer|vaccines?|covid|mental health|medical|surgery|nutrition|workouts?|fitness)\b/i,
+};
+export const POLITICS = /\b(trump|biden|kamala|vance|obama|putin|zelensk\w*|netanyahu|congress|senate|senators?|elections?|campaign(s|ing)?|democrats?|republicans?|gop|white house|parliament|prime minister|presidential|lawmakers?|impeach\w*|midterms?|ballot|maga|ukrain\w*|ucrani\w*|ucr[âa]ni\w*|gaza|hamas|hezbollah|nato|otan|senado|parlament\w*|congreso|congresso|elecci[oó]n\w*|elei[çc][õo]\w*|wahlkampf|[ée]lections?|bundestag)\b|ウクライナ|우크라이나|乌克兰|烏克蘭|украин|путин|зеленск|выбор|選挙|선거|选举/i;
+export const CRIME = /\b(shooting|shot dead|gunman|gunfire|killed|killing|murder\w*|homicide|stabb\w*|arrested|charged with|police chase|manhunt|kidnap\w*|assault\w*|rape|missiles?|airstrikes?|bombing|terror\w*|massacre|hostages?|deadly|asesinat\w*|homicidio|assassinat\w*|getötet|ermordet)\b|убит|убийств|殺害|살해|谋杀/i;
+// subjects that naturally take in others (a music video is entertainment; a podcast can be about anything)
+export const MIXES = { entertainment: ['music', 'anime', 'games'], streamers: '*', games: ['streamers', 'anime', 'tech', 'sports'], anime: ['games'], tech: ['games', 'stocks'], stocks: ['tech'], diy: ['tech'], health: ['sports'], women: '*', teens: '*', podcasts: '*' };
+
+// own: does the title clearly belong to this tab? (the tab's own keyword list)
+export function offTopic(topic, title, own = false) {
+  if (topic === 'finance') topic = 'stocks';
+  if (topic === 'top' || topic === 'live' || topic === 'news' || topic === 'social' || topic === 'music' || String(topic).startsWith('g:')) return '';   // (music has its own song check)
+  title = String(title || '');
+  own = own || !!STRONG[topic]?.test(title);
+  if (topic === 'podcasts') return '';   // a podcast is a podcast, whatever it talks about (politics and true crime are big podcast subjects)
+  if (POLITICS.test(title)) { if (topic === 'teens' || !own) return 'politics or war'; }
+  if (CRIME.test(title)) { if (topic === 'teens' || !own) return 'crime'; }
+  if (own) return '';
+  const ok = MIXES[topic]; if (ok === '*') return '';
+  for (const [k, r] of Object.entries(STRONG)) if (k !== topic && !(ok || []).includes(k) && r.test(title)) return `about ${k === 'stocks' ? 'finance' : k}, not ${topic === 'stocks' ? 'finance' : topic}`;
+  return '';
+}
