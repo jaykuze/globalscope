@@ -105,6 +105,7 @@
     clearTimeout(timer); document.documentElement.classList.remove('gtour-on');
     shade.hidden = hand.hidden = tip.hidden = true;
     removeEventListener('scroll', follow); removeEventListener('resize', follow);
+    scrollTo({ top: 0, behavior: 'smooth' });   // back to the top of the page, to start fresh
   }
   btn.onclick = start;
   tip.querySelector('.gtour-next').onclick = () => go(i + 1);
