@@ -1808,7 +1808,7 @@ const main = {
             if (e.data === YT.PlayerState.ENDED) return this.ended(pane);
             if (e.data === YT.PlayerState.PLAYING) { pane.box.classList.remove('fading'); this.checkEnglish(pane); this.applySound(); if (pane.n === this.active && pane.badgeFor !== pane.id) { pane.badgeFor = pane.id; this.showBadge(pane); } }
           },
-          onError: () => setTimeout(() => this.search ? this.searchNext(pane) : this.change(pane, this.pick(pane)), 300)   // can't be embedded: another one
+          onError: () => setTimeout(() => this.search ? this.ended(pane) : this.change(pane, this.pick(pane)), 300)   // can't be embedded: another one
         }
       });
     } else pane.yt.loadVideoById(v.id);
@@ -1840,18 +1840,20 @@ const main = {
   ended(pane) {
     // a searched video plays to its end and then waits; when all three have finished, and nobody presses
     // Next within 15 seconds, the panes go back to the usual random top videos
-    if (this.search?.web) { this.searchDone(pane); return; }
+    if (this.search?.web) { if (!this.searchNext(pane, 1)) this.searchDone(pane); return; }   // in order: that pane's next result, up to 13
     if (this.search) return this.searchNext(pane);
     this.change(pane, this.pick(pane));
   },
   searchDone(pane) {
     pane.sdone = true;
-    if (this.panes.every(q => q.sdone || !this.search.lists[q.n][this.search.pos[q.n]])) {
+    if (this.searchFinished()) {
       clearTimeout(this.sRevert);
-      $('psmsg').textContent = `All three finished. Press Next all › for the next results for "${this.search.q}", or the top videos come back in 15 seconds.`;
-      this.sRevert = setTimeout(() => { if (this.search && this.panes.every(q => q.sdone || !this.search.lists[q.n][this.search.pos[q.n]])) this.clearSearch(); }, 15000);
+      $('psmsg').textContent = `That's all the videos for "${this.search.q}". The top videos come back in 15 seconds (or press Next all ›).`;
+      this.sRevert = setTimeout(() => { if (this.search && this.searchFinished()) this.clearSearch(); }, 15000);
     }
   },
+  searchAtEnd(q) { const l = this.search.lists[q.n]; return !l.length || this.search.pos[q.n] >= l.length - 1; },
+  searchFinished() { return this.panes.every(q => !this.search.lists[q.n].length || (q.sdone && this.searchAtEnd(q))); },
   nextTurn() { this.setActive((this.active + 1) % this.panes.length); },
   setActive(n) {
     if (!this.panes[n]) return;
@@ -1912,7 +1914,7 @@ const main = {
           ++p.waiting;
           if (p.waiting % 4 === 0) try { p.yt.playVideo(); } catch {}                     // nudge a video that hasn't started
           if (p.n === this.active && p.waiting === 6 && this.panes.length > 1) this.nextTurn();   // don't hold the sound on a stalled pane
-          if (p.waiting >= 30) this.search ? this.searchNext(p) : this.change(p, this.pick(p));                              // YouTube's own long ad, or it won't start
+          if (p.waiting >= 30) this.search ? this.ended(p) : this.change(p, this.pick(p));                              // YouTube's own long ad, or it won't start
         }
       } catch {}
     }
@@ -1958,6 +1960,7 @@ const main = {
     p.box.classList.add('fading'); setTimeout(() => this.load(p, v, true), 700);
   },
   stepAll(d) {   // all three back (or forward) one video; in a search, the next (or previous) three results
+    if (this.search?.web && d > 0 && this.panes.every(q => this.searchAtEnd(q))) { if (this.searchFinished()) this.clearSearch(); return; }   // last three: stays; after they've played, back to the top videos
     if (this.search) { this.panes.forEach(p => this.searchNext(p, d)); return; }
     if (d > 0) return this.advance(1);
     this.panes.forEach(p => this.stepOne(-1, p));
@@ -2001,7 +2004,7 @@ const main = {
     const own = scored.filter(x => x[0] >= want.length).map(x => x[1]).filter(v => !noPlay.has(v.id));   // the site's own: every word must match
     // all of YouTube (and, when connected, TikTok / Instagram / Facebook / X) through the Global Scope server
     let api = null;
-    try { const r = await fetch((window.GS_CHAT_MONITOR || '') + '/search?q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(12000) }); if (r.ok) api = await r.json(); } catch {}
+    try { const r = await fetch((window.GS_CHAT_MONITOR || '') + '/search?q=' + encodeURIComponent('latest news on: ' + q), { signal: AbortSignal.timeout(12000) }); if (r.ok) api = await r.json(); } catch {}
     const seen = new Set(), uniq = l => l.filter(v => v && v.id && !noPlay.has(v.id) && !seen.has(v.id) && seen.add(v.id));
     const newsRows = uniq([...(api?.news || []).map(v => ({ ...v, news: 1 })), ...(api?.top || []).map(v => ({ ...v, news: 0 })), ...own.filter(v => v.news === 1)]);
     const byViews = (a, b) => (isEnglish(b.title) ? 1 : 0) - (isEnglish(a.title) ? 1 : 0) || tot(b) - tot(a);
@@ -2014,10 +2017,10 @@ const main = {
     // the top results of a web search (falling back to YouTube's own most-relevant results): 1st, 2nd and 3rd in the three panes
     const web = [...(api?.web || []), ...(api?.rel || []), ...(api?.top || []), ...(api?.news || []), ...own, ...(api?.social || [])].filter((v, i, a) => v && v.id && !noPlay.has(v.id) && a.findIndex(x => x.id === v.id) === i);
     {   // always: the 1st, 2nd and 3rd results go in the three panes (no more local / national / social split)
-      const lists = [[], [], []]; web.forEach((v, i) => lists[i % 3].push({ ...v, news: v.src === 'yt' ? 1 : 2 }));
+      const lists = [[], [], []]; web.slice(0, 39).forEach((v, i) => lists[i % 3].push({ ...v, news: v.src === 'yt' ? 1 : 2 }));
       this.search = { q, lists, pos: [0, 0, 0], web: true };
       $('psclear').hidden = false;
-      msg.textContent = web.length ? `Top 3 video results for "${q}". Next › shows the next result in a pane; ✕ Clear goes back to the top videos.` : `No videos found for "${q}".`;
+      msg.textContent = web.length ? `Latest news on: ${q}. ${Math.min(39, web.length)} videos in order; each pane plays its next one when a video ends. ✕ Clear goes back to the top videos.` : `No videos found for "${q}".`;
       this.roundT = 0;
       for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); p.el.querySelectorAll('.pwiki, .psocial').forEach(x => x.remove()); }
       this.panes.forEach(p => this.showSearchPane(p));
@@ -2080,20 +2083,24 @@ const main = {
       : v.src === 'x' ? 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=dark&id=' + encodeURIComponent((url.match(/status\/(\d+)/) || [])[1] || v.id)
       : v.src === 'fb' ? 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(url)
       : v.src === 'dm' ? 'https://www.dailymotion.com/embed/video/' + encodeURIComponent(v.id) + '?autoplay=1' : '';
-    if (!src) return this.searchNext(p);
+    if (!src) return this.ended(p);
     const d = document.createElement('div'); d.className = 'psocial';
     d.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" title="${esc(v.title || 'Social media post')}"></iframe>`;
     p.el.appendChild(d);
-    clearTimeout(p.socialT); p.socialT = setTimeout(() => { if (this.search?.web) this.searchDone(p); }, 90000);   // these players can't say when they end
+    clearTimeout(p.socialT); p.socialT = setTimeout(() => { if (this.search?.web) this.ended(p); }, 90000);   // these players can't say when they end
   },
-  searchNext(p, step = 1) {   // that one won't play (or finished): the next most-viewed match
-    if (!this.search) return;
-    p.sdone = false; clearTimeout(this.sRevert); clearTimeout(p.socialT);
-    const list = this.search.lists[p.n]; if (!list.length) return;
+  searchNext(p, step = 1) {   // that pane's next (or previous) result in order; false when there is none (it stops at 13)
+    if (!this.search) return false;
+    const list = this.search.lists[p.n]; if (!list.length) return false;
     let i = this.search.pos[p.n];
-    for (let k = 0; k < list.length; k++) { i = (i + step + list.length) % list.length; const v = list[i]; if (!noPlay.has(v.id) && !this.panes.some(q => q !== p && q.id === v.id)) break; }
+    if (this.search.web) {
+      do { i += step; } while (i >= 0 && i < list.length && (noPlay.has(list[i].id) || this.panes.some(q => q !== p && q.id === list[i].id)));
+      if (i < 0 || i >= list.length) return false;
+    } else for (let k = 0; k < list.length; k++) { i = (i + step + list.length) % list.length; const v = list[i]; if (!noPlay.has(v.id) && !this.panes.some(q => q !== p && q.id === v.id)) break; }
+    p.sdone = false; clearTimeout(this.sRevert); clearTimeout(p.socialT);
     this.search.pos[p.n] = i;
     this.showSearchPane(p);
+    return true;
   },
   clearSearch() {
     $('psq').value = ''; $('psmsg').textContent = ''; $('psclear').hidden = true;
