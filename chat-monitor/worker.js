@@ -6,7 +6,7 @@
 //
 // Settings (Cloudflare dashboard → this Worker → Settings):
 //   Variables:  FIREBASE_PROJECT = globalscope-chat
-//               ALLOWED_ORIGIN   = https://jaykuze.github.io
+//               ALLOWED_ORIGIN   = https://globalscopetv.com
 //   Secret:     FIREBASE_SERVICE_ACCOUNT = the whole service-account JSON file from Firebase
 //   Secret:     BRAVE_KEY = Brave Search API key (social media pane: TikTok, Instagram, Facebook, X; stops at 900 searches a month)
 //   Secret:     YT_KEY = YouTube Data API key (for the search bar over the three big videos)

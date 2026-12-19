@@ -3,7 +3,7 @@
 // for yet show the news story behind them. With a YouTube API key, each country's
 // most-popular YouTube videos are added too.
 
-const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; GlobalScopeBot/1.0; +https://jaykuze.github.io/globalscope/)' };
+const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; GlobalScopeBot/1.0; +https://globalscopetv.com/)' };
 const tag = (s, t) => { const m = s.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim() : ''; };
 const decode = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
 

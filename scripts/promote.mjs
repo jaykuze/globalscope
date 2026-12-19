@@ -10,7 +10,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHmac, randomBytes } from 'node:crypto';
 
 const ROOT = new URL('../', import.meta.url);
-const SITE = process.env.SITE_URL || 'https://jaykuze.github.io/globalscope/';
+const SITE = process.env.SITE_URL || 'https://globalscopetv.com/';
 const read = async p => { try { return JSON.parse(await readFile(new URL(p, ROOT), 'utf8')); } catch { return null; } };
 const env = process.env;
 const LOG = new URL('data/promote-log.json', ROOT);

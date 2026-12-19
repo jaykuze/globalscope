@@ -1,7 +1,7 @@
 // Videos from public, verified Telegram channels, read from Telegram's own public web pages
 // (t.me/s/<channel>: "the contents of public channels can be seen on the Web without a Telegram account").
 // Only channels with Telegram's verified badge are used. Each video keeps its channel name and links to the post.
-const UA = { 'user-agent': 'Mozilla/5.0 (compatible; GlobalScopeBot/1.0; +https://jaykuze.github.io/globalscope/)', 'accept-language': 'en' };
+const UA = { 'user-agent': 'Mozilla/5.0 (compatible; GlobalScopeBot/1.0; +https://globalscopetv.com/)', 'accept-language': 'en' };
 const text = s => s.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const num = s => { const m = /([\d.]+)\s*([KM]?)/i.exec(s || ''); if (!m) return 0; return Math.round(+m[1] * (m[2].toUpperCase() === 'M' ? 1e6 : m[2].toUpperCase() === 'K' ? 1e3 : 1)); };
 

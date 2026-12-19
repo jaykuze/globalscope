@@ -19,7 +19,7 @@ export function topNews(stories, max = 50) {
 // The most-viewed videos today of any kind, for the three big videos: kworb.net's YouTube charts
 // (most-viewed in the past 24 hours, worldwide and English-language) plus every video the site collects,
 // ranked by views in the last 24 hours.
-const UA = { 'user-agent': 'Mozilla/5.0 (compatible; GlobalScopeBot/1.0; +https://jaykuze.github.io/globalscope/)' };
+const UA = { 'user-agent': 'Mozilla/5.0 (compatible; GlobalScopeBot/1.0; +https://globalscopetv.com/)' };
 const decode = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
 async function chart(url) {
   try {
