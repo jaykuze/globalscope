@@ -23,6 +23,9 @@ const CATS = { S1: 'violence', S2: 'crime', S3: 'sexual exploitation', S4: 'chil
 const IGNORE = new Set(['S5', 'S8', 'S13', 'S14']);   // normal chat about news, music or politics shouldn't be blocked for these
 
 export default {
+  // Runs on the Worker's schedule (Cloudflare: Settings → Trigger events → Cron, every hour):
+  // chat messages older than 24 hours are deleted for good. The chat itself hides them after 1 hour.
+  async scheduled(event, env, ctx) { ctx.waitUntil(purgeOldMessages(env)); },
   async fetch(req, env) {
     const cors = { 'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || '*', 'Access-Control-Allow-Headers': 'authorization, content-type',
       'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Vary': 'Origin' };
@@ -30,6 +33,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(req.url);
     if (url.pathname === '/health') return reply(200, { ok: true });
+    if (url.pathname === '/purge') return reply(200, await purgeOldMessages(env).catch(e => ({ error: String(e).slice(0, 200) })));
     if (url.pathname === '/search') return ytSearch(url, env, cors);
     if (url.pathname === '/breaking') return breakingSearch(url, env, cors);
     if (url.pathname === '/localtopic') return localTopic(url, env, cors);
@@ -423,4 +427,35 @@ try {
   await fs.patch(doc, { json: { stringValue: JSON.stringify(res) }, at: { stringValue: new Date().toISOString() } }).catch(() => {});
   return out(res);
 } catch (e) { return out(old && old.json ? JSON.parse(old.json) : { outlets: [] }); }
+}
+
+// ---------- chat clean-up: delete messages older than 24 hours ----------
+const KEEP_MS = 24 * 3600e3;
+async function purgeOldMessages(env) {
+  const project = env.FIREBASE_PROJECT || 'globalscope-chat';
+  const fs = await firestore(env, project);
+  const root = `projects/${project}/databases/(default)/documents`, api = `https://firestore.googleapis.com/v1/${root}`;
+  const cutoff = new Date(Date.now() - KEEP_MS).toISOString();
+  const rooms = []; let pageToken = '';
+  do {   // room documents are never written, only their messages, so list the "missing" ones too
+    const r = await fetch(`${api}/rooms?showMissing=true&pageSize=300&mask.fieldPaths=__name__${pageToken ? '&pageToken=' + pageToken : ''}`, { headers: { authorization: `Bearer ${token}` } });
+    const j = await r.json(); if (!r.ok) throw new Error('rooms ' + r.status);
+    for (const d of j.documents || []) rooms.push(d.name.split('/').pop());
+    pageToken = j.nextPageToken || '';
+  } while (pageToken && rooms.length < 3000);
+  let deleted = 0;
+  for (const room of rooms) {
+    for (let round = 0; round < 10; round++) {
+      const r = await fetch(`${api}/rooms/${room}:runQuery`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'messages' }], select: { fields: [{ fieldPath: '__name__' }] },
+          where: { fieldFilter: { field: { fieldPath: 'ts' }, op: 'LESS_THAN', value: { timestampValue: cutoff } } }, limit: 400 } }) });
+      const rows = await r.json(); if (!r.ok) throw new Error('query ' + r.status);
+      const names = rows.map(x => x.document?.name).filter(Boolean);
+      if (!names.length) break;
+      await fs.commit(names.map(n => ({ delete: n })));
+      deleted += names.length;
+      if (names.length < 400) break;
+    }
+  }
+  return { rooms: rooms.length, deleted };
 }

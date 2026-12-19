@@ -325,7 +325,14 @@ els.gate.addEventListener('click', async e => {
 });
 
 // ---------- messages ----------
+// Messages fade out of the chat after 1 hour (the server deletes them for good after 24 hours).
+const SHOW_MS = 3600e3;
+const fresh = m => !m.ts?.toMillis || Date.now() - m.ts.toMillis() < SHOW_MS;
+let lastMsgs = null;
+setInterval(() => { if (lastMsgs && lastMsgs.some(m => !fresh(m))) render(lastMsgs); }, 60e3);
 function render(msgs) {
+  lastMsgs = msgs;
+  msgs = msgs.filter(fresh);
   liveCounts(msgs.filter(m => !blocked.has(m.uid)));
   msgs = msgs.filter(m => !blocked.has(m.uid)).sort((a, b) => (a.ts?.toMillis?.() ?? Date.now()) - (b.ts?.toMillis?.() ?? Date.now())).slice(-80);
   numberNames([...msgs.map(m => ({ uid: m.uid, nick: m.nick })), ...(live.people || []).map(p => ({ uid: p.uid, nick: p.nick }))]);
@@ -456,7 +463,7 @@ async function refreshTicker() {
   if (r !== tickRoom) {
     tickRoom = r; tickUnsub?.();
     tickUnsub = onSnapshot(query(collection(db, 'rooms', r, 'messages'), orderBy('ts', 'desc'), limit(15)), s => {
-      const msgs = s.docs.map(d => d.data()).filter(m => !blocked.has(m.uid)).reverse();
+      const msgs = s.docs.map(d => d.data()).filter(m => !blocked.has(m.uid) && fresh(m)).reverse();
       ticker.innerHTML = `<button type="button" class="gt-room" title="Join this room"><span class="gt-live">● LIVE CHAT</span> ${esc(roomName(r))}${tickN ? ` · ${tickN} chatting` : ''}</button>
         <div class="gt-track"><div class="gt-run">${(msgs.length ? msgs : [{ nick: 'Global Scope', text: 'Chat rooms are open! Click Chat on the right to join.' }])
           .map(m => `<span class="gt-msg"><b>${esc(m.nick)}:</b> ${emo(esc(mask(m.text)))}</span>`).join('')}</div></div>`;
