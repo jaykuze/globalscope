@@ -280,7 +280,7 @@ const place = (url.searchParams.get('place') || '').replace(/[^\p{L}\p{N} ,.'-]/
 const Q = { top: 'local news', stocks: 'business economy news', tech: 'tech technology business news', sports: 'sports news highlights', entertainment: 'TV movies film news', music: 'local rappers artists music videos concerts', health: 'health news', women: 'women news', teens: 'kids family activities fun' };
 if (!place || !Q[topic] || !env.BRAVE_KEY) return out({ videos: [] });
 const fs = await firestore(env, env.FIREBASE_PROJECT || 'globalscope-chat');
-const doc = 'searchcache/loc1-' + (topic + '-' + place.toLowerCase()).replace(/[^a-z0-9]+/g, '-').slice(0, 90);
+const doc = 'searchcache/loc2-' + (topic + '-' + place.toLowerCase()).replace(/[^a-z0-9]+/g, '-').slice(0, 90);
 const old = await fs.get(doc).catch(() => null);
 if (old && old.json && Date.now() - Date.parse(old.at) < 24 * 3600e3) return out(JSON.parse(old.json));
 const cdoc = 'searchcache/_brave-' + new Date().toISOString().slice(0, 7);
