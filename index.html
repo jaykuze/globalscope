@@ -1743,7 +1743,7 @@ const sound = {
       this.level();
     } catch (e) { console.warn('Music could not start', e); }
   },
-  level() { if (this.gain) this.gain.gain.setTargetAtTime(!this.on ? 0 : (this.ducked || main.audible()) ? this.LOW : current ? this.MID : this.FULL, this.ctx.currentTime, 0.25); },
+  level() { if (this.gain) this.gain.gain.setTargetAtTime(!this.on || this.tour ? 0 : (this.ducked || main.audible()) ? this.LOW : current ? this.MID : this.FULL, this.ctx.currentTime, 0.25); },
   duck(d) { this.ducked = d; this.level(); },
   pause() { this.ctx?.suspend(); },
   resume() { if (this.on) this.ctx?.resume(); },
@@ -2715,6 +2715,14 @@ function socialEmbed(v) {
     : v.src === 'fb' ? 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(url)
     : v.src === 'dm' ? 'https://www.dailymotion.com/embed/video/' + encodeURIComponent(v.id) + '?autoplay=1' : '';
 }
+// The tour: while it plays, every video and the background music go quiet (the narrator talks); all back after
+window.GS_TOUR_HUSH = on => {
+  try {
+    sound.tour = on; sound.level();
+    if (on) { main.hush('tour'); if (pop.open) pop.hide(); document.querySelectorAll('iframe').forEach(f => { if (!f.closest('.pane')) sound.cmd(f, 'mute'); }); }
+    else main.unhush('tour');
+  } catch (e) { console.warn('tour hush', e); }
+};
 const pop = {
   open: false, box: null, card: null,
   el: null, dim: null,
@@ -3017,7 +3025,7 @@ $('none').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').f
 <script>window.GS_FIREBASE = { apiKey: "AIzaSyCTAA87IruMQHoLVwCKFH4ICgU5x6TxfMs", authDomain: "globalscope-chat.firebaseapp.com", projectId: "globalscope-chat", storageBucket: "globalscope-chat.firebasestorage.app", messagingSenderId: "50307351694", appId: "1:50307351694:web:39ed831782fe5ececa35df" };</script>
 <script>window.GS_CHAT_MONITOR = "https://globalscope-chat-monitor.jaykuze3618.workers.dev";</script>
 <script type="module" src="chat.js?v=20"></script>
-<script defer src="tour.js?v=6"></script>
+<script defer src="tour.js?v=7"></script>
 <script>
 // The header (logo + title) shrinks just enough that, on a computer, the first screen shows the three big
 // videos, the search bar, the tabs and the whole "Top stories" row of videos without scrolling.

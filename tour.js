@@ -61,7 +61,8 @@
   const voice = new Audio(); voice.preload = 'auto';
   let voiceOn = store.get('gs-tour-voice') !== '0';
   const vfile = s => `voice/tour-${s.v}-${phone() ? 'p' : 'd'}.mp3?v=1`;
-  const music = d => { try { if (typeof sound !== 'undefined' && sound.duck) sound.duck(d); } catch {} };   // background music quieter while she talks
+  const music = () => {};   // (videos and music are silenced for the whole tour: see hush)
+  const hush = on => { try { window.GS_TOUR_HUSH?.(on); } catch {} };   // every video and the background music quiet while the tour plays
   const setVoiceBtn = () => { const b = tip.querySelector('.gtour-voice'); b.textContent = voiceOn ? '🔊' : '🔇'; b.setAttribute('aria-label', voiceOn ? 'Turn the narration off' : 'Turn the narration on'); };
   const visible = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== 'hidden'; };
   const find = s => [...document.querySelectorAll(s.sel)].find(visible);
@@ -115,13 +116,14 @@
     steps = STEPS.filter(s => find(s));
     if (!steps.length) return;
     document.documentElement.classList.add('gtour-on');
+    hush(true);
     shade.hidden = hand.hidden = tip.hidden = false; setVoiceBtn();
     hand.style.transition = 'none'; hand.style.transform = `translate(${innerWidth / 2}px,${innerHeight - 60}px)`;
     requestAnimationFrame(() => { hand.style.transition = ''; go(0); });
     addEventListener('scroll', follow, { passive: true }); addEventListener('resize', follow);
   }
   function end() {
-    clearTimeout(timer); voice.pause(); voice.onended = null; music(false);
+    clearTimeout(timer); voice.pause(); voice.onended = null; hush(false);
     document.documentElement.classList.remove('gtour-on');
     shade.hidden = hand.hidden = tip.hidden = true;
     removeEventListener('scroll', follow); removeEventListener('resize', follow);
