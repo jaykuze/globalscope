@@ -305,6 +305,8 @@ seen.add(s[1]);
 const views = +(v.video && v.video.views) || 0, date = v.page_age || '', age = date ? Math.max(1, (Date.now() - Date.parse(date)) / 864e5) : 30;
 videos.push({ src: s[0], id: s[1], title, outlet: (v.video && v.video.creator) || (v.meta_url && v.meta_url.hostname) || '', published: date, views, daily: Math.round(views / age), local: 1 });
 }
+// view counts (and the real upload date) from YouTube: 1 unit of the daily allowance for up to 50 videos
+if (env.YT_KEY && videos.some(x => x.src === 'yt')) { try { const yr = await fetch('https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=' + videos.filter(x => x.src === 'yt').map(x => x.id).slice(0, 50).join(',') + '&key=' + env.YT_KEY); if (yr.ok) { const st = new Map(((await yr.json()).items || []).map(i => [i.id, i])); for (const x of videos) { const i = st.get(x.id); if (i) { x.views = +i.statistics.viewCount || 0; x.published = i.snippet.publishedAt; x.outlet = i.snippet.channelTitle; x.daily = Math.round(x.views / Math.max(1, (Date.now() - Date.parse(x.published)) / 864e5)); } } } } catch (e) {} }
 videos.sort((a, b) => b.views - a.views);
 const res = { place, topic, videos: videos.slice(0, 40) };
 await fs.patch(doc, { json: { stringValue: JSON.stringify(res) }, at: { stringValue: new Date().toISOString() } }).catch(() => {});
