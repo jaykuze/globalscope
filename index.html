@@ -680,7 +680,7 @@ getJSON('data/top-outlets.json').then(j => { topOutlets = j; try { render(); } c
 function topBarFor() {
   const byOutlet = new Map(), add = (name, x) => { if (!x || !x.id || x.src === 'article' || x.ad || noPlay.has(x.id)) return; const k = (x.outlet || name || '').toLowerCase(); if (!k) return; (byOutlet.get(k) || byOutlet.set(k, []).get(k)).push({ ...x, outlet: x.outlet || name }); };
   for (const o of outlets || []) { if (o.viral || o.topical || o.social || o.telegram || o.chart || o.mixed) continue; for (const x of o.stories || []) add(o.name, x); }
-  if (view === 'local' && localSel) for (const x of localSearch['top|' + localPlaceName()] || []) add(x.outlet, x);
+  if (view === 'local' && localSel) for (const x of localSearch['L|top|' + localPlaceName()] || []) add(x.outlet, x);
   if (topOutlets && (view === 'global' || (view === 'national' && country === 'US'))) for (const x of (view === 'global' ? topOutlets.world : topOutlets.US) || []) add(x.outlet, x);
   const score = x => (isFresh(x) ? 1e12 : 0) + (x.daily || 0);
   const lists = [...byOutlet.values()].map(l => l.sort((a, b) => score(b) - score(a)));
@@ -965,6 +965,7 @@ let placeRe = null;
 // the tabs that get their own local video search (DIY, video games and anime are the same everywhere)
 const LOCAL_Q = { top: 1, stocks: 1, tech: 1, sports: 1, entertainment: 1, music: 1, health: 1, women: 1, teens: 1, streamers: 1, podcasts: 1 };
 const localSearch = {};
+const TS_TOPICS = { top: 1, stocks: 1, tech: 1, diy: 1, sports: 1, music: 1, entertainment: 1, streamers: 1, podcasts: 1, games: 1, anime: 1, health: 1, women: 1, teens: 1 };
 function localPlaceName() {   // "Detroit, Michigan" (one city) or "Michigan" (a whole state)
   if (!localSel) return '';
   const ids = localSel.pick ? [localSel.pick] : localSel.ids || [];
@@ -1055,18 +1056,20 @@ function render() {
       }
     }
   }
-  // Local page: a video search for this tab's subject in the chosen city or state (searched the first time
-  // anyone opens it, then kept for a day on the Global Scope server and shared with everyone)
-  if (view === 'local' && localSel && LOCAL_Q[topic]) {
-    const place = localPlaceName(), key = topic + '|' + place, got = localSearch[key];
+  // National and Local pages: "latest news on <subject> in <country / city, state>" (a web video search on the
+  // Global Scope server, searched the first time anyone opens it, then kept a day and shared with everyone)
+  const tsPlace = view === 'national' ? (cfg.countries[country]?.name || '') : view === 'local' && localSel ? localPlaceName() : '';
+  if (tsPlace && TS_TOPICS[topic] && !(view === 'local' && !LOCAL_Q[topic])) {
+    const key = (view === 'local' ? 'L|' : 'N|') + topic + '|' + tsPlace, got = localSearch[key];
     if (got === undefined) {
       localSearch[key] = null;
-      fetch((window.GS_CHAT_MONITOR || '') + '/localtopic?topic=' + encodeURIComponent(topic) + '&place=' + encodeURIComponent(place), { signal: AbortSignal.timeout(20000) })
+      fetch((window.GS_CHAT_MONITOR || '') + '/topicsearch?topic=' + encodeURIComponent(topic) + '&place=' + encodeURIComponent(tsPlace) + (view === 'local' ? '&local=1' : ''), { signal: AbortSignal.timeout(20000) })
         .then(r => r.ok ? r.json() : { videos: [] }).catch(() => ({ videos: [] }))
-        .then(j => { localSearch[key] = (j.videos || []).filter(v => !noPlay.has(v.id)); if (topic + '|' + localPlaceName() === key) render(); });
+        .then(j => { localSearch[key] = (j.videos || []).filter(v => !noPlay.has(v.id)); render(); });
     } else if (got && got.length) {
-      const name = `${TOPICS.find(t => t[0] === topic)[1]} in ${place}`;
-      base = [{ id: 'lsearch-' + topic, mixed: true, ownPlace: true, first: true, order: -2, name, domain: 'youtube.com', ...(topic === 'top' ? {} : { topical: [topic] }),
+      const label = TOPICS.find(t => t[0] === topic)[1];
+      const name = topic === 'top' ? `Latest news in ${tsPlace}` : `Latest news on ${label.toLowerCase()} in ${tsPlace}`;
+      base = [{ id: 'tsearch-' + topic, mixed: true, ownPlace: true, first: true, order: -2, name, domain: 'youtube.com', ...(topic === 'top' ? {} : { topical: [topic] }),
         topicDaily: got.reduce((t, x) => t + (x.daily || 0), 0), channels: [...new Set(got.map(x => x.outlet).filter(Boolean))], stories: got }, ...base];
     }
   }
@@ -1224,9 +1227,9 @@ function render() {
     // the Shorts row's picks were chosen above (one story per row, none repeated)
     // the Breaking news bar: ONLY videos titled "breaking news", newest first, up to 40 - this place's first,
     // then breaking news from elsewhere to fill it
-    if (view === 'local' && localSel && localSearch['top|' + localPlaceName()] === undefined && topic !== 'top') {   // the Local bar uses the city's top news search too
-      const key = 'top|' + localPlaceName(); localSearch[key] = null;
-      fetch((window.GS_CHAT_MONITOR || '') + '/localtopic?topic=top&place=' + encodeURIComponent(localPlaceName()), { signal: AbortSignal.timeout(20000) })
+    if (view === 'local' && localSel && localSearch['L|top|' + localPlaceName()] === undefined && topic !== 'top') {   // the Local bar uses the city's top news search too
+      const key = 'L|top|' + localPlaceName(); localSearch[key] = null;
+      fetch((window.GS_CHAT_MONITOR || '') + '/topicsearch?local=1&topic=top&place=' + encodeURIComponent(localPlaceName()), { signal: AbortSignal.timeout(20000) })
         .then(r => r.ok ? r.json() : { videos: [] }).catch(() => ({ videos: [] })).then(j => { localSearch[key] = (j.videos || []).filter(v => !noPlay.has(v.id)); render(); });
     }
     const bn = topBarFor();
