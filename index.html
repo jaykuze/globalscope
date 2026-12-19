@@ -132,7 +132,7 @@ html.hs-min .tagline,html.hs-min #updated{display:none}
 .pane.speaking .pbox::after{border-color:var(--red)}
 .ponair{position:absolute;left:10px;bottom:10px;z-index:4;font:inherit;font-size:12px;font-weight:800;color:#fff;background:var(--red);border:0;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.6);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
 .ponair.off{background:#333}
-.ppop{position:absolute;right:10px;bottom:10px;z-index:4;font:inherit;font-size:12px;font-weight:800;color:#fff;background:rgba(10,15,34,.85);border:1px solid rgba(255,255,255,.3);padding:4px 10px;border-radius:999px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.ppop{position:absolute;right:10px;bottom:10px;z-index:6;font:inherit;font-size:12px;font-weight:800;color:#fff;background:rgba(10,15,34,.85);border:1px solid rgba(255,255,255,.3);padding:4px 10px;border-radius:999px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
 .pane.badge .ppop,.ppop:focus-visible{opacity:1;visibility:visible;transition:opacity .2s}
 .pane.badge .ponair{opacity:1;visibility:visible;transition:opacity .2s}
 .trio .pctl{border-radius:0}
@@ -1736,8 +1736,17 @@ const main = {
       // pop this big video out into the large player, carrying on from where it is
       el.querySelector('.ppop').addEventListener('click', e => {
         e.stopPropagation();
-        if (!pane.id || pane.adOn) return;
+        if (pane.adOn) return;
         let t = 0; try { t = pane.yt?.getCurrentTime?.() || 0; } catch {}
+        if (this.search?.web) {   // a search: this video, then the other results in order behind it
+          const S = this.search, order = [];
+          for (let i = 0; i < 39; i++) { const x = S.lists[i % 3][Math.floor(i / 3)]; if (x && !noPlay.has(x.id)) order.push(x); }
+          const cur = S.lists[n][S.pos[n]];
+          const list = cur ? [cur, ...order.filter(x => x !== cur)] : order;
+          const first = list[0];
+          if (first) return pop.show(el, { id: first.id, start: first.src && first.src !== 'yt' ? 0 : t, title: first.title || '', v: first, list });
+        }
+        if (!pane.id) return;
         const v = [...(this.queues || []).flat(), ...(this.list || [])].find(x => x && x.id === pane.id);
         pop.show(el, { id: pane.id, start: t, title: v?.title || pane.title || '' });
       });
@@ -2077,12 +2086,7 @@ const main = {
   // a social media post, in that platform's own official embedded player
   showSocial(p, v) {
     try { p.yt?.pauseVideo(); p.yt?.mute(); } catch {}
-    const url = String(v.url || '');
-    const src = v.src === 'ig' ? url.split('?')[0].replace(/\/?$/, '/') + 'embed/captioned/'
-      : v.src === 'tiktok' ? 'https://www.tiktok.com/player/v1/' + encodeURIComponent((url.match(/video\/(\d+)/) || [])[1] || v.id) + '?autoplay=1&description=1'
-      : v.src === 'x' ? 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=dark&id=' + encodeURIComponent((url.match(/status\/(\d+)/) || [])[1] || v.id)
-      : v.src === 'fb' ? 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(url)
-      : v.src === 'dm' ? 'https://www.dailymotion.com/embed/video/' + encodeURIComponent(v.id) + '?autoplay=1' : '';
+    const src = socialEmbed(v);
     if (!src) return this.ended(p);
     const d = document.createElement('div'); d.className = 'psocial';
     d.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" title="${esc(v.title || 'Social media post')}"></iframe>`;
@@ -2101,6 +2105,13 @@ const main = {
     this.search.pos[p.n] = i;
     this.showSearchPane(p);
     return true;
+  },
+  restartSearch() {   // after the large player has played the whole list: the three panes play the 39 again from the top
+    if (!this.search) return;
+    clearTimeout(this.sRevert);
+    this.search.pos = [0, 0, 0];
+    this.panes.forEach(p => { p.sdone = false; clearTimeout(p.socialT); p.el.querySelectorAll('.psocial').forEach(x => x.remove()); this.showSearchPane(p); });
+    $('psmsg').textContent = `Latest news on: ${this.search.q}. Playing the results again from the top.`;
   },
   clearSearch() {
     $('psq').value = ''; $('psmsg').textContent = ''; $('psclear').hidden = true;
@@ -2496,6 +2507,15 @@ function startRow(c) {
 // ---------- Pop-out player: a chosen video grows out of its card into a big player with full controls ----------
 // It covers the page except the chat bar. At the very top of the page it's about 60% of the screen wide;
 // further down it's a bit smaller, so the videos around it can still be seen, previewing at random in silence.
+// the embed address for a TikTok / Instagram / X / Facebook / Dailymotion result
+function socialEmbed(v) {
+  const url = String(v.url || '');
+  return v.src === 'ig' ? url.split('?')[0].replace(/\/?$/, '/') + 'embed/captioned/'
+    : v.src === 'tiktok' ? 'https://www.tiktok.com/player/v1/' + encodeURIComponent((url.match(/video\/(\d+)/) || [])[1] || v.id) + '?autoplay=1&description=1'
+    : v.src === 'x' ? 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=dark&id=' + encodeURIComponent((url.match(/status\/(\d+)/) || [])[1] || v.id)
+    : v.src === 'fb' ? 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(url)
+    : v.src === 'dm' ? 'https://www.dailymotion.com/embed/video/' + encodeURIComponent(v.id) + '?autoplay=1' : '';
+}
 const pop = {
   open: false, box: null, card: null,
   el: null, dim: null,
@@ -2565,6 +2585,22 @@ const pop = {
     if (now) this.el.style.transition = 'left .25s, top .25s, width .25s, height .25s';
   },
   loadMedia(c, opt = {}) {
+    clearTimeout(this.socialT);
+    if (opt.v && opt.v.src && opt.v.src !== 'yt') {   // a search result from TikTok, Instagram, X, Facebook or Dailymotion
+      const v = opt.v, src = socialEmbed(v);
+      this.ratio = ['tiktok', 'ig'].includes(v.src) ? 9 / 16 : 16 / 9;
+      this.el.querySelector('.poptitle').textContent = (v.title || '').trim();
+      const yt = this.el.querySelector('.popyt'); yt.hidden = !v.url; yt.href = v.url || '#'; yt.textContent = 'Open original';
+      const box = this.el.querySelector('.popvid'); box.innerHTML = '';
+      this.card = c; this.id = v.id; this.ended = false; if (this.open) this.blackout(c);
+      this.el.classList.add('has-row');
+      const f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = v.title || 'Video';
+      f.src = src; box.append(f); this.frame = f;
+      setTimeout(() => box.classList.remove('fading'), 600);
+      if (this.open) this.place(true);
+      this.socialT = setTimeout(() => this.open && this.frame === f && this.nextInRow(), 90000);   // these players can't say when they end
+      return v.id;
+    }
     const id = opt.id || c.dataset.id, dm = !opt.id && c.dataset.src === 'dm', ig = !opt.id && c.dataset.src === 'ig', start = Math.floor(opt.start || 0);
     const igVid = ig && !opt.noFile && c.dataset.video;   // the video file itself (from Instagram's official API): just the video, playing by itself
     this.ratio = igVid ? 9 / 16 : ig ? 0.8 : 16 / 9;   // Instagram's player shows posts 4:5
@@ -2575,7 +2611,7 @@ const pop = {
     yt.href = ig ? igUrl : 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); yt.textContent = ig ? 'Open on Instagram' : 'Open on YouTube';
     const box = this.el.querySelector('.popvid'); box.innerHTML = '';
     this.card = c; this.id = id; this.ended = false; if (this.open) this.blackout(c);
-    this.el.classList.toggle('has-row', !!c.closest?.('.track'));
+    this.el.classList.toggle('has-row', !!c.closest?.('.track') || !!this.plist);
     if (igVid) {
       const v = document.createElement('video');
       v.src = igVid; v.autoplay = true; v.controls = true; v.playsInline = true; v.preload = 'auto'; v.className = 'popv';
@@ -2612,6 +2648,15 @@ const pop = {
   step(dir) {
     this._t = -1; this._dur = 0;
     if (!this.open || this.ended) return;
+    if (this.plist) {   // a search: the picked video first, then the rest of the 39 in order
+      const i = this.pi + dir;
+      if (i < 0) return;
+      if (i >= this.plist.length) { this.hide(); main.restartSearch(); return; }   // all played: back to the three, starting the list over
+      this.pi = i; this.ended = true;
+      const v = this.plist[i], box = this.el.querySelector('.popvid'); box.classList.add('fading');
+      setTimeout(() => { if (this.open && this.plist) this.loadMedia(this.card, { id: v.id, title: v.title || '', v }); }, 600);
+      return;
+    }
     const n = this.neighbour(dir); if (!n || n === this.card) return;
     this.ended = true;
     const box = this.el.querySelector('.popvid'); box.classList.add('fading');
@@ -2620,6 +2665,7 @@ const pop = {
   nextInRow() { if (Date.now() - (this._advAt || 0) < 3000) return; this._advAt = Date.now(); this._t = -1; this._dur = 0; this.step(1); },   // the video ended (once, even if several 'ended' signals arrive)
   show(c, opt = {}) {
     this.build();
+    this.plist = opt.list || null; this.pi = 0;
     const id = this.loadMedia(c, opt);
     // the card's preview stops; everything else keeps previewing at random, with no sound
     this.open = true; this.card = c; this.id = id; this.blackout(c);
@@ -2657,6 +2703,7 @@ const pop = {
   },
   hide() {
     if (!this.open) return;
+    this.plist = null; clearTimeout(this.socialT);
     this.unblack();
     const c = this.card, to = c && c.isConnected ? c.getBoundingClientRect() : null;
     document.documentElement.classList.remove('popping');
