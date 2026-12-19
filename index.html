@@ -565,6 +565,14 @@ main{padding:4px 0 48px;min-height:50vh}
 .pop.sizing .popvid iframe{pointer-events:none}
 .pop.sizing{user-select:none}
 @media (prefers-reduced-motion:reduce){.pop{transition:none!important}.popdim{animation:none;opacity:1}}
+/* phones: the player fills the screen edge to edge (above the chat button and ticker), no corners or resize handles */
+@media (max-width:700px),(hover:none) and (pointer:coarse) and (max-height:520px){
+  .pop{z-index:45;border-radius:0;box-shadow:none}.popdim{z-index:44;background:rgba(0,0,0,.92)}
+  .pop .popbar,.pop .popvid{border-radius:0}.poprs{display:none}
+  .popnav{height:38px;padding:0 12px;font-size:13px}
+  .pop.side .popbar{position:absolute;top:0;left:0;right:0;z-index:5;background:linear-gradient(rgba(5,8,20,.85),rgba(5,8,20,0));height:40px}
+  .pop.side .popvid{height:100%}
+}
 .panel{background:var(--bg);color:var(--ink);border-radius:14px;width:min(520px,100%);max-height:88vh;display:flex;flex-direction:column;border-top:6px solid var(--red)}
 .panel h2{margin:0;padding:18px 20px 4px;font-size:24px;font-weight:800}
 .panel>p{margin:0;padding:0 20px 10px;color:var(--grey);font-size:14px}
@@ -884,7 +892,7 @@ const TOPICS = [
   ['diy', 'DIY', /\b(diy|do-it-yourself|how to|how-to|life hacks?|home improvement|renovat\w*|remodel\w*|repairs?|garden\w*|crafts?|woodworking|decor\w*|cleaning|organiz\w*|recipes?|cooking|build your own|make your own|step-by-step|tutorial)\b/i],
   ['sports', 'Sports', /\b(sports?|football|soccer|nfl|nba|mlb|nhl|wnba|ncaa|premier league|champions league|world cup|olympic\w*|tennis|golf|f1|formula 1|grand prix|boxing|ufc|cricket|rugby|baseball|basketball|hockey|athletes?|head coach|quarterback|touchdown|playoffs?|tournament\w*|championship\w*|super bowl|fifa|uefa|fußball|bundesliga|fútbol|futebol|calcio|liga|sepak bola)\b/i],
   ['music', 'Music', /\b(music|musicians?|singers?|rappers?|rap|hip-?hop|r&b|pop stars?|k-?pop|albums?|songs?|music videos?|official video|official audio|lyrics?|concerts?|world tour|concert tour|music festivals?|live performance|tiny desk|grammys?|billboard|music charts?|spotify|vevo|dj|rock band|boy band|country music|afrobeats?|reggaeton|latin music|bts|blackpink|taylor swift|beyonc[eé]|drake)\b/i],
-  ['entertainment', 'Entertainment', /\b(movies?|films?|cinema|box office|trailers?|teaser|tv shows?|tv series|series|season \d+|episodes?|premiere|sitcom|k-?drama|drama series|telenovela|soap opera|netflix|hbo|disney\+?|prime video|hulu|apple tv\+?|peacock|paramount\+?|hollywood|bollywood|nollywood|tollywood|actors?|actress\w*|the cast|director|oscars?|emmys?|golden globes?|baftas?|cannes|sundance|red carpet|official clip|behind the scenes|late night|tonight show|película|pelicula|serie|temporada|capítulo|filme|novela|kino|staffel|folge|série|épisode|saison|dizi|bölüm|sinetron|drakor)\b|映画|ドラマ|드라마|영화|电影|电视剧|फ़िल्म|फिल्म|सीरियल|فيلم|مسلسل|фильм|сериал/i],   // TV and movies only
+  ['entertainment', 'Entertainment', /\b(radio|radio shows?|on air|live lounge|breakfast show|morning show|rádio|rundfunk|movies?|films?|cinema|box office|trailers?|teaser|tv shows?|tv series|series|season \d+|episodes?|premiere|sitcom|k-?drama|drama series|telenovela|soap opera|netflix|hbo|disney\+?|prime video|hulu|apple tv\+?|peacock|paramount\+?|hollywood|bollywood|nollywood|tollywood|actors?|actress\w*|the cast|director|oscars?|emmys?|golden globes?|baftas?|cannes|sundance|red carpet|official clip|behind the scenes|late night|tonight show|película|pelicula|serie|temporada|capítulo|filme|novela|kino|staffel|folge|série|épisode|saison|dizi|bölüm|sinetron|drakor)\b|映画|ドラマ|드라마|영화|电影|电视剧|फ़िल्म|फिल्म|सीरियल|فيلم|مسلسل|фильм|сериал/i],   // TV, movies and radio only
   ['streamers', 'Streamers', /\b(streamers?|livestreamers?|twitch|kick\.com|kick stream|stream highlights?|irl stream|kai cenat|ishowspeed|xqc|pokimane|ludwig|valkyrae|jynxzi|duke dennis|agent ?00|caseoh|shroud|timthetatman|hasanabi|adin ross|fanum|nickmercs)\b/i],
   ['podcasts', 'Podcasts', /\b(podcasts?|full episodes?|episode \d+|ep\.? ?\d+)\b/i],
   ['games', 'Video games', /\b(video ?games?|gaming|gamers?|gameplay|playstation|ps5|xbox|nintendo|switch 2|steam deck|steam sale|pc gaming|esports|e-sports|fortnite|minecraft|roblox|call of duty|gta|game awards|game trailer|gameplay trailer)\b/i],
@@ -940,11 +948,18 @@ function offTopic(s, t = topic) {
 }
 // does a video belong in this row on this tab? subject channels' own videos only need to pass the strict check;
 // newsrooms', searches' and outlets' videos must also be about the subject
-// Entertainment is TV and movies only: a channel's video counts if its title is about a film or a show, or the
-// channel is a studio, streaming service or TV network
-const ENT_TRUST = /\b(netflix|hbo|max|youku|iqiyi|viu|wetv|mango tv|tencent video|zee5|hotstar|jiocinema|sonyliv|hoichoi|shemaroo|globoplay|vix|rtve|antena 3|atresplayer|movistar|crave|stan|showtime|starz|amc|fx|bravo|tlc|bet|mtv|disney|pixar|marvel|lucasfilm|prime video|amazon mgm|hulu|apple tv|peacock|paramount|warner bros|universal pictures|sony pictures|lionsgate|a24|20th century|focus features|neon|movieclips|rotten tomatoes|fandango|imdb|trailers?|tonight show|late show|late night|jimmy kimmel|saturday night live|snl|the daily show|graham norton|bbc one|bbc three|itv|channel 4|nbc|abc|cbs|fox|tv|televisi[oó]n|television|telemundo|univision|televisa|globo|caracol|rcn|kanal|canal|rtl|zdf|ard|npo|mediaset|rai|tf1|france\.tv|tv asahi|fuji|nippon|kbs|mbc|sbs|jtbc|tvn|star plus|zee|sony entertainment|colors|showmax|movies?|films?|cinema|studios?)\b/i;
-const fitsRow = (o, x) => topic === 'entertainment' && !inTopic(x) && !ENT_TRUST.test(String(x.outlet || o.name || '')) ? false
-  : o.topical && !o.strict ? !offTopic(x) : inTopic(x);
+// Entertainment is TV, movies and radio only: a channel's video counts if its title is about a film, a show or
+// radio, or the channel is a studio, streaming service, TV network or radio station
+const ENT_TRUST = /\b(radio|fm|nrj|los40|los 40|triple j|iheart\w*|siriusxm|sirius xm|hot 97|power 10\d(\.\d)?|the breakfast club|kiss|capital|bbc radio|1live|cadena|europa fm|antena 3 radio|rtl 102|virgin radio|z100|kiis|sunrise|netflix|hbo|max|youku|iqiyi|viu|wetv|mango tv|tencent video|zee5|hotstar|jiocinema|sonyliv|hoichoi|shemaroo|globoplay|vix|rtve|antena 3|atresplayer|movistar|crave|stan|showtime|starz|amc|fx|bravo|tlc|bet|mtv|disney|pixar|marvel|lucasfilm|prime video|amazon mgm|hulu|apple tv|peacock|paramount|warner bros|universal pictures|sony pictures|lionsgate|a24|20th century|focus features|neon|movieclips|rotten tomatoes|fandango|imdb|trailers?|tonight show|late show|late night|jimmy kimmel|saturday night live|snl|the daily show|graham norton|bbc one|bbc three|itv|channel 4|nbc|abc|cbs|fox|tv|televisi[oó]n|television|telemundo|univision|televisa|globo|caracol|rcn|kanal|canal|rtl|zdf|ard|npo|mediaset|rai|tf1|france\.tv|tv asahi|fuji|nippon|kbs|mbc|sbs|jtbc|tvn|star plus|zee|sony entertainment|colors|showmax|movies?|films?|cinema|studios?)\b/i;
+const fitsRow = (o, x) => {
+  if (topic === 'entertainment') {
+    const t = String(x.title || '');
+    if (POLITICS.test(t) || CRIME.test(t)) return false;
+    if (ENT_TRUST.test(String(x.outlet || o.name || ''))) return true;   // a studio's, streamer's, TV network's or radio station's own shows
+    return inTopic(x);
+  }
+  return o.topical && !o.strict ? !offTopic(x) : inTopic(x);
+};
 $('topics').innerHTML = TOPICS.map(([id, label]) => `<button type="button" data-topic="${id}" aria-pressed="${id === topic}">${label}</button>`).join('');
 $('topics').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -2744,9 +2759,18 @@ const pop = {
   },
   // stays clear of the chat box: while the chat box is on screen the player moves (and shrinks only if it must)
   // to sit left of it; when the chat box is closed or scrolled away it goes back to the middle at full chosen size
+  phone() { return innerWidth <= 700 || (matchMedia('(hover:none) and (pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 520); },
   target() {
     const E = this.EDGE, bar = this.BAR;   // E = 1 cm
     const ratio = this.ratio || 16 / 9;   // width ÷ height of the video (Instagram posts are tall)
+    if (this.phone()) {   // phones: as big as the screen allows - the full width upright, the full height sideways
+      const side = innerWidth > innerHeight;   // sideways: the title bar sits over the top of the video, so the video gets the full height
+      const w = Math.min(innerWidth, (innerHeight - (side ? 0 : bar)) * ratio), h = w / ratio + (side ? 0 : bar);
+      this.el.classList.toggle('side', side);
+      this.shown = w;
+      const left = (innerWidth - w) / 2, top = Math.max(0, (innerHeight - h) / 2);
+      return { left, top, width: w, height: h, right: left + w, bottom: top + h };
+    }
     const chat = document.querySelector('html.gchat-open .gchat'), cr = chat && chat.getBoundingClientRect();
     const chatSeen = cr && cr.width && (Math.min(cr.bottom, innerHeight) - Math.max(cr.top, 0)) > 80;
     const right = chatSeen ? cr.left : innerWidth;
