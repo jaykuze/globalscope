@@ -270,6 +270,10 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 .topics button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .note[hidden]{display:none}
 .card iframe.warm{opacity:0;pointer-events:none}
+.card iframe{transition:opacity .18s ease-out}.card iframe.loading{opacity:0}
+.track:not(.wide) .card:not(.art) img{transition:transform .18s ease-out}.track:not(.wide) .card:not(.art).hov img,.track:not(.wide) .card:not(.art).on img{transform:scale(1.06)}
+.wide .card.hov img{outline:2px solid var(--red);outline-offset:-2px;filter:brightness(1.08)}
+.track[data-lazy]{min-height:200px}
 .adcard .house{justify-content:center;gap:4px;padding:12px 14px;overflow:hidden}
 .adcard .house b{padding-right:30px}
 .adcard .house span{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -1474,14 +1478,15 @@ function render() {
     </section>`;
   }
   $('topstories').innerHTML = top;
-  $('rows').innerHTML = rows.map(o => `
+  lazyRows.splice(0); lazyObs?.disconnect();
+  $('rows').innerHTML = rows.map((o, ri) => `
     <section class="row" aria-label="${esc(o.name)}">
       <header><span class="rank">${o.rankNo}</span>
         <div>${o.added ? `<p class="addedtag">Added by you · ${esc(o.where || '')}</p>` : ''}<h2 class="${o.code ? '' : 'notranslate'}">${o.code && cfg.countries[o.code] ? `<a href="#national" data-country="${esc(o.code)}">${esc(o.name)}</a>` : o.code ? esc(o.name) : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${esc(o.name)}</a>`}</h2><p>${stat(o)}</p></div>
         ${o.code && cfg.countries[o.code] ? `<a href="#national" data-country="${esc(o.code)}">All ${esc(o.name)} outlets ›</a>` : o.code ? '' : `<a href="https://${esc(o.domain)}" target="_blank" rel="noopener">${o.viral ? 'See all trends ›' : 'Visit site ›'}</a>`}</header>
       ${o.stories.length ? `<div class="wrap">
         <button class="nav prev" aria-label="Previous stories" hidden>‹</button>
-        <div class="track wide" tabindex="0">${withAds(o.stories.map(card), o.name, 9)}</div>
+        <div class="track wide" tabindex="0"${ri < EAGER_ROWS ? `>${withAds(o.stories.map(card), o.name, 9)}` : ` data-lazy="${lazyRows.push(() => withAds(o.stories.map(card), o.name, 9)) - 1}">`}</div>
         <button class="nav next" aria-label="Next stories">›</button></div>`
       : `<p class="empty" style="padding-top:0">No official videos with a description right now.</p>`}
     </section>`).join('') || (!outlets.length ? ''
@@ -1489,6 +1494,7 @@ function render() {
       : topic !== 'top' && outlets.some(o => !hidden.has(o.id)) ? `<p class="empty">No ${esc(label.toLowerCase())} stories here right now. Try another topic or check back soon.</p>`
       : `<p class="empty">Every outlet here is switched off. Use “Choose outlets” to turn some back on.</p>`);
   document.querySelectorAll('.track').forEach(t => { t.addEventListener('scroll', () => arrows(t), {passive:true}); arrows(t); });
+  watchLazyRows();
   renderList();
   restartPreviews();
   fillAds();
@@ -1547,6 +1553,18 @@ function searchOutlets(q) {
     : `<p class="nohit">No outlet found for “${esc(q)}”.</p>`;
 }
 
+// Only the first rows are built when a page opens; each row below is built just before it scrolls into view.
+// Building every row at once (close to 900 videos) froze slower computers for seconds.
+const EAGER_ROWS = 2, lazyRows = []; let lazyObs;
+function fillLazyRow(t) {
+  const i = t.dataset.lazy; if (i === undefined) return;
+  delete t.dataset.lazy; t.innerHTML = lazyRows[i]?.() || ''; lazyRows[i] = null;
+  arrows(t); t.querySelectorAll('ins.adsbygoogle').forEach(x => adObserver?.observe(x));
+}
+function watchLazyRows() {
+  lazyObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lazyObs.unobserve(e.target); fillLazyRow(e.target); } }), { rootMargin: '1600px 0px' });
+  document.querySelectorAll('.track[data-lazy]').forEach(t => lazyObs.observe(t));
+}
 let adObserver;
 function fillAds() {
   if (!ADSENSE.client) return;
@@ -2552,6 +2570,7 @@ function play(c) {
     c.prepend(f);
   } else if (id && !preview) {
     const f = document.createElement('iframe');
+    f.className = 'loading'; setTimeout(() => f.classList.remove('loading'), 3500);   // shown when it plays (or after 3.5 s at most)
     f.src = ytSrc(id, 1, sound.active && mode === 'row' && fullyVisible(c) ? 0 : 1);
     if (c.dataset.live) f.src = f.src.replace('&start=0&end=20', '');   // a live stream: no start or end point   // hovered: sound from the first moment
     // Random previews play at medium volume and chosen ones at full (after the first click/tap)
@@ -2739,6 +2758,7 @@ addEventListener('message', e => {
   if (typeof d?.info?.volume === 'number') previewVol = d.info.volume;
   // YouTube may start the video before it reports its state: a clock that moves means it's playing
   if (typeof t === 'number') { if (previewLastT >= 0 && t > previewLastT + 0.05 && state !== 0) { state = 1; previewState = 1; } previewLastT = t; }
+  if (state === 1) f.classList.remove('loading');   // the video is moving: it replaces the picture
   // a hovered preview (with sound) only starts its clock once its sound is actually on
   const needSound = mode === 'row' && sound.active && !soundBlocked && fullyVisible(current);
   if (state === 1 && !previewStarted && needSound && (previewMuted || previewVol === 0)) {
@@ -3102,8 +3122,10 @@ onCards('pointerover', e => {
   // only the video's picture starts it, not the words under it
   if (e.target.closest('.info, .country, .bar')) return;
   const pic = c.querySelector('img, .ph, iframe'); if (pic) { const r = pic.getBoundingClientRect(); if (e.clientY > r.bottom || e.clientY < r.top) return; }
+  c.classList.add('hov');   // the picture pops at once, before the video has even started loading
   clearTimeout(hoverTimer); hoverTimer = setTimeout(() => startRow(c), 40);
 });
+onCards('pointerout', e => { const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) c.classList.remove('hov'); });
 document.addEventListener('click', e => {
   const b = e.target.closest('.ppause'); if (!b) return;
   e.preventDefault(); e.stopPropagation();
