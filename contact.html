@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Global Scope</title>
+<meta name="description" content="Send a message to the Global Scope team: questions, ideas, corrections, a channel to add, or advertising.">
+<link rel="canonical" href="https://globalscopetv.com/contact.html">
+<link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#070a14;color:#f4f6fb;font:17px/1.6 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 60px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;border-top:6px solid #e4002b;padding-top:18px}
+p{color:#d5dbe6}
+a{color:#fff}
+label{display:block;margin:18px 0 6px;font-weight:600}
+input,select,textarea{width:100%;box-sizing:border-box;background:#11162a;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:12px;font:inherit}
+textarea{min-height:160px;resize:vertical}
+button{margin-top:20px;background:#e4002b;color:#fff;border:0;border-radius:999px;padding:12px 28px;font:600 17px system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+#msg{margin-top:14px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">‹ Back to Global Scope</a></p>
+<h1>Contact us</h1>
+<p>Questions, ideas, a correction, a channel or local station we should add, or advertising: send us a message and we'll get back to you if you leave an email.</p>
+<form id="f">
+<label for="kind">What's it about?</label>
+<select id="kind" name="kind">
+<option value="contact: question">A question</option>
+<option value="contact: idea">An idea or suggestion</option>
+<option value="contact: correction">A correction or problem</option>
+<option value="contact: add a channel">A channel or station to add</option>
+<option value="contact: advertising">Advertising</option>
+<option value="contact: other">Something else</option>
+</select>
+<label for="text">Your message</label>
+<textarea id="text" name="text" required minlength="3" maxlength="2000"></textarea>
+<label for="contact">Your email (optional, so we can reply)</label>
+<input id="contact" name="contact" type="email" maxlength="100" autocomplete="email">
+<button id="send" type="submit">Send message</button>
+<p id="msg" role="status"></p>
+</form>
+<p style="margin-top:30px">See also: <a href="about.html">About Global Scope</a> · <a href="privacy.html">Privacy policy</a> · <a href="advertise.html">Advertise</a></p>
+</main>
+<script>window.GS_FIREBASE = { apiKey: "AIzaSyCTAA87IruMQHoLVwCKFH4ICgU5x6TxfMs", authDomain: "globalscope-chat.firebaseapp.com", projectId: "globalscope-chat", storageBucket: "globalscope-chat.firebasestorage.app", messagingSenderId: "50307351694", appId: "1:50307351694:web:39ed831782fe5ececa35df" };</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+const db = getFirestore(initializeApp(window.GS_FIREBASE));
+const f = document.getElementById('f'), msg = document.getElementById('msg'), btn = document.getElementById('send');
+f.onsubmit = async e => {
+  e.preventDefault();
+  const text = f.text.value.trim(); if (text.length < 3) return;
+  btn.disabled = true; msg.textContent = 'Sending…';
+  try {
+    await addDoc(collection(db, 'feedback'), { text, kind: f.kind.value, contact: f.contact.value.trim().slice(0, 100), page: 'contact page',
+      screen: innerWidth + 'x' + innerHeight, agent: navigator.userAgent.slice(0, 200), uid: '', ts: serverTimestamp() });
+    f.reset(); msg.textContent = 'Thanks! Your message was sent.';
+  } catch (err) { console.warn(err); msg.textContent = 'Sorry, that didn’t send. Please try again in a moment.'; }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>
