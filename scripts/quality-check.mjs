@@ -12,6 +12,9 @@
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { artistKey, PER_ARTIST } from './music-genres.mjs';
 import { offTopic, tvOrFilm, ENT_TRUST } from './topic-guard.mjs';
+import { fitsCountry } from './lang-guard.mjs';
+// music genres that are a language of their own (a country's Latin or K-Pop row keeps its songs)
+const LANG_GENRES = /^(latin|k-pop|j-pop|c-pop|afrobeats?|bollywood|reggaeton|regional mexican)/i;
 
 const ROOT = new URL('../', import.meta.url);
 const read = async p => JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
@@ -79,6 +82,7 @@ for (const f of await readdir(new URL('data/topics/', ROOT))) {
       let why = '';
       if (seen.has(x.id) || seen.has(tkey(x))) why = 'repeat';
       else if (topic !== 'music' && x.outlet && !mine.has(x.outlet) && !(row.channels || []).includes(x.outlet)) why = `not a ${topic} channel`;
+      else if (!fitsCountry(row.code, x.title)) why = 'not in the country\'s language';
       else why = ok(topic, x);
       if (why) { removed(`Global · ${topic} · ${row.name}`, x, why); return false; }
       seen.add(x.id); seen.add(tkey(x)); return true;
@@ -95,13 +99,19 @@ for (const f of await readdir(new URL('data/national/', ROOT))) {
   const code = f.slice(0, -5), file = `data/national/${f}`, d = await read(file);
   let changed = false;
   for (const o of d.outlets || []) {
-    if (!o.topical || o.viral || o.chart) continue;
+    if (!o.topical || o.viral || o.chart) {   // news outlets and "going viral" rows: the language rule only
+      const before = (o.stories || []).length;
+      o.stories = (o.stories || []).filter(x => x.src === 'article' || fitsCountry(code, x.title) || (removed(`${code} · ${o.name}`, { ...x, outlet: x.outlet || o.name }, 'not in the country\'s language'), false));
+      if (o.stories.length !== before) changed = true;
+      continue;
+    }
     const topic = o.topical.includes('finance') ? 'stocks' : o.topical[0];
     const seen = new Set();
     const keep = (o.stories || []).filter(x => {
       let why = '';
       if (seen.has(x.id) || seen.has(tkey(x))) why = 'repeat';
       else if (x.outlet && x.outlet !== o.name) why = `from ${x.outlet}, not ${o.name}`;   // a channel's row holds only its own videos
+      else if (x.src !== 'article' && !o.topical.includes('music') && !fitsCountry(code, x.title)) why = 'not in the country\'s language';
       else why = o.topical.map(t => ok(t, { ...x, outlet: x.outlet || o.name })).find(Boolean) || '';
       if (why) { removed(`${code} · ${o.name}`, { ...x, outlet: x.outlet || o.name }, why); return false; }
       seen.add(x.id); seen.add(tkey(x)); return true;
@@ -124,6 +134,7 @@ for (const f of await readdir(new URL('data/music/', ROOT))) {
     const keep = (g.stories || []).filter(x => {
       const a = artistKey(x);
       const why = seen.has(x.id) || seen.has(tkey(x)) ? 'repeat' : NOT_MUSIC.test(x.title || '') ? 'not a song'
+        : !LANG_GENRES.test(g.genre || '') && !fitsCountry(f.slice(0, -5), x.title) ? 'not in the country\'s language'
         : (per[a] || 0) >= PER_ARTIST ? `more than ${PER_ARTIST} from ${a}` : '';
       if (!why) per[a] = (per[a] || 0) + 1;
       if (why) { removed(`${f.slice(0, -5)} · Music · ${g.genre}`, x, why); return false; }

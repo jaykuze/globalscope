@@ -878,6 +878,81 @@ const siteOf = name => SITES.get(name) || '';
 // Is this headline in English? (checked on the outlet's original words, before any page translation)
 const EN_WORDS = new Set('the a an of to in and is are was for on with as at by from after over says say how why what who new will has have its it this that than into about not more amid you your we our they their he she his her be been can could would should up out first video watch live news'.split(' '));
 const NOT_EN = new Set('de la el los las und der die das den dem des le les et il di che het een van och na je se para por con del une sur pour est ist nicht mit zu da do dos das em um uma não du au aux im auf que mais nos ao os com entre sobre como pelo pela foi mas muy más sin son ya al lo su sus una uno ein eine vom zur wird hat sind aus bei nach für über ne pas plus qui dans par ce cette sont nel della dei gli per sono degli alla anche più è à zijn dit dat voor met niet op naar bij ook worden wordt er yang dan ke dari untuk dengan ini itu akan pada dalam tidak sudah oleh'.split(' '));
+// ---------- language guard (copied from scripts/lang-guard.mjs): each country gets its own language ----------
+const COUNTRY_LANGS = {
+  US: ['en'], GB: ['en'], IE: ['en'], AU: ['en'], CA: ['en', 'fr'], ZA: ['en'], NG: ['en'], PH: ['en', 'tl'],
+  IN: ['en', 'indic'], CN: ['zh'], DE: ['de'], JP: ['ja'], FR: ['fr'], RU: ['ru'], IT: ['it'], BR: ['pt'],
+  KR: ['ko'], MX: ['es'], ES: ['es'], TR: ['tr'], ID: ['id'], NL: ['nl'], SA: ['ar'], CH: ['de', 'fr', 'it'],
+  UA: ['uk'], IL: ['he'], IR: ['fa'], VE: ['es'], CO: ['es'],
+};
+let ENGLISH_OK = true;   // false = non-English countries get only their own language
+const LG_LATIN = new Set(['en', 'es', 'pt', 'fr', 'de', 'it', 'nl', 'tr', 'id', 'tl', 'vi']);
+
+const LG_W = s => new Set(s.split(' '));
+const LG_STOP = {   // words that mark a language (words shared with another language are left out)
+  en: LG_W("the and of to is you your with for this that how what why are were my it on we they be from will can not have has at by me our when who just get got don't i'm it's you're can't won't they're here there about after before into over make made more most only out new best first day night love life world his her she he them their been would could should"),
+  es: LG_W("el los las unos unas y cómo qué más pero muy su este esto nueva hoy ya nos sin cuando donde porque también hasta desde yo ellos ella eso así ahora aquí señor tiene hacer cosas"),
+  pt: LG_W("não você vocês uma com os ao à são mais muito já então também isso esse essa eu meu minha seu sua quando onde até pelo pela nova hoje o um ela ele agora aqui"),
+  fr: LG_W("le les des une est et du dans pour avec sur pas ce cette ces qui au aux je nous vous ils elle c'est j'ai ou mais plus tout tous très comment pourquoi quand nouveau nouvelle aujourd'hui"),
+  de: LG_W("der das und ist nicht mit ein eine einen ich auf für von dem zu wie sie wir auch es im nach aus wird werden sind haben noch nur oder aber heute neue neuer sich muss kann wenn schon mehr über diese dieser jetzt immer warum"),
+  it: LG_W("il gli della delle dello degli che non per sono questo questa nel nella alla alle anche più tutto tutti oggi nuovo io noi voi lui lei perché di dei dal dalla ho hai mio mia sul sulla tra fra cosa ecco ci si mi"),
+  nl: LG_W("het een van niet voor met zijn dat wat hoe ook naar bij ik je jij wij zij dit deze er nog maar dan wordt worden heeft hebben nieuwe vandaag"),
+  tr: LG_W("ve bir bu için ile çok ne nasıl gibi daha ama mı mi mu mü olan oldu var yok ben sen biz siz onlar şimdi yeni bugün"),
+  id: LG_W("dan yang di ini itu dengan untuk tidak ada dari kita saya apa cara bisa akan sudah juga atau ke pada karena jadi baru hari"),
+  tl: LG_W("ang ng mga sa si na ko ako ito ano hindi lang kay niya siya tayo kami nila po naman talaga"),
+};
+const LG_VI = /[ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđơư]/i;
+
+// what language a title is in: a language code, 'latin' (Latin letters, language unclear) or '' (no letters)
+function titleLang(text) {
+  const t = String(text || '');
+  const count = re => (t.match(re) || []).length;
+  const kana = count(/[\u3040-\u30ff]/g), hangul = count(/[\uac00-\ud7af\u1100-\u11ff]/g), han = count(/\p{Script=Han}/gu);
+  const cyr = count(/\p{Script=Cyrillic}/gu), arab = count(/\p{Script=Arabic}/gu), heb = count(/\p{Script=Hebrew}/gu);
+  const indic = count(/[\u0900-\u0dff]/g), thai = count(/\p{Script=Thai}/gu), greek = count(/\p{Script=Greek}/gu);
+  const latin = count(/\p{Script=Latin}/gu);
+  const other = kana + hangul + han + cyr + arab + heb + indic + thai + greek;
+  if (other >= 2 && other >= latin * 0.15) {   // a real share of another alphabet (not one stray symbol)
+    if (kana >= 2) return 'ja';
+    if (hangul >= 2) return 'ko';
+    if (han >= 2) return 'zh';
+    if (cyr >= 2) return /[іїєґ]/i.test(t) ? 'uk' : /[ыэъё]/i.test(t) ? 'ru' : 'cyr';
+    if (arab >= 2) return /[پچژگیک]/.test(t) ? 'fa' : 'ar';
+    if (heb >= 2) return 'he';
+    if (indic >= 2) return 'indic';
+    if (thai >= 2) return 'th';
+    if (greek >= 2) return 'el';
+  }
+  if (!latin) return other ? 'other' : '';
+  if (LG_VI.test(t)) return 'vi';
+  const words = [...new Set(t.toLowerCase().replace(/[’]/g, "'").match(/[\p{L}']+/gu) || [])];   // each word once ("Na Na Na")
+  const score = {};
+  for (const [lang, set] of Object.entries(LG_STOP)) score[lang] = words.filter(w => set.has(w)).length;
+  if (/[ñ¿¡]/i.test(t)) score.es += 2;
+  if (/[ãõ]|ção|ções/i.test(t)) score.pt += 2;
+  if (/ß/.test(t)) score.de += 2;
+  if (/[ığş]/.test(t)) score.tr += 2;
+  if (/[èêàù]|\b[ldj]'/i.test(t)) score.fr += 1;
+  if (/[äöü]/i.test(t) && !/[ığş]/.test(t)) score.de += 1;
+  if (/[êôâ]/i.test(t)) score.pt += 1;
+  const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]);
+  if (ranked[0][1] >= 2 && ranked[0][1] > ranked[1][1]) return ranked[0][0];   // clear signs only; unsure = Latin letters, kept
+  return 'latin';
+}
+
+// does this title belong on this country's rows? (countries not listed, and the World page, take everything)
+function fitsCountry(code, text) {
+  const langs = COUNTRY_LANGS[code];
+  if (!langs) return true;
+  const l = titleLang(text);
+  if (!l) return true;
+  if (l === 'latin') return langs.some(x => LG_LATIN.has(x)) || ENGLISH_OK;   // Latin letters, language unclear (could be English)
+  if (l === 'cyr') return langs.includes('ru') || langs.includes('uk');   // Cyrillic that could be either
+  // English-speaking countries: English only. Elsewhere English is allowed too: many of those countries'
+  // own outlets (CGTN, The Times of Israel, swissinfo...) post in English on purpose.
+  return langs.includes(l) || (l === 'en' && !langs.includes('en') && ENGLISH_OK);
+}
+
 function isEnglish(text) {
   const t = (text || '').trim(); if (!t) return false;
   const letters = t.match(/\p{L}/gu) || [];
@@ -2257,7 +2332,9 @@ const main = {
     // what a web search's Videos results show for the words (Brave Search, ranked like a search engine): the
     // first three go in the three panes; each pane's Next moves on to the following results
     // the top results of a web search (falling back to YouTube's own most-relevant results): 1st, 2nd and 3rd in the three panes
-    const web = [...(api?.web || []), ...(api?.rel || []), ...(api?.top || []), ...(api?.news || []), ...own, ...(api?.social || [])].filter((v, i, a) => v && v.id && !noPlay.has(v.id) && a.findIndex(x => x.id === v.id) === i);
+    // only videos in the viewer's language: the country page they're on, else where they are (US = English only)
+    const sc = (view === 'national' && country) || (store.get('globalscope-place') || {}).country || 'US';
+    const web = [...(api?.web || []), ...(api?.rel || []), ...(api?.top || []), ...(api?.news || []), ...own, ...(api?.social || [])].filter((v, i, a) => v && v.id && !noPlay.has(v.id) && a.findIndex(x => x.id === v.id) === i && fitsCountry(sc, v.title));
     {   // always: the 1st, 2nd and 3rd results go in the three panes (no more local / national / social split)
       const lists = [[], [], []]; web.slice(0, 39).forEach((v, i) => lists[i % 3].push({ ...v, news: v.src === 'yt' ? 1 : 2 }));
       this.search = { q, lists, pos: [0, 0, 0], web: true };
