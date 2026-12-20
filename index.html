@@ -1563,10 +1563,16 @@ function fillAds() {
   }), { rootMargin: '200px' });
   document.querySelectorAll('ins.adsbygoogle').forEach(i => adObserver.observe(i));
 }
+// Row arrows: every row is measured first and changed after, in one go before the next frame, so the
+// browser lays the page out once instead of once per row (that froze slower computers for seconds)
+const arrowQueue = new Set();
 function arrows(t) {
-  const w = t.parentElement;
-  w.querySelector('.prev').hidden = t.scrollLeft < 8;
-  w.querySelector('.next').hidden = t.scrollLeft + t.clientWidth >= t.scrollWidth - 8;
+  arrowQueue.add(t); if (arrowQueue.size > 1) return;
+  requestAnimationFrame(() => {
+    const m = [...arrowQueue].filter(x => x.isConnected).map(x => [x.parentElement, x.scrollLeft < 8, x.scrollLeft + x.clientWidth >= x.scrollWidth - 8]);
+    arrowQueue.clear();
+    for (const [w, start, end] of m) { const a = w.querySelector('.prev'), b = w.querySelector('.next'); if (a && a.hidden !== start) a.hidden = start; if (b && b.hidden !== end) b.hidden = end; }
+  });
 }
 function message(html) { outlets = []; $('topstories').innerHTML = ''; $('rows').innerHTML = html; $('list').innerHTML = ''; }
 
@@ -1847,6 +1853,7 @@ onCards('keydown', e => {
 // Background music: "Melancholic Ambient" by AndriiG (Pixabay, Pixabay Content License), the whole song, looped without gaps (Web Audio).
 // Browsers only allow sound after a click or tap, so it starts on the first one
 // once the person has switched sound on (the choice is remembered).
+const away = new Set();   // reasons this window is kept quiet (see quietHere)
 const sound = {
   on: store.get('globalscope-music') !== false,   // music on unless turned off
   active: false,   // becomes true after the first click/tap (browsers require one before any sound)
@@ -1886,7 +1893,7 @@ const sound = {
   unmuteVideo(f) {
     // The player may still be starting up: ask a few times
     for (const ms of [100, 500, 1200, 2500]) setTimeout(() => {
-      if (!this.active || !f.isConnected) return;
+      if (!this.active || !f.isConnected || away.size) return;
       if (mode !== 'row') return;   // random previews are always silent
       if (!fullyVisible(f.closest('.card')) || soundBlocked) return;   // sound only when 95% of it is on screen (and the browser allows it)
       try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*'); } catch {}
@@ -2576,7 +2583,7 @@ function enforceOneSound(previewHasIt) {
   document.querySelectorAll('video.tgv').forEach(v => { if (!(previewHasIt && v.closest('.card') === current)) v.muted = true; });
 }
 function checkPreviewSound() {
-  const want = mode === 'row' && sound.active && !soundBlocked && !previewPaused && !!current && fullyVisible(current);
+  const want = !away.size && mode === 'row' && sound.active && !soundBlocked && !previewPaused && !!current && fullyVisible(current);
   enforceOneSound(want);
   if (current !== audibleCard) { audibleCard = current; audibleOn = !want; }
   if (want === audibleOn) return;
@@ -2585,6 +2592,7 @@ function checkPreviewSound() {
   if (f && current.dataset.src === 'yt') {
     if (want) { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [sound.VIDEO_CHOSEN]); } else sound.cmd(f, 'mute');
   }
+  if (f && current.dataset.src === 'dm') f.src = f.src.replace(/mute=(true|false)/, 'mute=' + (want ? 'false' : 'true'));   // Dailymotion can't be told to mute: restart it with or without sound
   const tv = current?.querySelector('video.tgv');
   if (tv) { tv.muted = !want || !!sound.tour; tv.volume = sound.VIDEO_CHOSEN / 100; if (want && tv.currentTime > 0.6 && tv.currentTime < 10) tv.currentTime = 0; }
   want ? main.hush('row') : main.unhush('row');
@@ -2596,7 +2604,14 @@ document.addEventListener('scroll', checkPreviewSound, { passive: true, capture:
 // Cards that can actually be seen: inside the window, below the header, inside their row
 function visibleCards(track) {
   const top = 0;   // the header scrolls with the page now
-  const cards = track ? [...track.querySelectorAll('.card:not(.adcard)')] : [...document.querySelectorAll('#rows .card:not(.adcard), #topstories .card:not(.adcard)')];
+  // only rows that are on screen are looked at: measuring the rows off screen made the browser lay out the
+  // whole page several times a second, which slowed everything down on slower computers
+  const onScreen = t => { const r = t.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.height > 0; };
+  const cards = track ? [...track.querySelectorAll('.card:not(.adcard)')]
+    : [...document.querySelectorAll('#rows .track, #topstories .track')].filter(onScreen).flatMap(t => [...t.querySelectorAll('.card:not(.adcard)')])
+        .concat([...document.querySelectorAll('#rows .card:not(.adcard), #topstories .card:not(.adcard)')].filter(c => !c.closest('.track') && onScreen(c.parentElement)));
+  const chat = document.querySelector('html.gchat-open .gchat'), cr = chat && chat.getBoundingClientRect();
+  const tick = document.querySelector('.gticker:not([hidden])'), bottom = tick ? tick.getBoundingClientRect().top : innerHeight;
   return cards.filter(c => {
     if (noPlay.has(c.dataset.id) || inPanes(c.dataset.id)) return false;
     const r = c.getBoundingClientRect(), t = (c.closest('.track') || c.parentElement).getBoundingClientRect();
@@ -2605,9 +2620,7 @@ function visibleCards(track) {
     if (pop.open && pop.id && c.dataset.id === pop.id) return false;   // the one playing in the pop-out
     if (pop.box) { const b = pop.box; if (r.right > b.left - 4 && r.left < b.right + 4 && r.bottom > b.top - 4 && r.top < b.bottom + 4) return false; }   // under the pop-out player
     // the whole card must be on screen: top to bottom, side to side, and not under the chat bar or the ticker
-    const chat = document.querySelector('html.gchat-open .gchat'), cr = chat && chat.getBoundingClientRect();
     const chatL = cr && r.bottom > cr.top ? cr.left : innerWidth;   // only cards level with the chat box can be hidden by it
-    const tick = document.querySelector('.gticker:not([hidden])'), bottom = tick ? tick.getBoundingClientRect().top : innerHeight;
     const vis = (Math.min(r.bottom, bottom) - Math.max(r.top, top)) / r.height;
     const hor = (Math.min(r.right, t.right, innerWidth, chatL) - Math.max(r.left, t.left, 0)) / r.width;
     return vis >= 0.98 && hor >= 0.98;
@@ -2807,7 +2820,7 @@ function firstSeenRow() { return [...document.querySelectorAll('#topstories .tra
 // When the three big videos are scrolled away, the first row fully on screen takes over and
 // plays down its whole list; scroll back up and the big videos get the sound back.
 function soundOwner() {
-  if (document.hidden || !sheet.hidden) return;
+  if (document.hidden || away.size || !sheet.hidden) return;
   const panes = trioSeen();
   panes ? main.unhush('offscreen') : main.hush('offscreen');   // the three big videos: muted whenever they can't be seen
   if (pop.open) return;   // the pop-out player has the sound
@@ -3110,7 +3123,28 @@ onCards('pointerout', e => {
   const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) clearTimeout(hoverTimer);
 });
 onCards('focusin', e => { const c = e.target.closest('.card'); if (c && !c.classList.contains('adcard') && !(c === current && mode === 'row')) startRow(c); });
-document.addEventListener('visibilitychange', () => document.hidden ? (clearTimeout(timer), stop(), sound.pause()) : (sound.resume(), restartPreviews()));
+// ONE window with sound. A tab in the background, or another Global Scope window that is being used, keeps
+// this one quiet: the three big videos, the previews, the pop-out player and the music all go silent here.
+function quietHere(why) {
+  const first = !away.size; away.add(why); if (!first) return;
+  clearTimeout(timer); stop(); sound.pause(); main.hush('away');
+  const f = pop.open && pop.frame; if (f) { if (f.tagName === 'VIDEO') f.muted = true; else sound.cmd(f, 'mute'); }
+}
+function loudHere(why) {
+  if (!away.delete(why) || away.size) return;
+  sound.resume(); main.unhush('away');
+  const f = pop.open && pop.frame; if (f) { if (f.tagName === 'VIDEO') f.muted = false; else sound.cmd(f, 'unMute'); }
+  if (!pop.open) restartPreviews();
+}
+document.addEventListener('visibilitychange', () => document.hidden ? quietHere('hidden') : (loudHere('hidden'), claimSound()));
+let soundChan = null; try { soundChan = new BroadcastChannel('globalscope-sound'); } catch {}
+const TAB = Math.random().toString(36).slice(2);
+function claimSound() { if (document.hidden) return; loudHere('other'); try { soundChan?.postMessage({ mine: TAB }); } catch {} }
+if (soundChan) soundChan.onmessage = e => { if (e.data?.mine && e.data.mine !== TAB) quietHere('other'); };
+addEventListener('pointerdown', claimSound, { capture: true, passive: true });
+addEventListener('keydown', claimSound, { capture: true });
+addEventListener('focus', claimSound);
+claimSound();   // a newly opened window takes the sound
 
 
 // Outlet picker
