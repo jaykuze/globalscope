@@ -85,7 +85,7 @@ function cellsNear([lat, lng], meters) {
 }
 
 // ---------- page parts ----------
-const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=13'; document.head.appendChild(css);
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'chat.css?v=14'; document.head.appendChild(css);
 const bar = document.createElement('aside'); bar.className = 'gchat'; bar.setAttribute('aria-label', 'Chat rooms');
 const tab = document.createElement('button'); tab.className = 'gchat-tab'; tab.type = 'button'; tab.innerHTML = '<span>💬</span> Chat';
 const ticker = document.createElement('div'); ticker.className = 'gticker'; ticker.setAttribute('aria-live', 'off');
@@ -205,7 +205,7 @@ if (!FIREBASE.apiKey) {
 }
 
 // ---------- feedback (anyone can send; it shows on the moderator page) ----------
-const fbBtn = document.createElement('button'); fbBtn.type = 'button'; fbBtn.className = 'gfb-btn'; fbBtn.textContent = '✍️ Feedback';
+const fbBtn = document.createElement('button'); fbBtn.type = 'button'; fbBtn.className = 'gfb-btn'; fbBtn.innerHTML = '✍️<span class="gfb-t"> Feedback</span>'; fbBtn.setAttribute('aria-label', 'Feedback');
 // Support button: shows only once a donation page is set (window.GS_SUPPORT_URL in index.html, e.g. a Ko-fi page)
 if (window.GS_SUPPORT_URL) { const sb = document.createElement('a'); sb.className = 'gfb-btn gsup-btn'; sb.href = window.GS_SUPPORT_URL; sb.target = '_blank'; sb.rel = 'noopener'; sb.textContent = '♥ Support'; document.body.append(sb); }
 const fbBox = document.createElement('div'); fbBox.className = 'gfb'; fbBox.hidden = true;
