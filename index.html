@@ -1984,12 +1984,14 @@ const main = {
   },
   buildList() {
     const seen = new Set(), list = [];
-    const add = v => { if (v.id && !seen.has(v.id) && !this.noEnglish.has(v.id) && isEnglish(v.title)) { seen.add(v.id); list.push(v); } };
+    // tall phone videos ("Shorts") look squeezed in the wide players: they stay in the rows below
+    const tall = v => v.short || /#shorts?\b|\bshorts?\s*$|#ytshorts|#reels?\b/i.test(v.title || '');
+    const add = v => { if (v.id && !seen.has(v.id) && !this.noEnglish.has(v.id) && !tall(v) && isEnglish(v.title)) { seen.add(v.id); list.push(v); } };
     if (this.placeList) {   // National / Local page: only this place's own videos, any language
-      for (const v of this.placeList) if (v.id && !seen.has(v.id) && !this.noEnglish.has(v.id)) { seen.add(v.id); list.push(v); }
+      for (const v of this.placeList) if (v.id && !seen.has(v.id) && !this.noEnglish.has(v.id) && !tall(v)) { seen.add(v.id); list.push(v); }
       return list.slice(0, this.TOP);
     }
-    (this.viral || []).forEach(v => add({ id: v.id, title: v.title, outlet: v.outlet || '' }));
+    (this.viral || []).forEach(v => add({ id: v.id, title: v.title, outlet: v.outlet || '', short: v.short }));
     return list.slice(0, Math.max(this.TOP, 12));
   },
   async fromPage() {

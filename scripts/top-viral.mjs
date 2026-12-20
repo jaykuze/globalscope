@@ -50,6 +50,30 @@ export async function topToday(stories, isEnglish, max = 400) {
   // one copy of each video: the same video posted twice (a Short and a regular upload) counts once
   const tk = v => (v.title || '').toLowerCase().replace(/#\w+/g, '').replace(/\bshorts?\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 80);
   const seen = new Set();
-  return [...best.values()].filter(v => isEnglish(v.title)).sort((a, b) => b.perDay - a.perDay)
+  const list = [...best.values()].filter(v => isEnglish(v.title)).sort((a, b) => b.perDay - a.perDay)
     .filter(v => { const k = tk(v); if (k.length >= 12 && seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
+  await markShorts(list);
+  return list;
+}
+
+// Tall phone videos ("Shorts") look squeezed in the three wide players, so they're marked (short: true) and the
+// site leaves them out up there. youtube.com/shorts/<id> opens for a Short and redirects for a regular video.
+// Answers are remembered (data/shorts-cache.json) so each video is checked once.
+async function markShorts(list) {
+  const { readFile, writeFile } = await import('node:fs/promises');
+  const file = new URL('../data/shorts-cache.json', import.meta.url);
+  let cache = {}; try { cache = JSON.parse(await readFile(file, 'utf8')); } catch {}
+  const todo = list.filter(v => !(v.id in cache)).slice(0, 250);
+  for (let i = 0; i < todo.length; i += 10) {
+    await Promise.all(todo.slice(i, i + 10).map(async v => {
+      try {
+        const r = await fetch('https://www.youtube.com/shorts/' + v.id, { method: 'HEAD', redirect: 'manual', headers: UA, signal: AbortSignal.timeout(8000) });
+        if (r.status === 200) cache[v.id] = 1; else if (r.status >= 300 && r.status < 400) cache[v.id] = 0;
+      } catch {}
+    }));
+  }
+  for (const v of list) if (cache[v.id] === 1) v.short = true;
+  const keep = new Set(list.map(v => v.id)), slim = {};
+  for (const [k, val] of Object.entries(cache)) if (keep.has(k) || Object.keys(slim).length < 3000) slim[k] = val;
+  await writeFile(file, JSON.stringify(slim)).catch(() => {});
 }
