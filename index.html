@@ -1292,6 +1292,17 @@ function render() {
         topicDaily: got.reduce((t, x) => t + (x.daily || 0), 0), channels: [...new Set(got.map(x => x.outlet).filter(Boolean))], stories: got }, ...base];
     }
   }
+  // Local subject tabs: each of this city's own TV stations gets a row of its videos on the subject
+  if (view === 'local' && localSel && topic !== 'top' && topic !== 'live' && SPECIAL.has(topic) && topic !== 'music') {
+    const label = (TOPICS.find(t => t[0] === topic) || [, ''])[1], have = new Set(base.map(o => String(o.name || '').toLowerCase()));
+    const st = outlets.filter(o => !o.viral && !o.topical && !o.chart && !have.has(String(o.name || '').toLowerCase())).map(o => {
+      const vids = (o.stories || []).filter(x => x.src !== 'article' && inTopic(x));
+      return vids.length >= 3 ? { id: o.id + '-on-' + topic, name: `${o.name} · ${label}`, domain: o.domain, strict: true, ownPlace: true, topical: [topic],
+        topicDaily: vids.reduce((t, x) => t + (x.daily || 0), 0), channels: [o.name], stories: vids.map(x => ({ ...x, outlet: x.outlet || o.name })) } : null;
+    }).filter(Boolean).sort((a, b) => b.topicDaily - a.topicDaily);
+    const k = base.findIndex(o => !o.outletRow && !String(o.id).startsWith('tsearch-'));
+    base = k < 0 ? [...base, ...st] : [...base.slice(0, k), ...st, ...base.slice(k)];
+  }
   if (!['top', 'live'].includes(topic)) base = [...streamRows(topic), ...base];   // the biggest live streams on Kick and Twitch first (on the tab their category belongs to; all on Streamers)
   const videosFirst = list => [...list.filter(x => x.src !== 'article'), ...list.filter(x => x.src === 'article')];
   let n = 0;
@@ -1656,6 +1667,9 @@ async function findPlace(text) {
     const code = stateCode(statePart);
     const m = cfg.local.find(m => m.city.toLowerCase() === cityPart && m.state === code);
     if (m) return {label: `${m.city}, ${m.state}`, ids: [marketId(m)]};
+    const mkKey = code && Object.keys(cfg.cityMarket || {}).find(k => k.toLowerCase() === `${cityPart}, ${code.toLowerCase()}`);
+    const viaMk = mkKey && cfg.local.find(x => marketId(x) === cfg.cityMarket[mkKey]);
+    if (viaMk) return {label: mkKey, ids: [marketId(viaMk)]};
     if (code && inState(code).length) return {label: STATES[code], ids: inState(code).map(marketId), note: `We don't have newsrooms listed for ${text.split(',')[0].trim()} yet, so here is ${STATES[code]}.`};
   }
   // A state on its own ("Texas", "TX")
@@ -1720,9 +1734,12 @@ function pickCity(st, city) {
   const ms = cfg.local.filter(m => m.state === st);
   if (!ms.length) return;
   const norm = x => x.toLowerCase().replace(/ city$/, '').replace(/^st\.? /, 'saint ');
-  const match = city && ms.find(m => norm(m.city) === norm(city));
+  // the TV market that covers the city (e.g. Hoover, AL -> Birmingham), which may be in a neighbouring state
+  const mk = city && cfg.cityMarket?.[`${city}, ${st}`], viaMarket = mk && cfg.local.find(m => marketId(m) === mk);
+  const match = viaMarket || (city && ms.find(m => norm(m.city) === norm(city)));
+  const ids = ms.map(marketId); if (match && !ids.includes(marketId(match))) ids.unshift(marketId(match));
   localSel = city
-    ? { label: `${city}, ${st}`, ids: ms.map(marketId), pick: match ? marketId(match) : '' }
+    ? { label: `${city}, ${st}`, ids, pick: match ? marketId(match) : '' }
     : { label: STATES[st], ids: ms.map(marketId), pick: '' };
   store.set('globalscope-local', localSel);
   $('localMsg').textContent = city && !match ? `Showing the TV newsrooms that cover ${city} and the rest of ${STATES[st]}.` : '';
