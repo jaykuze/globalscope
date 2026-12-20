@@ -1203,6 +1203,7 @@ const inPlace = x => !placeRe || placeRe.test(`${x.title || ''} ${x.desc || ''}`
 const socialHere = () => view === 'global' || view === 'local' || country === 'US';
 const viewsToday = o => o.topicDaily ?? (o.stories || []).reduce((t, x) => t + (x.daily || 0), 0);
 function render() {
+  if (!cfg) return;   // the outlet list hasn't loaded yet (a subject tab answered first); render runs again once it has
   stop();
   const label = TOPICS.find(t => t[0] === topic)[1];
   if (topic === 'live') {
