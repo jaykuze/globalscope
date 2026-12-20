@@ -24,7 +24,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#03050c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.google.com">
@@ -237,6 +236,11 @@ html.hs-min .tagline,html.hs-min #updated{display:none}
   .pctl #pMute{flex-grow:1.45}}
 @media(max-width:380px){.pctl{gap:4px;padding:5px 4px}.pctl button{padding:0 2px}.pctl #pMute{flex-grow:1.9}}
 #pMute[aria-pressed=false]{background:rgba(228,0,43,.6);border-color:rgba(255,120,140,.8)}
+.ytnote{position:fixed;left:16px;bottom:22px;z-index:12;display:flex;align-items:flex-start;gap:8px;max-width:300px;padding:10px 10px 10px 14px;border-radius:12px;background:rgba(10,15,34,.92);border:1px solid rgba(255,255,255,.14);color:#dfe3ee;font-size:13px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s;pointer-events:none}
+.ytnote.show{opacity:1;transform:none;pointer-events:auto}
+.ytnote b{color:#fff}.ytnote button{flex:none;width:28px;height:28px;margin:-4px -2px 0 0;border:0;border-radius:50%;background:none;color:#aab;font-size:18px;line-height:1;cursor:pointer}.ytnote button:hover{background:rgba(255,255,255,.1);color:#fff}
+html.gticker-on .ytnote{bottom:58px}
+@media(max-width:700px){.ytnote{left:12px;right:12px;max-width:none;bottom:calc(64px + env(safe-area-inset-bottom))}html.gticker-on .ytnote{bottom:calc(100px + env(safe-area-inset-bottom))}}
 .tapsound{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:pulse 1.6s ease-in-out infinite}
 .tapsound[hidden]{display:none}
 .tapsound{white-space:nowrap;max-width:calc(100vw - 24px)}
@@ -486,6 +490,7 @@ main{padding:4px 0 48px;min-height:50vh}
 .start p{margin:0;color:var(--grey)}
 .start{text-shadow:0 1px 4px #000}
 </style>
+<div class="ytnote" id="ytNote" role="status" hidden><span><b>Have YouTube Premium?</b> Sign in to YouTube in this browser and the videos here play without YouTube’s ads.</span><button type="button" aria-label="Close">×</button></div>
 <button type="button" class="tapsound" id="tapSound">Tap anywhere for sound</button>
 <div class="bgiss" aria-hidden="true"></div>
 <main id="rows" aria-live="polite"></main>
@@ -1104,7 +1109,7 @@ function probeLive(list) {   // load each channel's live player muted, out of si
   return new Promise(done => {
     const frames = list.map(([name, ch]) => { const f = document.createElement('iframe'); f.allow = 'autoplay'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
       f.style.cssText = 'position:fixed;left:-3000px;top:0;width:320px;height:180px;opacity:0;pointer-events:none';
-      f.src = `https://www.youtube-nocookie.com/embed/live_stream?channel=${ch}&autoplay=1&mute=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      f.src = `https://www.youtube.com/embed/live_stream?channel=${ch}&autoplay=1&mute=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
       f.dataset.name = name; f.dataset.ch = ch; document.body.appendChild(f); return f; });
     const out = new Map();
     const h = e => { const f = frames.find(x => x.contentWindow === e.source); if (!f) return;
@@ -2146,7 +2151,7 @@ const main = {
     await this.ensureApi();
     if (!pane.yt) {
       pane.yt = new YT.Player(pane.box.querySelector('.pp'), {
-        host: 'https://www.youtube-nocookie.com', videoId: v.id,
+        host: 'https://www.youtube.com', videoId: v.id,
         playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 1, cc_lang_pref: 'en', hl: 'en' },
         events: {
           onReady: e => { e.target.mute(); e.target.setVolume(sound.VIDEO_MAIN); e.target.playVideo(); this.applySound(); },
@@ -2503,7 +2508,7 @@ let mode = 'random', rowTrack = null, hoverTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------- warming: the next preview's player loads in the background, so it starts at once ----------
-const ytSrc = (id, autoplay, muted = 1) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=${muted}&controls=0&playsinline=1&start=0&end=20&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+const ytSrc = (id, autoplay, muted = 1) => `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay}&mute=${muted}&controls=0&playsinline=1&start=0&end=20&modestbranding=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 let warmCards = [];
 function warm(c) {
   if (!c || preview || c === current || c.dataset.src !== 'yt' || c.dataset.live || !c.dataset.id || c.querySelector('iframe')) return;
@@ -3019,7 +3024,7 @@ const pop = {
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = title;
     if (ig) f.className = 'igcrop';   // only the video: Instagram's header, caption, buttons and border are cut off
     f.src = ig ? igUrl + 'embed/' : dm ? `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=false`
-               : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=0&controls=1&playsinline=1&rel=0${start > 2 ? '&start=' + start : ''}&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+               : `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=0&controls=1&playsinline=1&rel=0${start > 2 ? '&start=' + start : ''}&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     if (!dm && !ig) f.addEventListener('load', () => {
       [300, 1200, 3000].forEach(ms => setTimeout(() => { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); sound.cmd(f, 'playVideo'); }, ms));
       // ask YouTube to tell us when the video ends (so the next one in the row can follow)
@@ -3112,6 +3117,25 @@ const pop = {
   }
 };
 window.gsPop = pop;   // for links that open a video (?v=)
+// A quiet note, once per visitor: YouTube Premium members signed in to YouTube in this browser watch here
+// without YouTube's ads. It slides into a corner after the visitor has been watching a while, closes itself
+// after 12 seconds, and never comes back once seen.
+(() => {
+  const el = $('ytNote'); if (!el || store.get('globalscope-ytnote')) return;
+  let shown = false;
+  const hide = () => { el.classList.remove('show'); setTimeout(() => { el.hidden = true; }, 450); };
+  const show = () => {
+    const tap = $('tapSound'), tapUp = tap && !tap.hidden && getComputedStyle(tap).display !== 'none';
+    if (shown) return;
+    if (document.hidden || pop.open || sound.tour || tapUp) return setTimeout(show, 15000);   // never on top of the "Tap for sound" button or the pop-out player
+    shown = true; store.set('globalscope-ytnote', 1);
+    el.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+    setTimeout(hide, 12000);
+  };
+  el.querySelector('button').onclick = hide;
+  setTimeout(show, 45000);
+})();
+
 function restartPreviews(delay = 1200) { clearTimeout(timer); stop(); mode = 'random'; main.unhush('row'); timer = setTimeout(previewNext, delay); }
 
 let lastXY = '', lastMoveAt = 0;
