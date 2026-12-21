@@ -28,6 +28,12 @@ export const FIX_TAB = {
   'UCcww8Gmvm0SQEopyX7hQaRQ': { diy: null },                // Aman_fact_005 - fact/prank shorts
   'UC-R8lattMmrZdE7wTDcEtMg': { tech: null },               // iammugu - food/guessing games, not tech
   'UCnp-yh-0Psrw6KWwiO17F_w': { diy: null },                // Btalk Radar - celebrity clips, not DIY
+  'UC-exOJYHyZd-PRtP0Xy3jxQ': { entertainment: null, diy: null },   // Doch die Wahrheit - viral clip shorts
+  'UCLYBb1GhfsVSwCwMzbSTl5g': { entertainment: null, diy: null, sports: null },   // Hitthejackpot - skit shorts
+  'UCRZBczc6EDOmjuF80-O1tdA': { entertainment: null },      // SISMA - family skit shorts
+  'UCx-3ruGp7W4RQxwh8D5y7MA': { entertainment: null },      // SISMA FAMILY - family skit shorts
+  'UCIxoXN-k-Hwgsfp9OU2QGKw': { entertainment: null },      // Обязательно к просмотру - meme shorts
+  'UC0cx38VIfmVZva-rYnMmevQ': { entertainment: null, diy: null },   // Amandinha - meme shorts
 };
 const fixTab = (uc, t) => (FIX_TAB[uc] && t in FIX_TAB[uc]) ? FIX_TAB[uc][t] : t;
 
