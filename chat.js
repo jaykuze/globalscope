@@ -156,8 +156,8 @@ document.addEventListener('click', e => { if (!els.emoPanel.hidden && !e.target.
 
 // open / close; docked on wide screens, sliding over the page on phones
 const phone = () => innerWidth <= 700;
-function setOpen(open) {
-  document.documentElement.classList.toggle('gchat-open', open); store.set('gs-chat-open', open);
+function setOpen(open, noSave) {
+  document.documentElement.classList.toggle('gchat-open', open); if (!noSave) store.set('gs-chat-open', open);
   tab.hidden = open; bar.style.transform = '';
   if (open && !phone()) els.input.focus({ preventScroll: true });   // (on a phone, the keyboard only comes up when they tap the box)
   // on a phone: a live video (theirs or one they watch) keeps playing in a small window when the chat slides away,
@@ -195,7 +195,7 @@ function setOpen(open) {
 }
 tab.onclick = () => setOpen(true);
 $('.gc-x', bar).onclick = () => setOpen(false);
-setOpen(store.get('gs-chat-open', innerWidth > 1200));
+setOpen(phone() ? false : store.get('gs-chat-open', innerWidth > 1200), phone());   // phones always start on the videos (chat covers the whole screen there)
 
 if (!FIREBASE.apiKey) {
   els.title.textContent = 'Chat is being set up';
