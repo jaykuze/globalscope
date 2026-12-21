@@ -18,6 +18,16 @@ export const FIX_TAB = {
   'UCzkBz_xJGoNLr1Aj4yAtG4A': { entertainment: null },      // НОВЫЕ ШОРТЫ - meme shorts
   'UCSZ-TizEjbapKRMhW7CQYVg': { entertainment: null },    // KMS | Кругомемы - meme shorts
   'UCIuz4wTD8TP5FFtcUXC7YPw': { entertainment: null, diy: null },   // LolloRewind - streamer clips
+  'UC8ICWClrtJfeN9AwzHwCvrw': { entertainment: null },      // SuperCaliver - meme shorts
+  'UCH3baXFEi90YtWMhfSpWa7Q': { entertainment: null },      // Ziko - meme shorts
+  'UCGd-5L6dPLS2dLURHoH12Ew': { entertainment: null },      // Scroll Stopper - meme shorts
+  'UCjcZfaPzpgifneY4aZgLGrQ': { entertainment: null },      // deagzzzshorts - meme shorts
+  'UCaELs8oQy816xO_7vQiNoqA': { diy: null },                // Hublot Baggins - prank/reaction shorts
+  'UCefh4i4CPM4oFtCCxpg6eCQ': { tech: null },               // Boomix - not tech
+  'UC0dONW_97VylCvRC0mn05rQ': { sports: null },             // Universal Cinema - film/K-pop clips, not sports
+  'UCcww8Gmvm0SQEopyX7hQaRQ': { diy: null },                // Aman_fact_005 - fact/prank shorts
+  'UC-R8lattMmrZdE7wTDcEtMg': { tech: null },               // iammugu - food/guessing games, not tech
+  'UCnp-yh-0Psrw6KWwiO17F_w': { diy: null },                // Btalk Radar - celebrity clips, not DIY
 };
 const fixTab = (uc, t) => (FIX_TAB[uc] && t in FIX_TAB[uc]) ? FIX_TAB[uc][t] : t;
 
