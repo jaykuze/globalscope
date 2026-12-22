@@ -524,6 +524,12 @@ html.feeding{overflow:hidden}
 .facts button,.facts a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;font-weight:800;font-size:14px;text-decoration:none}
 .fshare{border:0;background:var(--red);color:#fff}
 .facts a{border:1px solid rgba(255,255,255,.4);color:#fff}
+.fad{align-items:center;gap:14px}
+.fadbox{position:relative;width:min(88%,420px);aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#2a2f45,#101320)}
+.fadbox .house{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:22px;text-decoration:none;color:#fff}
+.fadbox .house b{font-size:26px;line-height:1.15}.fadbox .house span{font-size:16px;opacity:.9}.fadbox .house em{font-style:normal;font-size:16px;font-weight:800;color:#ffd34d}
+.fadbox .tag.ad{position:absolute;top:10px;right:10px;z-index:3;font-size:11px;font-weight:700;background:#ffd34d;color:#111;padding:1px 7px;border-radius:999px}
+.fadnext{color:#b3bccd;font-size:13px}
 @media(min-width:701px){.fslide{align-items:center}.fvid{width:min(100%,calc((100vh - 200px) * 16 / 9))}.finfo{width:min(100%,calc((100vh - 200px) * 16 / 9))}}
 </style>
 <main id="rows" aria-live="polite"></main>
@@ -3199,7 +3205,8 @@ const feed = {
     this.el.querySelector('.fsnd').onclick = () => this.setSound(!this.soundOn);
     this.scroller.addEventListener('click', e => {
       const sh = e.target.closest('.fshare'); if (sh) { const it = this.items[+sh.dataset.i]; gsShare(it.id, { href: 'https://www.youtube.com/watch?v=' + it.id, hidden: false }, it.title, sh); return; }
-      if (e.target.closest('a')) return;
+      if (e.target.closest('[data-ad-act]')) { const back = history.state?.gsFeed; this.hide(); if (back) history.back(); return; }
+      if (e.target.closest('a') || e.target.closest('.fad')) return;
       if (!e.target.closest('.fslide')) return;
       // tap the video: start it if it isn't playing (a phone may block it starting by itself), otherwise sound on / off
       if (this.frame && this.state !== 1) { if (this.soundOn) { sound.cmd(this.frame, 'unMute'); sound.cmd(this.frame, 'setVolume', [100]); } sound.cmd(this.frame, 'playVideo'); }
@@ -3217,6 +3224,13 @@ const feed = {
       if (st === 0) this.go(this.cur + 1);
     });
   },
+  // an ad after every 8 videos (Google AdSense once it's connected; until then Global Scope's own promotions)
+  AD_EVERY: 8,
+  addAds(list) {
+    const out = [];
+    for (const it of list) { out.push(it); if (++this.sinceAd >= this.AD_EVERY) { this.sinceAd = 0; out.push({ ad: true, id: 'ad' + (++this.adN) }); } }
+    return out;
+  },
   go(i) { const s = this.scroller.children[i]; if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   setSound(on) {
     this.soundOn = on;
@@ -3228,6 +3242,12 @@ const feed = {
     this.cur = i; this.state = -1;
     if (this.frame) { this.frame.remove(); this.frame = null; }
     const slide = this.scroller.children[i], it = this.items[i]; if (!slide || !it) return;
+    if (it.ad) {   // an ad: nothing plays; a Google ad is asked for the first time it comes on screen
+      const ins = slide.querySelector('ins.adsbygoogle');
+      if (ins && !ins.dataset.filled) { ins.dataset.filled = 1; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {} }
+      if (i >= this.items.length - 3) this.more();
+      return;
+    }
     const f = document.createElement('iframe');
     f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.title = it.title || 'Video';
     f.src = `https://www.youtube.com/embed/${encodeURIComponent(it.id)}?autoplay=1&mute=${this.soundOn ? 0 : 1}&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
@@ -3242,6 +3262,14 @@ const feed = {
   },
   slide(it, i) {
     const d = document.createElement('section'); d.className = 'fslide'; d.dataset.i = i;
+    if (it.ad) {
+      d.classList.add('fad');
+      d.innerHTML = `<div class="fadbox">${ADSENSE.client
+        ? `<ins class="adsbygoogle" style="display:block;width:100%;height:100%" data-ad-client="${esc(ADSENSE.client)}" data-ad-slot="${esc(ADSENSE.slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`
+        : houseAd('the most-watched')}<span class="tag ad" title="Advertisement">ad</span></div><small class="fadnext">Swipe up to keep watching</small>`;
+      this.io.observe(d);
+      return d;
+    }
     d.innerHTML = `<div class="fvid"><img src="${esc(it.img)}" alt="" loading="lazy"></div>
       <div class="finfo">${it.outlet ? `<span class="fsrc">${esc(it.outlet)}</span>` : ''}<h3>${esc(it.title)}</h3>${it.when ? `<small>${esc(it.when)}</small>` : ''}
         <div class="facts"><button type="button" class="fshare" data-i="${i}">Share</button><a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.id)}" target="_blank" rel="noopener">Watch on YouTube</a></div></div>`;
@@ -3249,12 +3277,13 @@ const feed = {
     return d;
   },
   more() {
-    const have = new Set(this.items.map(x => x.id)), add = this.collect().filter(x => !have.has(x.id));
+    const have = new Set(this.items.map(x => x.id)), add = this.addAds(this.collect().filter(x => !have.has(x.id)));
     for (const it of add) { this.items.push(it); this.scroller.append(this.slide(it, this.items.length - 1)); }
   },
   show() {
     this.build();
-    this.items = this.collect();
+    this.sinceAd = 0; this.adN = 0;
+    this.items = this.addAds(this.collect());
     if (!this.items.length) return;
     this.scroller.innerHTML = ''; this.cur = -1;
     this.io?.disconnect();
