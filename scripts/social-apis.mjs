@@ -43,19 +43,19 @@ export async function xViral() {
 // Big public professional Instagram accounts to read, per tab (Business Discovery can only read
 // Business/Creator accounts; any name that isn't one is skipped). Refreshed once an hour.
 const IG_ACCOUNTS = {
-  top: ['ladbible', 'unilad', 'complex', 'worldstar', 'dailymail', 'cnn', 'nbcnews', 'bbcnews', 'nowthisnews', 'theshaderoom', 'abcnews', 'foxnews', 'reuters', 'nytimes'],
-  music: ['billboard', 'rollingstone', 'genius', 'vevo', 'complexmusic', 'xxl', 'hotnewhiphop', 'recordingacademy', 'nprmusic', 'colorsxstudios'],
+  top: ['ladbible', 'unilad', 'complex', 'worldstar', 'dailymail', 'cnn', 'nbcnews', 'bbcnews', 'theshaderoom', 'abcnews', 'foxnews', 'reuters', 'nytimes'],
+  music: ['billboard', 'rollingstone', 'genius', 'vevo', 'complexmusic', 'xxl', 'hotnewhiphop', 'nprmusic', 'colorsxstudios'],
   sports: ['espn', 'bleacherreport', 'nba', 'nfl', 'mlb', 'nhl', 'sportscenter', 'houseofhighlights', 'fifaworldcup', 'championsleague', 'overtime', 'ufc'],
-  entertainment: ['variety', 'people', 'eonline', 'netflix', 'tmz_tv', 'hollywoodreporter', 'entertainmenttonight', 'nbcsnl', 'fallontonight', 'rottentomatoes'],
-  games: ['ign', 'playstation', 'xbox', 'nintendo', 'gamespot', 'fortnite', 'minecraft', 'rockstargames', 'callofduty', 'thegameawards'],
-  anime: ['crunchyroll', 'netflixanime', 'toeianimation', 'vizmedia', 'animenewsnetwork', 'aniplexusa'],
+  entertainment: ['variety', 'people', 'netflix', 'hollywoodreporter', 'entertainmenttonight', 'nbcsnl', 'fallontonight', 'rottentomatoes'],
+  games: ['playstation', 'xbox', 'gamespot', 'fortnite', 'minecraft', 'rockstargames', 'callofduty', 'thegameawards'],
+  anime: ['crunchyroll', 'vizmedia', 'animenewsnetwork', 'aniplexusa'],
   tech: ['mkbhd', 'verge', 'techcrunch', 'wired', 'engadget', 'unboxtherapy', 'cnet', 'nasa'],
   stocks: ['cnbc', 'bloombergbusiness', 'wsj', 'yahoofinance', 'businessinsider', 'forbes', 'financialtimes'],
   health: ['menshealthmag', 'womenshealthmag', 'clevelandclinic', 'mayoclinic', 'who'],
-  women: ['vogue', 'elle', 'glamourmag', 'cosmopolitan', 'harpersbazaarus', 'wnba', 'nwsl', 'allure', 'refinery29'],
+  women: ['glamourmag', 'cosmopolitan', 'harpersbazaarus', 'wnba', 'nwsl', 'allure', 'refinery29'],
   teens: ['teenvogue', 'mrbeast', 'dudeperfect', 'markrober', 'crashcourse'],
-  diy: ['5.min.crafts', 'tasty', 'thehomedepot', 'bonappetitmag', 'buzzfeedtasty', 'diyideas'],
-  podcasts: ['joerogan', 'diaryofaceo', 'flagrant', 'clubshayshay', 'theovon', 'hubermanlab'],
+  diy: ['5.min.crafts', 'tasty', 'bonappetitmag', 'buzzfeedtasty'],
+  podcasts: ['joerogan', 'diaryofaceo', 'clubshayshay', 'theovon', 'hubermanlab'],
 };
 const IG_NAMES = { top: 'Viral on Instagram', music: 'Music on Instagram', sports: 'Sports on Instagram', entertainment: 'Entertainment on Instagram',
   games: 'Video games on Instagram', anime: 'Anime on Instagram', tech: 'Tech on Instagram', stocks: 'Finance on Instagram', health: 'Health on Instagram',
@@ -72,7 +72,13 @@ export async function igViral(lastAt = 0) {
       try {
         calls++;
         const r = await fetch(`https://graph.facebook.com/v27.0/${me}?fields=${encodeURIComponent(fields)}&access_token=${token}`, { signal: AbortSignal.timeout(20000) });
-        if (!r.ok) { failed++; const t = await r.text(); console.log('Instagram:', name, r.status, t.slice(0, 160)); if (/rate limit|#4\b|#17\b|#32\b/i.test(t)) break; continue; }
+        if (!r.ok) {
+          failed++; const t = await r.text(); console.log('Instagram:', name, r.status, t.slice(0, 160));
+          // Meta has blocked the app ("API access blocked", 5258005): stop at once and keep the last posts,
+          // so each run only knocks once instead of sending ~100 refused requests (which can keep the block on)
+          if (/5258005|API access blocked/i.test(t)) { console.log('Instagram: blocked by Meta, stopped after 1 request; keeping the last posts'); return null; }
+          if (/rate limit|#4\b|#17\b|#32\b/i.test(t)) break; continue;
+        }
         const bd = (await r.json()).business_discovery; if (!bd) continue;
         for (const m of bd.media?.data || []) {
           if (m.media_type !== 'VIDEO') continue;

@@ -27,7 +27,19 @@ async function kick() {
     .sort((a, b) => b.viewer_count - a.viewer_count).slice(0, MAX)
     .map(s => ({ src: 'kick', id: s.slug, outlet: s.slug, title: s.stream_title || s.slug, viewers: s.viewer_count, img: s.thumbnail || s.profile_picture || '',
       cat: s.category?.name || '', lang: s.language || '', published: s.started_at || '', url: 'https://kick.com/' + s.slug }));
-  console.log('Kick:', list.length, 'live,', out.kick.length, 'kept');
+  // Double-check: ask Kick about each channel directly (50 at a time) and keep only the ones that say they're live right now
+  const fresh = [];
+  for (let i = 0; i < out.kick.length; i += 50) {
+    const q = out.kick.slice(i, i + 50).map(s => 'slug=' + encodeURIComponent(s.id)).join('&');
+    const c = await fetch('https://api.kick.com/public/v1/channels?' + q, { headers: { authorization: 'Bearer ' + access_token, accept: 'application/json' } });
+    if (!c.ok) { console.log('Kick: live double-check', c.status, (await c.text()).slice(0, 200), '- list left as is'); return console.log('Kick:', list.length, 'live,', out.kick.length, 'kept'); }
+    for (const ch of (await c.json()).data || []) if (ch.slug && ch.stream?.is_live) fresh.push(ch);
+  }
+  const live = new Map(fresh.map(ch => [ch.slug.toLowerCase(), ch]));
+  const before = out.kick.length;
+  out.kick = out.kick.filter(s => live.has(s.id.toLowerCase())).map(s => { const st = live.get(s.id.toLowerCase()).stream;
+    return { ...s, viewers: st.viewer_count ?? s.viewers, img: st.thumbnail || s.img }; });
+  console.log('Kick:', list.length, 'live,', before, 'kept,', before - out.kick.length, 'dropped by the live double-check,', out.kick.length, 'shown');
 }
 
 async function twitch() {
@@ -50,7 +62,7 @@ async function twitch() {
 
 await kick().catch(e => console.log('Kick:', e.message));
 await twitch().catch(e => console.log('Twitch:', e.message));
-// a list older than 2 hours is out of date (those people may have stopped streaming): drop it
-for (const k of ['kick', 'twitch']) if (out[k] === old[k] && old.updated && Date.now() - Date.parse(old.updated) > 2 * 3600e3) out[k] = [];
+// a list older than 75 minutes is out of date (those people may have stopped streaming): drop it
+for (const k of ['kick', 'twitch']) if (out[k] === old[k] && old.updated && Date.now() - Date.parse(old.updated) > 75 * 60e3) out[k] = [];
 if (out.kick === old.kick && out.twitch === old.twitch && old.updated) out.updated = old.updated;
 await writeFile(FILE, JSON.stringify(out));

@@ -734,11 +734,13 @@ function streamTab(cat) {
   return 'games';   // everything else on Kick and Twitch is a game
 }
 function streamRows(tab = 'streamers') {
-  if (!streams) return [];
+  if (!streams || !(Date.now() - Date.parse(streams.updated) < 90 * 60e3)) return [];   // a live list older than 90 minutes may show people who have stopped streaming
   const lang = view === 'global' ? '' : view === 'local' ? 'en' : STREAM_LANG[country] || '';
   const label = (TOPICS.find(t => t[0] === tab) || [, ''])[1];
   return [['kick', 'Kick'], ['twitch', 'Twitch']].map(([k, plat]) => {
     const list = (streams[k] || []).filter(x => !noPlay.has(x.id) && (!lang || (x.lang || '').toLowerCase().startsWith(lang)) && (tab === 'streamers' || streamTab(x.cat) === tab));
+    const en = x => (x.lang || '').toLowerCase().startsWith('en') ? 1 : 0;
+    if (!lang) list.sort((a, b) => en(b) - en(a));   // Global: English streams first (still most-watched first within each group)
     return list.length >= 3 ? { id: 'live-' + k + '-' + tab, mixed: true, ownPlace: true, first: true, liveRow: plat, liveTab: tab === 'streamers' ? '' : label, topical: [tab], name: tab === 'streamers' ? `Live on ${plat} right now` : `Live on ${plat} · ${label}`,
       domain: k === 'kick' ? 'kick.com' : 'www.twitch.tv', channels: list.map(x => x.outlet), viewers: list.reduce((t, x) => t + (x.viewers || 0), 0), stories: list.slice(0, 40) } : null;
   }).filter(Boolean);
@@ -1366,6 +1368,8 @@ function render() {
     const rank = o => o.viral ? 0 : (o.topical && topic !== 'top') ? 1 : 2;
     if (special) { rows.forEach(o => { o.dailyViews = o.viral ? null : viewsToday(o); }); rows.sort((a, b) => (!!b.viral - !!a.viral) || (!!b.first - !!a.first) || ((a.searchRank ?? 1e9) - (b.searchRank ?? 1e9)) || (!!a.last - !!b.last) || ((b.dailyViews || 0) - (a.dailyViews || 0))); }   // what's going viral, then most watched today
     else rows.sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.order ?? 0) - (b.order ?? 0) : 0));
+    // Global: the US, UK, Canada and Australia first (the English-speaking audience the site is for), then the rest in their usual order
+    if (view === 'global') { const EN = ['US', 'GB', 'CA', 'AU'], pri = o => o.viral || o.first ? 0 : EN.includes(o.code) ? 1 : 2; rows.sort((a, b) => pri(a) - pri(b)); }
     { let k = 0; for (const o of rows) if (!o.viral && !o.added) o.rankNo = ++k; }
     // As few repeats as possible: the Shorts row picks one story per row first, then each row
     // takes its own stories nobody above has shown, then unused videos on the same subject.
@@ -1455,7 +1459,9 @@ function render() {
   {
     const v = o => o.hilite ? o.dailyViews : (o.dailyViews ?? viewsToday(o));   // the same number the row shows
     rows.forEach(o => { o._v = v(o); });
-    rows.sort((a, b) => (!!b.first - !!a.first) || (!!a.last - !!b.last) || b._v - a._v);
+    const EN_GENRES = ['genre-hip-hop-rap', 'genre-pop', 'genre-r-b-soul', 'genre-rock-metal', 'genre-country'];
+    const enFirst = o => view === 'global' && (['US', 'GB', 'CA', 'AU'].includes(o.code) || EN_GENRES.includes(o.id)) ? 1 : 0;   // Global: the US, UK, Canada and Australia (and English-language music) first, then by views
+    rows.sort((a, b) => (!!b.first - !!a.first) || (!!a.last - !!b.last) || enFirst(b) - enFirst(a) || b._v - a._v);
     // the number beside a row is its place by views today (the number the row shows); rows kept at the top or bottom on
     // purpose (Music news, the local search rows, More top hits) get a star instead, so the numbers always run in order
     let k = 0; for (const o of rows) if (!o.viral && !o.added) o.rankNo = o.first || o.last ? '★' : ++k;
