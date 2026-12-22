@@ -10332,5 +10332,11 @@
   "dm:youtube.com/channel/UC86EZkrX3spQu0F-0NsNIVw": null,
   "dm:youtube.com/channel/UCXFxgPppcehs2LoiKhkakQg": null,
   "dm:youtube.com/channel/UCdgGfsEixQPajpYOj7Ci_5w": null,
-  "rss:youtube.com/channel/UC-9V-k1ugOGSePgIw3UevTQ": "https://www.youtube.com/feeds/videos.xml?channel_id=UC-9V-k1ugOGSePgIw3UevTQ"
+  "rss:youtube.com/channel/UC-9V-k1ugOGSePgIw3UevTQ": "https://www.youtube.com/feeds/videos.xml?channel_id=UC-9V-k1ugOGSePgIw3UevTQ",
+  "@ZDF": "UC_EnhS-vNDc6Eo9nyQHC2YQ",
+  "dm:youtube.com/@ZDF": null,
+  "@ARD": "UCqmQ1b96-PNH4coqgHTuTlA",
+  "dm:youtube.com/@ARD": null,
+  "@Maluma_Official": "UClZuKq2m0Qu-HkopkSBLpEw",
+  "dm:youtube.com/@Maluma_Official": null
 }
