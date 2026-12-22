@@ -1,7 +1,7 @@
 name: Update news
 on:
   schedule:
-    - cron: '*/15 * * * *'   # every 15 minutes
+    - cron: '23 */2 * * *'   # every 2 hours (more often used up the free YouTube quota by mid-afternoon)
   workflow_dispatch:          # lets you press "Run workflow" by hand
   push:                       # and right away when the news-collecting code or outlet list changes
     branches: [main]

@@ -36,7 +36,7 @@ next to the outlet as well. Google Analytics numbers are private to each outlet.
 | `outlets.json` | **Every outlet, country and city.** Edit this to add or remove outlets. |
 | `manifest.webmanifest`, `icon-*.png`, `icon.svg` | Let people add the site to their phone's home screen like an app |
 | `scripts/fetch-news.mjs` | Collects the latest official videos from each outlet |
-| `.github/workflows/update-news.yml` | Runs the collector every 15 minutes, for free |
+| `.github/workflows/update-news.yml` | Runs the collector every 2 hours, for free |
 
 ## Put it online with GitHub (free)
 
