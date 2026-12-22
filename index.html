@@ -300,6 +300,11 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 .row>header{padding-top:10px;padding-bottom:10px;margin-bottom:12px;align-items:center}
 .tabbar{padding-top:6px;padding-bottom:0}
 @media(max-width:600px){.tagline,#updated{padding-left:14px}.logo{width:92px}.top h1{font-size:clamp(28px,9vw,40px)}.bar1{padding-right:var(--pad)}.btxt{min-width:0}.tagline{font-size:13px}}
+/* phones: a slimmer top so the videos start sooner (smaller logo, no "Updated" line, 3 player buttons instead of 5, slimmer search and menus) */
+@media(max-width:700px){.bar1{padding-top:6px;padding-bottom:6px}.logo{width:64px}.top h1{font-size:clamp(26px,8vw,34px);line-height:1}.tagline{font-size:12.5px}#updated{display:none}
+  .pctl #pPrevAll,.pctl #pNextAll{display:none}.pctl button{min-height:30px}
+  .psearch{padding:6px 8px;gap:6px}.psearch input{height:34px;flex-basis:180px}.psearch button{height:34px;padding:0 14px}
+  .xlate b{display:none}.tabs button{min-height:40px;padding:4px 8px 5px}.tabbar{padding-bottom:6px}}
 </style>
 <div class="dd" id="ddMenu" hidden role="menu"></div>
 <header class="top">
@@ -351,7 +356,7 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
         <circle r="31" fill="none" stroke="#262b33" stroke-width=".8" opacity=".85"/>
         <circle r="28.6" fill="none" stroke="#fff" stroke-width=".5" stroke-dasharray="14 160" stroke-dashoffset="-118" opacity=".9"/>
       </g>
-    </svg><span class="btxt"><h1>Global Scope</h1><span class="tagline">Top stories, in video, from the biggest newsrooms</span><small id="updated"></small></span></a>
+    </svg><span class="btxt"><h1>Global Scope</h1><span class="tagline">Everything blowing up right now, in video</span><small id="updated"></small></span></a>
   </div>
 <div class="trio" id="hero" hidden aria-label="Top videos">
   <div class="panes" id="panes"></div>
@@ -493,6 +498,34 @@ main{padding:4px 0 48px;min-height:50vh}
 <div class="ytnote" id="ytNote" role="status" hidden><span><b>Have YouTube Premium?</b> Sign in to YouTube in this browser and the videos here play without YouTube’s ads.</span><button type="button" aria-label="Close">×</button></div>
 <button type="button" class="tapsound" id="tapSound">Tap anywhere for sound</button>
 <div class="bgiss" aria-hidden="true"></div>
+<style>
+/* Swipe feed (phones): full screen, one video per screen, swipe up for the next */
+.feedbtn{display:none}
+@media(max-width:700px){.feedbtn{display:flex;align-items:center;gap:6px;position:fixed;right:12px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:9;min-height:42px;padding:0 15px;border-radius:999px;border:0;background:#fff;color:#000;font-weight:800;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+  .feedbtn span{color:var(--red)}html.feeding .feedbtn,html.popping .feedbtn{display:none}}
+.feed{position:fixed;inset:0;z-index:60;background:#000;color:#fff}
+.feed[hidden]{display:none}
+html.feeding{overflow:hidden}
+.fbar{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,0));pointer-events:none}
+.fbar>*{pointer-events:auto}.fbar b{flex:1;font-size:14px;opacity:.85;text-align:center;pointer-events:none}
+.fx,.fsnd{min-height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-weight:700;font-size:14px;padding:0 14px}
+.fx{width:38px;padding:0;font-size:16px}
+.fscroll{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.fscroll::-webkit-scrollbar{display:none}
+.fslide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.fvid{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex:none}
+.fvid img,.fvid iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.fvid iframe{pointer-events:none;z-index:1}   /* swipes and taps go to the feed, not the player */
+.finfo{padding:14px 14px 0}
+.fsrc{display:block;font-size:13px;font-weight:700;color:#ffd9e0}
+.finfo h3{margin:4px 0;font-size:18px;line-height:1.25;font-weight:800}
+.finfo small{color:#b3bccd;font-size:13px}
+.facts{display:flex;gap:10px;margin-top:12px}
+.facts button,.facts a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;font-weight:800;font-size:14px;text-decoration:none}
+.fshare{border:0;background:var(--red);color:#fff}
+.facts a{border:1px solid rgba(255,255,255,.4);color:#fff}
+@media(min-width:701px){.fslide{align-items:center}.fvid{width:min(100%,calc((100vh - 200px) * 16 / 9))}.finfo{width:min(100%,calc((100vh - 200px) * 16 / 9))}}
+</style>
 <main id="rows" aria-live="polite"></main>
 
 <style>
@@ -557,6 +590,8 @@ main{padding:4px 0 48px;min-height:50vh}
 .poptitle{flex:1;min-width:0;font:600 14px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .popyt{font:600 12px system-ui,sans-serif;color:#9cc4ff;text-decoration:none;white-space:nowrap}
 .popyt[hidden]{display:none}
+.popshare{flex:none;min-height:28px;padding:0 12px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.popshare:hover{filter:brightness(1.15)}
 .popx{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:15px;cursor:pointer}
 .popx:hover{background:rgba(255,255,255,.25)}
 .popvid{flex:1;position:relative;background:#000;transition:opacity .5s}
@@ -2658,7 +2693,7 @@ function visibleCards(track) {
 }
 function previewNext() {
   clearTimeout(timer); clearTimeout(waitTimer); pendingMs = 0;
-  if (document.hidden || !sheet.hidden) { stop(); return; }
+  if (document.hidden || !sheet.hidden || window.gsFeedOpen) { stop(); return; }   // (nothing previews behind the swipe feed)
   if (calm.matches) { stop(); return; }   // no automatic video for people who turn motion off
   if (pop.open) { mode = 'random'; rowTrack = null; rowAuto = false; }   // behind the pop-out player: random and silent
   // The mouse touched a video in a row: carry on down that row, one after another, to the end of it
@@ -2910,6 +2945,16 @@ window.GS_TOUR_HUSH = on => {
     else main.unhush('tour');
   } catch (e) { console.warn('tour hush', e); }
 };
+// Share: a YouTube video is shared as a Global Scope link (globalscopetv.com/?v=ID opens it in the big player here);
+// anything else as its original link. Phones get their own share menu; computers copy the link.
+function gsShare(id, orig, title, btn) {
+  const url = /^[\w-]{11}$/.test(id || '') && /youtube/.test(orig?.href || '') ? 'https://globalscopetv.com/?v=' + id : (orig && !orig.hidden && orig.href && orig.href !== '#' ? orig.href : 'https://globalscopetv.com/');
+  const text = (title || '').trim();
+  const done = msg => { if (!btn) return; const t = btn.textContent; btn.textContent = msg; setTimeout(() => { btn.textContent = t; }, 1800); };
+  if (navigator.share) { navigator.share({ title: text ? text + ' · Global Scope' : 'Global Scope', url }).catch(() => {}); return; }
+  (navigator.clipboard?.writeText(url) || Promise.reject()).then(() => done('Link copied ✓'), () => { prompt('Copy this link:', url); });
+}
+window.gsShare = gsShare;
 const pop = {
   open: false, box: null, card: null,
   el: null, dim: null,
@@ -2919,10 +2964,11 @@ const pop = {
     this.dim = document.createElement('div'); this.dim.className = 'popdim'; this.dim.hidden = true;
     this.el = document.createElement('div'); this.el.className = 'pop'; this.el.hidden = true;
     this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'false'); this.el.setAttribute('aria-label', 'Video player');
-    this.el.innerHTML = '<i class="poprs" data-x="l" data-y="t"></i><i class="poprs" data-x="r" data-y="t"></i><i class="poprs" data-x="l" data-y="b"></i><i class="poprs" data-x="r" data-y="b"></i><div class="popbar"><span class="poptitle"></span><a class="popyt" target="_blank" rel="noopener">Open on YouTube</a><button class="popx" type="button" aria-label="Close">✕</button></div><div class="popvid"></div><button type="button" class="popnav prev" aria-label="Previous video in this row">‹ Prev</button><button type="button" class="popnav next" aria-label="Next video in this row">Next ›</button>';
+    this.el.innerHTML = '<i class="poprs" data-x="l" data-y="t"></i><i class="poprs" data-x="r" data-y="t"></i><i class="poprs" data-x="l" data-y="b"></i><i class="poprs" data-x="r" data-y="b"></i><div class="popbar"><span class="poptitle"></span><button class="popshare" type="button" aria-label="Share this video">Share</button><a class="popyt" target="_blank" rel="noopener">Open on YouTube</a><button class="popx" type="button" aria-label="Close">✕</button></div><div class="popvid"></div><button type="button" class="popnav prev" aria-label="Previous video in this row">‹ Prev</button><button type="button" class="popnav next" aria-label="Next video in this row">Next ›</button>';
     document.body.append(this.dim, this.el);
     this.dim.addEventListener('click', () => this.hide());
     this.el.querySelector('.popx').addEventListener('click', () => this.hide());
+    this.el.querySelector('.popshare').addEventListener('click', () => gsShare(this.id, this.el.querySelector('.popyt'), this.el.querySelector('.poptitle').textContent, this.el.querySelector('.popshare')));
     this.el.querySelector('.popnav.prev').addEventListener('click', () => this.step(-1));
     this.el.querySelector('.popnav.next').addEventListener('click', () => this.step(1));
     addEventListener('keydown', e => { if (e.key === 'Escape' && this.open) this.hide(); });
@@ -3123,6 +3169,126 @@ const pop = {
   }
 };
 window.gsPop = pop;   // for links that open a video (?v=)
+// ---------- Swipe feed (phones): one video per screen, swipe up for the next, like Reels / Shorts ----------
+// Filled from the videos on the page being looked at (the top row and every row below, taking turns between
+// rows so it's a mix), most-watched rows first. Only the video on screen plays; the rest are just pictures.
+// Tap the video to turn the sound on or off. When a video ends, the next one slides up by itself.
+const feed = {
+  open: false, el: null, items: [], cur: -1, frame: null, soundOn: true, io: null,
+  collect() {
+    const rows = [...document.querySelectorAll('#topstories .track, #rows .track')], lists = rows.map(t => [...t.querySelectorAll('.card')]);
+    const seen = new Set(), out = [];
+    for (let k = 0; out.length < 80 && lists.some(l => l.length > k); k++) for (const l of lists) {
+      const c = l[k]; if (!c || out.length >= 80) continue;
+      const id = c.dataset.id || '', src = c.dataset.src;
+      if (c.classList.contains('adcard') || c.classList.contains('art') || !(src === 'yt' || src === undefined) || !/^[\w-]{11}$/.test(id) || seen.has(id) || noPlay.has(id)) continue;
+      seen.add(id);
+      out.push({ id, title: (c.querySelector('.info h3')?.textContent || '').trim(), outlet: (c.querySelector('.info .src')?.textContent || '').trim(),
+        when: (c.querySelector('time')?.textContent || '').trim(), img: c.querySelector('img')?.getAttribute('src') || `https://i.ytimg.com/vi/${id}/hqdefault.jpg` });
+    }
+    return out;
+  },
+  build() {
+    if (this.el) return;
+    this.el = document.createElement('div'); this.el.className = 'feed'; this.el.hidden = true;
+    this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-label', 'Swipe feed');
+    this.el.innerHTML = '<div class="fbar"><button type="button" class="fx" aria-label="Close the swipe feed">✕</button><b>Swipe up for more</b><button type="button" class="fsnd" aria-pressed="true">🔊 Sound on</button></div><div class="fscroll"></div>';
+    document.body.append(this.el);
+    this.scroller = this.el.querySelector('.fscroll');
+    this.el.querySelector('.fx').onclick = () => history.state?.gsFeed ? history.back() : this.hide();
+    this.el.querySelector('.fsnd').onclick = () => this.setSound(!this.soundOn);
+    this.scroller.addEventListener('click', e => {
+      const sh = e.target.closest('.fshare'); if (sh) { const it = this.items[+sh.dataset.i]; gsShare(it.id, { href: 'https://www.youtube.com/watch?v=' + it.id, hidden: false }, it.title, sh); return; }
+      if (e.target.closest('a')) return;
+      if (!e.target.closest('.fslide')) return;
+      // tap the video: start it if it isn't playing (a phone may block it starting by itself), otherwise sound on / off
+      if (this.frame && this.state !== 1) { if (this.soundOn) { sound.cmd(this.frame, 'unMute'); sound.cmd(this.frame, 'setVolume', [100]); } sound.cmd(this.frame, 'playVideo'); }
+      else this.setSound(!this.soundOn);
+    });
+    addEventListener('popstate', () => { if (this.open && !history.state?.gsFeed) this.hide(); });
+    addEventListener('keydown', e => { if (!this.open) return; if (e.key === 'Escape') this.el.querySelector('.fx').click(); if (e.key === 'ArrowDown') this.go(this.cur + 1); if (e.key === 'ArrowUp') this.go(this.cur - 1); });
+    // when the video on screen ends, the next one slides up
+    addEventListener('message', e => {
+      if (!this.open || !this.frame || e.source !== this.frame.contentWindow) return;
+      let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+      const st = d?.event === 'onStateChange' ? d.info : d?.event === 'infoDelivery' ? d.info?.playerState : undefined;
+      if (typeof st !== 'number') return;
+      this.state = st;
+      if (st === 0) this.go(this.cur + 1);
+    });
+  },
+  go(i) { const s = this.scroller.children[i]; if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  setSound(on) {
+    this.soundOn = on;
+    const b = this.el.querySelector('.fsnd'); b.textContent = on ? '🔊 Sound on' : '🔇 Sound off'; b.setAttribute('aria-pressed', on);
+    if (this.frame) { sound.cmd(this.frame, on ? 'unMute' : 'mute'); if (on) sound.cmd(this.frame, 'setVolume', [100]); }
+  },
+  play(i) {
+    if (i === this.cur) return;
+    this.cur = i; this.state = -1;
+    if (this.frame) { this.frame.remove(); this.frame = null; }
+    const slide = this.scroller.children[i], it = this.items[i]; if (!slide || !it) return;
+    const f = document.createElement('iframe');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.title = it.title || 'Video';
+    f.src = `https://www.youtube.com/embed/${encodeURIComponent(it.id)}?autoplay=1&mute=${this.soundOn ? 0 : 1}&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    f.addEventListener('load', () => {
+      if (this.frame !== f) return;
+      [300, 1200, 3000].forEach(ms => setTimeout(() => { if (this.frame !== f) return; if (this.soundOn) { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); } sound.cmd(f, 'playVideo'); }, ms));
+      let n = 0; const hi = setInterval(() => { if (++n > 20 || this.frame !== f) return clearInterval(hi); try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'feed', channel: 'widget' }), '*'); } catch {} }, 500);
+    });
+    slide.querySelector('.fvid').append(f); this.frame = f;
+    // more videos as the end gets near (the rest of the page's videos, if any are left)
+    if (i >= this.items.length - 3) this.more();
+  },
+  slide(it, i) {
+    const d = document.createElement('section'); d.className = 'fslide'; d.dataset.i = i;
+    d.innerHTML = `<div class="fvid"><img src="${esc(it.img)}" alt="" loading="lazy"></div>
+      <div class="finfo">${it.outlet ? `<span class="fsrc">${esc(it.outlet)}</span>` : ''}<h3>${esc(it.title)}</h3>${it.when ? `<small>${esc(it.when)}</small>` : ''}
+        <div class="facts"><button type="button" class="fshare" data-i="${i}">Share</button><a href="https://www.youtube.com/watch?v=${encodeURIComponent(it.id)}" target="_blank" rel="noopener">Watch on YouTube</a></div></div>`;
+    this.io.observe(d);
+    return d;
+  },
+  more() {
+    const have = new Set(this.items.map(x => x.id)), add = this.collect().filter(x => !have.has(x.id));
+    for (const it of add) { this.items.push(it); this.scroller.append(this.slide(it, this.items.length - 1)); }
+  },
+  show() {
+    this.build();
+    this.items = this.collect();
+    if (!this.items.length) return;
+    this.scroller.innerHTML = ''; this.cur = -1;
+    this.io?.disconnect();
+    this.io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && e.intersectionRatio > 0.6) this.play(+e.target.dataset.i); }, { root: this.scroller, threshold: [0.6] });
+    this.items.forEach((it, i) => this.scroller.append(this.slide(it, i)));
+    this.open = true; window.gsFeedOpen = true;
+    this.el.hidden = false; this.scroller.scrollTop = 0;
+    document.documentElement.classList.add('feeding');
+    if (pop.open) pop.hide();
+    clearTimeout(timer); stop();
+    main.hush('feed'); sound.duck(true);
+    main.panes?.forEach(p => { try { p.yt?.pauseVideo(); } catch {} });
+    if (!history.state?.gsFeed) history.pushState({ gsFeed: 1 }, '');
+    this.setSound(this.soundOn);
+    requestAnimationFrame(() => this.play(0));
+  },
+  hide() {
+    if (!this.open) return;
+    this.open = false; window.gsFeedOpen = false;
+    if (this.frame) { this.frame.remove(); this.frame = null; }
+    this.io?.disconnect(); this.el.hidden = true; this.scroller.innerHTML = ''; this.cur = -1;
+    document.documentElement.classList.remove('feeding');
+    main.panes?.forEach(p => { try { p.yt?.playVideo(); } catch {} });
+    main.unhush('feed'); sound.duck(false);
+    restartPreviews(600);
+  }
+};
+window.gsFeed = feed;
+{
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'feedbtn'; b.innerHTML = '<span aria-hidden="true">▶</span> Swipe';
+  b.setAttribute('aria-label', 'Open the swipe feed: one video per screen'); b.onclick = () => feed.show();
+  document.body.append(b);
+  if (/[?&]feed\b/.test(location.search)) setTimeout(function openFeed(n = 0) { if (document.querySelector('#rows .card')) feed.show(); else if (n < 30) setTimeout(() => openFeed(n + 1), 500); }, 800);
+}
 // A quiet note, once per visitor: YouTube Premium members signed in to YouTube in this browser watch here
 // without YouTube's ads. It slides into a corner after the visitor has been watching a while, closes itself
 // after 12 seconds, and never comes back once seen.
@@ -3255,7 +3421,7 @@ $('none').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').f
 <script>window.GS_FIREBASE = { apiKey: "AIzaSyCTAA87IruMQHoLVwCKFH4ICgU5x6TxfMs", authDomain: "globalscope-chat.firebaseapp.com", projectId: "globalscope-chat", storageBucket: "globalscope-chat.firebasestorage.app", messagingSenderId: "50307351694", appId: "1:50307351694:web:39ed831782fe5ececa35df" };</script>
 <script>window.GS_CHAT_MONITOR = "https://globalscope-chat-monitor.jaykuze3618.workers.dev";</script>
 <script type="module" src="chat.js?v=24"></script>
-<script defer src="tour.js?v=8"></script>
+<script defer src="tour.js?v=9"></script>
 <script>
 // The header (logo + title) shrinks just enough that, on a computer, the first screen shows the three big
 // videos, the search bar, the tabs and the whole "Top stories" row of videos without scrolling.

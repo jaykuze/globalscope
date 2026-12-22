@@ -153,8 +153,11 @@
 
   // new here? offer the tour once, a few seconds after the page has filled in
   let offer = null;
-  if (!store.get('gs-tour-seen') && !/[?&]notour\b/.test(location.search)) setTimeout(() => {
+  // (one pop-up at a time: it waits while the "Tap anywhere for sound" button or the swipe feed is showing)
+  const busyUp = () => { const t = document.getElementById('tapSound'); return (t && !t.hidden && getComputedStyle(t).display !== 'none') || document.querySelector('.feed:not([hidden])'); };
+  if (!store.get('gs-tour-seen') && !/[?&]notour\b/.test(location.search)) setTimeout(function offerTour() {
     if (store.get('gs-tour-seen') || !document.querySelector('#rows .card')) return;
+    if (busyUp()) return setTimeout(offerTour, 3000);
     offer = document.createElement('div'); offer.className = 'gtour-offer';
     offer.innerHTML = 'New here? <button type="button" style="background:#e0245e;color:#fff">Take the 1-minute tour</button><button type="button" aria-label="No thanks" style="background:#253055;color:#fff">✕</button>';
     offer.children[0].onclick = start;
