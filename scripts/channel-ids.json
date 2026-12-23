@@ -10975,5 +10975,7 @@
   "rss:youtube.com/channel/UCQx5vmHg3TMN1Y7eDua-pHQ": "https://www.youtube.com/feeds/videos.xml?channel_id=UCQx5vmHg3TMN1Y7eDua-pHQ",
   "rss:youtube.com/channel/UCCcprrrcbdaj14kYPjcbj9w": "https://www.youtube.com/feeds/videos.xml?channel_id=UCCcprrrcbdaj14kYPjcbj9w",
   "rss:youtube.com/channel/UC9hYcUMHVEKb-tYg-NA87DA": "https://www.youtube.com/feeds/videos.xml?channel_id=UC9hYcUMHVEKb-tYg-NA87DA",
-  "rss:youtube.com/channel/UCCxUzqHLTvVMcd52JTJqI6Q": "https://www.youtube.com/feeds/videos.xml?channel_id=UCCxUzqHLTvVMcd52JTJqI6Q"
+  "rss:youtube.com/channel/UCCxUzqHLTvVMcd52JTJqI6Q": "https://www.youtube.com/feeds/videos.xml?channel_id=UCCxUzqHLTvVMcd52JTJqI6Q",
+  "dm:youtube.com/channel/UCcF2D1ZILOzD0l3LCgPaZmw": null,
+  "dm:youtube.com/channel/UCw48pk7jR92A8VjCPmrEoGA": null
 }
