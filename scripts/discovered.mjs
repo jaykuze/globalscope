@@ -34,6 +34,10 @@ export const FIX_TAB = {
   'UCx-3ruGp7W4RQxwh8D5y7MA': { entertainment: null },      // SISMA FAMILY - family skit shorts
   'UCIxoXN-k-Hwgsfp9OU2QGKw': { entertainment: null },      // Обязательно к просмотру - meme shorts
   'UC0cx38VIfmVZva-rYnMmevQ': { entertainment: null, diy: null },   // Amandinha - meme shorts
+  'UCW9QkVYeYIbaBhyJfIw-mUQ': { entertainment: 'games' },   // Leifrango - Roblox animations
+  'UCLhl6kgfpPFt_kolyr8mpSQ': { entertainment: null },      // Бочило_LIVE - lifestyle vlog shorts (stays on DIY for its recipes)
+  'UC9se5hEXWfcX8oAEbOdObLA': { entertainment: null, diy: null },   // La Sua Storia - skit shorts
+  'UCOnzNWND8Rytz97pE0jBPpA': { entertainment: null, diy: null },   // Caso Aconteça com Você - skit shorts
 };
 const fixTab = (uc, t) => (FIX_TAB[uc] && t in FIX_TAB[uc]) ? FIX_TAB[uc][t] : t;
 
