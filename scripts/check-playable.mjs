@@ -147,6 +147,12 @@ console.log(`Playable check: tested ${tested}, took out ${removed} entries from 
   const list = [...all.values()].sort((a, b) => b[3] - a[3] || b[4] - a[4]);
   await writeFile(join(DATA, 'search.json'), JSON.stringify({ updated: new Date().toISOString(), fields: ['id', 'title', 'outlet', 'daily', 'views', 'news', 'date'], videos: list }));
   console.log(`Search list: ${list.length} videos (${list.filter(v => v[5]).length} from newsrooms)`);
+  // The search bar's own list: only the newest (last 3 days, newest first, at most 12,000), so a search on a
+  // phone downloads about 1 MB instead of the whole 18 MB list
+  const since = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+  const recent = list.filter(v => v[6] && v[6] >= since).sort((a, b) => (b[6] > a[6] ? 1 : b[6] < a[6] ? -1 : 0) || b[3] - a[3]).slice(0, 12000);
+  await writeFile(join(DATA, 'search-recent.json'), JSON.stringify({ updated: new Date().toISOString(), fields: ['id', 'title', 'outlet', 'daily', 'views', 'news', 'date'], videos: recent }));
+  console.log(`Search list (newest): ${recent.length} videos since ${since}`);
 }
 
 // ---------- Which news channels are national and which are local (for the search panes) ----------

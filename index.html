@@ -24,26 +24,36 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#03050c">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script>
+// Start downloading the files the first screen needs right away, while the rest of the page is still arriving
+window.GS_EARLY = {};
+for (const f of ['outlets.json', 'data/updated.json']) {
+  const p = window.GS_EARLY[f] = fetch(f, {cache:'no-cache'}).then(r => { if (!r.ok) throw new Error(f); return r.text(); });
+  p.catch(() => {}); setTimeout(() => { delete window.GS_EARLY[f]; }, 60000);
+}
+</script>
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.google.com">
 <link rel="preconnect" href="https://static.doubleclick.net">
 <link rel="dns-prefetch" href="https://rr1---sn-ab5l6nrs.googlevideo.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{color-scheme:dark;--bg:#070a14;--glass:rgba(5,8,18,.72);--ink:#f4f6fb;--grey:#b3bccd;--line:rgba(255,255,255,.14);--soft:rgba(255,255,255,.08);--red:#e4002b;--gap:10px;--pad:clamp(12px,3vw,32px)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#03050c;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 /* Wallpaper: a real photo of Earth from the International Space Station (NASA, iss066e152101)
    in the bottom right, over a starfield with the sun in the upper left. */
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:#000 url(stars.jpg?v=2) left top/cover no-repeat}
-body::after{content:"";position:fixed;right:0;bottom:0;z-index:-2;width:min(78vw,calc(78vh * 16 / 9 * 1.3));aspect-ratio:16/9;background:url(earth-iss.jpg) right bottom/cover no-repeat;
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:#000 url(stars.webp?v=3) left top/cover no-repeat}
+body::after{content:"";position:fixed;right:0;bottom:0;z-index:-2;width:min(78vw,calc(78vh * 16 / 9 * 1.3));aspect-ratio:16/9;background:url(earth-iss.webp) right bottom/cover no-repeat;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 30%),linear-gradient(to bottom,transparent,#000 35%);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(to right,transparent,#000 30%),linear-gradient(to bottom,transparent,#000 35%);mask-composite:intersect}
 .bgiss{position:fixed;z-index:-1;left:0;top:34vh;width:min(50vw,90vh);aspect-ratio:3001/1891;transform:rotate(-24deg);background:url(iss.webp?v=4) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 0 30px rgba(120,170,255,.12))}
 @media(max-width:700px){.bgiss{background-image:url(iss-small.webp?v=3);width:80vw;top:30vh;left:-6vw;transform:rotate(-10deg)}}
-@media(max-width:700px){body::before{background-image:url(stars-small.jpg)}body::after{width:150vw;background-image:url(earth-iss-small.jpg)}}
+@media(max-width:700px){body::before{background-image:url(stars-small.webp)}body::after{width:150vw;background-image:url(earth-iss-small.webp)}}
 a{color:inherit}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -688,7 +698,18 @@ let localSel = store.get('globalscope-local');   // {label, ids:[market slugs], 
 // ---------- data ----------
 const marketId = m => slug(m.city + '-' + m.state);
 const outletId = (name, domain) => slug(domain + '-' + name);
-async function getJSON(path) { const r = await fetch(path, {cache:'no-cache'}); if (!r.ok) throw new Error(path); return r.json(); }
+// The files the first screen needs start downloading together the moment the page opens (not one after
+// another); each early download is used once by whoever asks first, and kept a minute for the next asker
+const early = window.GS_EARLY || {};   // started at the top of the page (see <head>)
+async function getJSON(path) {
+  if (early[path]) { try { return JSON.parse(await early[path]); } catch { delete early[path]; } }
+  const r = await fetch(path, {cache:'no-cache'}); if (!r.ok) throw new Error(path); return r.json();
+}
+// Data that arrives in the background (breaking news, top outlets, live streams, social rows) redraws the
+// page once for all of it, instead of once per file: every redraw costs a moment on a phone
+var renderT = 0;
+var shownOnce = false;   // until the first section has loaded, show() does the first drawing itself (no half-drawn page that then flips to Loading…)
+function renderSoon() { if (renderT || !shownOnce) return; renderT = setTimeout(() => { renderT = 0; try { render(); } catch {} }, 120); }
 
 function sample(list, seed, n) {
   return list.map(([name, domain, , daily, src], i) => ({
@@ -729,7 +750,7 @@ document.addEventListener('mouseover', e => { for (let el = e.target; el && el.g
 // Today's videos first: anything posted more than 36 hours ago only fills short rows (see smartFill) (music chart hits excepted:
 // the chart itself is today's, so those show their views today instead of when they were first posted)
 let breaking = null;
-getJSON('data/breaking.json').then(j => { breaking = j; try { render(); } catch {} }).catch(() => { breaking = { world: [], countries: {}, states: {} }; });
+getJSON('data/breaking.json').then(j => { breaking = j; renderSoon(); }).catch(() => { breaking = { world: [], countries: {}, states: {} }; });
 // A country or place's breaking news: a live search for "breaking news" + the place (on the Global Scope
 // server, cached 3 hours), keeping only videos whose title says breaking news and that are about that place.
 // Until that answers (or if it can't), the site's own breaking news from or about the place.
@@ -757,10 +778,10 @@ function breakingFor() {
 // The Top news bar: the top news video from each outlet covering this place (as many different outlets as
 // there are, up to 40), then each outlet's next-best to fill to 40; on Local, also the top web-search results
 let topOutlets = null;
-getJSON('data/top-outlets.json').then(j => { topOutlets = j; try { render(); } catch {} }).catch(() => {});
+getJSON('data/top-outlets.json').then(j => { topOutlets = j; renderSoon(); }).catch(() => {});
 // Live on Kick and Twitch (official APIs, refreshed with every update): rows at the top of the Streamers tab
 let streams = null;
-getJSON('data/streams.json').then(j => { streams = j; try { render(); } catch {} }).catch(() => {});
+getJSON('data/streams.json').then(j => { streams = j; renderSoon(); }).catch(() => {});
 const STREAM_LANG = { US: 'en', GB: 'en', CA: 'en', AU: 'en', IE: 'en', NZ: 'en', NG: 'en', ZA: 'en', IN: 'en', PH: 'en', ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', BR: 'pt', PT: 'pt', DE: 'de', AT: 'de', CH: 'de', FR: 'fr', IT: 'it', JP: 'ja', KR: 'ko', RU: 'ru', UA: 'uk', TR: 'tr', PL: 'pl', NL: 'nl', SA: 'ar', ID: 'id' };
 // which tab a stream belongs on, from the category Kick / Twitch give it (every stream is also on Streamers)
 function streamTab(cat) {
@@ -1197,9 +1218,9 @@ const hasTopic = (o, t) => !!o.topical && (o.topical.includes(t) || (t === 'stoc
 const topicCache = {};
 let localNational = null;   // the country's specialist channels, for subject tabs on the Local page
 let socialRows = [];   // X and Instagram (once connected)
-getJSON('data/social.json').then(j => { socialRows = j.rows || []; render(); }).catch(() => {});
+getJSON('data/social.json').then(j => { socialRows = j.rows || []; renderSoon(); }).catch(() => {});
 let tgRows = null;   // verified Telegram channels (Social media, DIY)
-getJSON('data/telegram.json').then(j => { tgRows = j.rows || []; if (SPECIAL.has(topic)) render(); }).catch(() => { tgRows = []; });
+getJSON('data/telegram.json').then(j => { tgRows = j.rows || []; if (SPECIAL.has(topic)) renderSoon(); }).catch(() => { tgRows = []; });
 // Music tab data per place: data/music/<country>.json (WORLD on the Global page). null = loading, false = not available
 const musicCache = {};
 function musicGenres() {
@@ -1694,8 +1715,9 @@ async function show(v) {
     outlets = await loadSection('national', country);
     if (!outlets.length) return message(`<p class="empty">No stories for ${esc(cfg.countries[country]?.name)} yet. Check back after the next update.</p>`);
   }
-  if (v === 'local') return showLocal();
+  if (v === 'local') { shownOnce = true; return showLocal(); }
   await withTopAndAdded();
+  shownOnce = true;
   render();
 }
 // National/Local: show each area's top 10 outlets; Global: the countries. Plus added outlets.
@@ -1965,6 +1987,7 @@ const sound = {
     for (const ms of [100, 500, 1200, 2500]) setTimeout(() => {
       if (!this.active || !f.isConnected || away.size) return;
       if (mode !== 'row') return;   // random previews are always silent
+      if (!current || f.closest('.card') !== current) return;   // moved on to another card meanwhile: this one stays silent
       if (!fullyVisible(f.closest('.card')) || soundBlocked) return;   // sound only when 95% of it is on screen (and the browser allows it)
       try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*'); } catch {}
       this.cmd(f, 'unMute'); this.cmd(f, 'setVolume', [mode === 'row' ? this.VIDEO_CHOSEN : this.VIDEO_RANDOM]);
@@ -1980,7 +2003,7 @@ $('soundBtn').addEventListener('click', () => sound.set(!sound.on));
     sound.ctx = new (window.AudioContext || window.webkitAudioContext)();
     sound.gain = sound.ctx.createGain(); sound.gain.gain.value = 0; sound.gain.connect(sound.ctx.destination);
     await Promise.race([sound.ctx.resume(), new Promise(r => setTimeout(r, 400))]);
-    if (sound.ctx.state === 'running') { sound.active = true; $('tapSound').hidden = true; await sound.start(); }
+    if (sound.ctx.state === 'running') { sound.active = true; $('tapSound').hidden = true; await Promise.race([new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })), new Promise(r => setTimeout(r, 6000))]); await sound.start(); }
   } catch {}
 })();
 // Space station: fixed in the background like the Earth and sun, placed (at the top of the page) in the open space between the title and the section tabs
@@ -2000,7 +2023,9 @@ $('soundBtn').setAttribute('aria-pressed', sound.on); $('soundBtn').setAttribute
 {
   // The first click or tap anywhere switches sound on: music (if on) and preview audio
   const first = () => {
-    sound.active = true; sound.activatedAt = Date.now(); $('tapSound').hidden = true; main.onActivate(); main.showBadge(main.panes[main.active]);
+    sound.active = true; sound.activatedAt = Date.now(); $('tapSound').hidden = true;
+    if (current && mode === 'row' && fullyVisible(current)) main.hush('row');   // a preview is taking the sound: the big videos stay quiet
+    main.onActivate(); main.showBadge(main.panes[main.active]);
     if (sound.on) sound.start();
     if (current && mode === 'row') { const f = current.querySelector('iframe'); if (f) sound.unmuteVideo(f); }
     removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
@@ -2308,7 +2333,7 @@ const main = {
       const on = p.n === this.active && !this.muted && !this.hushed && !this.held && !p.adOn && sound.active;
       try {
         if (on) { if (p.yt.isMuted()) p.yt.unMute(); if (p.yt.getVolume() !== sound.VIDEO_MAIN) p.yt.setVolume(sound.VIDEO_MAIN); }
-        else if (!p.yt.isMuted()) p.yt.mute();
+        else p.yt.mute();
       } catch {}
     });
     sound.level();
@@ -2414,7 +2439,7 @@ const main = {
   // middle = Wikipedia, right = most-watched newsroom coverage of it ----------
   search: null,
   async searchIndex() {
-    if (!this.sIndex) this.sIndex = fetch('data/search.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.json()).then(j => j.videos.map(v => ({ id: v[0], title: v[1], outlet: v[2], daily: v[3], views: v[4], news: v[5], date: v[6] || '', src: v[7] || 'yt', url: v[8] || '', hay: ' ' + snorm(v[1] + ' ' + v[2]) + ' ' })));
+    if (!this.sIndex) this.sIndex = fetch('data/search-recent.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : fetch('data/search.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.json())).then(j => j.videos.map(v => ({ id: v[0], title: v[1], outlet: v[2], daily: v[3], views: v[4], news: v[5], date: v[6] || '', src: v[7] || 'yt', url: v[8] || '', hay: ' ' + snorm(v[1] + ' ' + v[2]) + ' ' })));
     return this.sIndex;
   },
   async runSearch(q) {
@@ -2444,12 +2469,19 @@ const main = {
     // the top results of a web search (falling back to YouTube's own most-relevant results): 1st, 2nd and 3rd in the three panes
     // only videos in the viewer's language: the country page they're on, else where they are (US = English only)
     const sc = (view === 'national' && country) || (store.get('globalscope-place') || {}).country || 'US';
-    const web = [...(api?.web || []), ...(api?.rel || []), ...(api?.top || []), ...(api?.news || []), ...own, ...(api?.social || [])].filter((v, i, a) => v && v.id && !noPlay.has(v.id) && a.findIndex(x => x.id === v.id) === i && fitsCountry(sc, v.title));
+    const found = [...(api?.web || []), ...(api?.rel || []), ...(api?.top || []), ...(api?.news || []), ...own, ...(api?.social || [])].filter((v, i, a) => v && v.id && !noPlay.has(v.id) && a.findIndex(x => x.id === v.id) === i && fitsCountry(sc, v.title));
+    // Newest first: every video that is really about the search (its title or channel names the words: all of
+    // them for one or two words, most of them for longer searches), the most recently posted at the top; then
+    // the looser matches, newest first too. Undated ones go after the dated ones.
+    const when = v => { const t = Date.parse(v.date || v.published || ''); return isNaN(t) ? 0 : t; };
+    const match = v => { if (!want.length) return 1; const h = ' ' + snorm((v.title || '') + ' ' + (v.outlet || '')) + ' '; let n = 0; for (const t of want) if (h.includes(' ' + t)) n++; return n / want.length; };
+    const needed = want.length <= 2 ? 1 : 0.6, newest = (a, b) => when(b) - when(a);
+    const web = [...found.filter(v => match(v) >= needed).sort(newest), ...found.filter(v => match(v) < needed).sort(newest)];
     {   // always: the 1st, 2nd and 3rd results go in the three panes (no more local / national / social split)
       const lists = [[], [], []]; web.slice(0, 39).forEach((v, i) => lists[i % 3].push({ ...v, news: v.src === 'yt' ? 1 : 2 }));
       this.search = { q, lists, pos: [0, 0, 0], web: true };
       $('psclear').hidden = false;
-      msg.textContent = web.length ? `Latest news on: ${q}. ${Math.min(39, web.length)} videos in order; each pane plays its next one when a video ends. ✕ Clear goes back to the top videos.` : `No videos found for "${q}".`;
+      msg.textContent = web.length ? `Latest news on: ${q}. ${Math.min(39, web.length)} videos, newest first; each pane plays its next one when a video ends. ✕ Clear goes back to the top videos.` : `No videos found for "${q}".`;
       this.roundT = 0;
       for (const p of this.panes) { p.adOn = false; p.el.querySelector('.padslot')?.setAttribute('hidden', ''); p.el.querySelectorAll('.pwiki, .psocial').forEach(x => x.remove()); }
       this.panes.forEach(p => this.showSearchPane(p));
@@ -2679,6 +2711,21 @@ function checkPreviewSound() {
   want ? main.hush('row') : main.unhush('row');
 }
 setInterval(checkPreviewSound, 200);
+// The last word on sound, whatever else the page is doing: ONE video talks at a time. Every 300 ms, every player
+// that isn't the one allowed sound right now is told to mute: the watch pop-up when it's open, else the phone
+// swipe feed, else the hovered preview, else the one big video with the sound (the chat's live streams have
+// their own mute buttons and are left alone)
+setInterval(() => {
+  if (sound.tour) return;   // the tour keeps everything quiet itself
+  let keep = null;
+  if (pop.open) keep = pop.frame || null;
+  else if (feed.open) keep = feed.frame || null;
+  else if (audibleOn && current) keep = current.querySelector('iframe, video.tgv');
+  if (pop.open || feed.open || keep) main.panes.forEach(p => { try { p.yt?.mute?.(); } catch {} });
+  else main.applySound();   // only the big video with the sound is unmuted; the other two are told to mute again
+  document.querySelectorAll('iframe').forEach(f => { if (f !== keep && !f.closest('.pane') && !f.closest('.gcv') && /youtube|dailymotion/.test(f.src)) sound.cmd(f, 'mute'); });
+  document.querySelectorAll('video').forEach(v => { if (v !== keep && !v.closest('.gcv') && !v.muted) v.muted = true; });
+}, 300);
 addEventListener('scroll', checkPreviewSound, { passive: true });
 document.addEventListener('scroll', checkPreviewSound, { passive: true, capture: true });   // rows scrolling sideways
 
@@ -3094,7 +3141,7 @@ const pop = {
     f.src = ig ? igUrl + 'embed/' : dm ? `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(id)}&autoplay=1&mute=false`
                : `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=0&controls=1&playsinline=1&rel=0${start > 2 ? '&start=' + start : ''}&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     if (!dm && !ig) f.addEventListener('load', () => {
-      [300, 1200, 3000].forEach(ms => setTimeout(() => { sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); sound.cmd(f, 'playVideo'); }, ms));
+      [300, 1200, 3000].forEach(ms => setTimeout(() => { if (this.frame !== f || !this.open) return; sound.cmd(f, 'unMute'); sound.cmd(f, 'setVolume', [100]); sound.cmd(f, 'playVideo'); }, ms));
       // ask YouTube to tell us when the video ends (so the next one in the row can follow)
       let n = 0; clearInterval(this.hello); this.hello = setInterval(() => { if (++n > 20 || this.frame !== f) return clearInterval(this.hello); try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'pop', channel: 'widget' }), '*'); } catch {} }, 500);
       box.classList.remove('fading');
@@ -3459,7 +3506,18 @@ $('none').onclick = () => { $('list').querySelectorAll('input[type=checkbox]').f
 </script>
 <script>window.GS_FIREBASE = { apiKey: "AIzaSyCTAA87IruMQHoLVwCKFH4ICgU5x6TxfMs", authDomain: "globalscope-chat.firebaseapp.com", projectId: "globalscope-chat", storageBucket: "globalscope-chat.firebasestorage.app", messagingSenderId: "50307351694", appId: "1:50307351694:web:39ed831782fe5ececa35df" };</script>
 <script>window.GS_CHAT_MONITOR = "https://globalscope-chat-monitor.jaykuze3618.workers.dev";</script>
-<script type="module" src="chat.js?v=24"></script>
+<script>
+// The chat (and the Firebase code it needs) loads once the page and its first videos are up, so it never
+// slows the first screen, on phones above all
+(function () {
+  let done = false;
+  const go = () => { if (done) return; done = true; const s = document.createElement('script'); s.type = 'module'; s.src = 'chat.js?v=24'; document.body.appendChild(s); };
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 800));
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+  setTimeout(go, 9000);   // never later than this, even on a slow connection
+  addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[id*=chat i], [class*=chat i]')) go(); }, { capture: true, once: true });
+})();
+</script>
 <script defer src="tour.js?v=9"></script>
 <script>
 // The header (logo + title) shrinks just enough that, on a computer, the first screen shows the three big
