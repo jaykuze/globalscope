@@ -2317,7 +2317,17 @@ const main = {
     if (this.held) return;
     if (!this.search && ++this.roundT >= this.ROUND_SECONDS) this.newRound();   // a search holds the three in place
     if (this.viralAt && Date.now() - this.viralAt > 60 * 60e3) this.fromPage();   // hourly: a fresh top 50
+    // phones: only the video on screen plays; the two beside it wait paused (saves data and battery)
+    const box = $('panes'), phone = innerWidth <= 700 && box, vis = phone ? Math.round(box.scrollLeft / Math.max(1, box.clientWidth)) : -1;
+    if (phone) for (const p of this.panes) {
+      if (p.adOn || !p.yt?.getPlayerState) continue;
+      try {
+        if (p.n !== vis && p.yt.getPlayerState() === YT.PlayerState.PLAYING) { p.yt.pauseVideo(); p.offPaused = true; }
+        else if (p.n === vis && p.offPaused) { p.offPaused = false; p.yt.playVideo(); }
+      } catch {}
+    }
     for (const p of this.panes) {
+      if (p.offPaused && p.n !== vis) { if (!phone) { p.offPaused = false; try { p.yt.playVideo(); } catch {} } continue; }   // back to computer size: all three play again
       if (p.adOn || p.switching || p.sdone || !p.yt?.getPlayerState || (this.search && !this.search.lists[p.n][this.search.pos[p.n]])) continue;
       try {
         const st = p.yt.getPlayerState();
