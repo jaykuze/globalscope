@@ -234,7 +234,13 @@ if (SHARDS && !SHARD_DIR) {
     for (const [name, domain, handle] of c.topical || []) targets.set(handle || domain, [name, domain, handle]);
   }
   for (const m of cfg.local) for (const [name, domain, handle] of [...m.outlets, ...(m.topical || [])]) targets.set(handle || domain, [name, domain, handle]);
-  const mine = [...targets].filter(([k]) => hashKey(k) % SHARDS === SHARD);
+  // A collector runs out of time before the end of its list, so the newsrooms (national and local) go first
+  // every run and the subject channels take turns: each run starts the rest where the last one roughly stopped.
+  const news = new Set([...Object.values(cfg.countries).flatMap(c => c.outlets), ...cfg.local.flatMap(m => m.outlets)].map(([, d, h]) => h || d));
+  const all = [...targets].filter(([k]) => hashKey(k) % SHARDS === SHARD);
+  const first = all.filter(([k]) => news.has(k)), rest = all.filter(([k]) => !news.has(k));
+  const at = rest.length ? (Math.floor(Date.now() / 7200000) * 180) % rest.length : 0;   // one turn per 2-hour run
+  const mine = [...first, ...rest.slice(at), ...rest.slice(0, at)];
   console.log(`Collector ${SHARD + 1} of ${SHARDS}: ${mine.length} channels`);
   const found = {}, idsBefore = JSON.stringify(ids);
   for (const [k, [name, domain, handle]] of mine) {
