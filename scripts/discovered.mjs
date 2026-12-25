@@ -38,6 +38,14 @@ export const FIX_TAB = {
   'UCLhl6kgfpPFt_kolyr8mpSQ': { entertainment: null },      // Бочило_LIVE - lifestyle vlog shorts (stays on DIY for its recipes)
   'UC9se5hEXWfcX8oAEbOdObLA': { entertainment: null, diy: null },   // La Sua Storia - skit shorts
   'UCOnzNWND8Rytz97pE0jBPpA': { entertainment: null, diy: null },   // Caso Aconteça com Você - skit shorts
+  'UC7BXdXFxVgMPKmBeDgx2QrQ': { entertainment: 'podcasts', diy: null },   // MacG - Podcast and Chill (South Africa)
+  'UCmsElbFaHyw8P_hKOMA-MJA': { entertainment: null, diy: null },   // Rusos Reaccionan - reaction vlogs
+  'UCZfTWLrTkaoZoSx5fkrAPJA': { entertainment: null },      // hxsain - skit shorts
+  'UCvQYaothkZySzTXbZEfxpKw': { entertainment: null },      // Tina & Franz - couple vlogs
+  'UCWOPinglWVTwcRI1HLdQR6g': { entertainment: null },      // Vinilo&Chiqui - family skit shorts
+  'UCTL7HZQsOpgzczdw_QZ0mmg': { entertainment: null },      // USLOOBI - lifestyle shorts
+  'UCSLYDLh2X5BJv45A_Tz7l0g': { entertainment: null },      // Além do Porquê - curiosity shorts
+  'UCQG6aq5nHUgpXqD3Ba3ax0g': { entertainment: null },      // Yola Erlianda - vlog shorts (stays on DIY)
 };
 const fixTab = (uc, t) => (FIX_TAB[uc] && t in FIX_TAB[uc]) ? FIX_TAB[uc][t] : t;
 
