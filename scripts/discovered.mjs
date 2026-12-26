@@ -46,6 +46,18 @@ export const FIX_TAB = {
   'UCTL7HZQsOpgzczdw_QZ0mmg': { entertainment: null },      // USLOOBI - lifestyle shorts
   'UCSLYDLh2X5BJv45A_Tz7l0g': { entertainment: null },      // Além do Porquê - curiosity shorts
   'UCQG6aq5nHUgpXqD3Ba3ax0g': { entertainment: null },      // Yola Erlianda - vlog shorts (stays on DIY)
+  'UCEczWco28OE6TnENPQKYrbg': { entertainment: null },      // Sir Gronk (AU) - skit shorts
+  'UCHtb5nC2wuAd6pZ22YlR-bA': { entertainment: null },      // Big Boss 2.0 (BR) - meme shorts
+  'UCKMfntVg-Tr1Z3uo9vx7AYg': { entertainment: null, diy: null },   // Só Rindo (BR) - meme shorts
+  'UC6_LsnvlAhwelv4dinGg0VQ': { entertainment: null },      // Brutos Shorts (BR) - meme shorts
+  'UCK5dol9tQUYnFvAS3Tf1NkQ': { entertainment: null },      // Sua Vida em 3D (BR) - animated curiosity shorts
+  'UCnWnuzt0qG2MjW3RVIrWxeA': { entertainment: null },      // Mundo Em 3D (BR) - animated curiosity shorts
+  'UCx2qA_FZrO-WRJOPV0o1SHg': { entertainment: null },      // Diogo Matheus (BR) - skit shorts
+  'UCgyHfURgVpfPzn1n1jSVTRQ': { entertainment: null },      // Bernardo Andréia (BR) - family skit shorts
+  'UC2utXu3EPDNDIx4QucNLdzQ': { entertainment: null },      // el_chow_ (ES) - skit shorts
+  'UCgIB_TLvtPj7j0sxrzZ6vEQ': { entertainment: null },      // WahSabiii (CA) - skit shorts
+  'UCFmZpY9faecZKMgRQibR_uA': { news: null },               // Viet TV Australia - Vietnamese, not for the AU row
+  'UCmUYSnWpnE55sT-E1JRQFMw': { news: null },               // Евгений Шмидт - Russian vlogger, not German news
 };
 const fixTab = (uc, t) => (FIX_TAB[uc] && t in FIX_TAB[uc]) ? FIX_TAB[uc][t] : t;
 
