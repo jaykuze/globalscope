@@ -703,6 +703,11 @@ const outletId = (name, domain) => slug(domain + '-' + name);
 const early = window.GS_EARLY || {};   // started at the top of the page (see <head>)
 async function getJSON(path) {
   if (early[path]) { try { return JSON.parse(await early[path]); } catch { delete early[path]; } }
+  if (path === 'data/global.json') {   // the big Global file is asked for twice as the page opens: fetch it once
+    const p = early[path] = fetch(path, {cache:'no-cache'}).then(r => { if (!r.ok) throw new Error(path); return r.text(); });
+    p.catch(() => {}); setTimeout(() => { if (early[path] === p) delete early[path]; }, 60000);
+    try { return JSON.parse(await p); } catch (e) { delete early[path]; throw e; }
+  }
   const r = await fetch(path, {cache:'no-cache'}); if (!r.ok) throw new Error(path); return r.json();
 }
 // Data that arrives in the background (breaking news, top outlets, live streams, social rows) redraws the
@@ -1194,6 +1199,7 @@ async function checkLive() {
   const groups = [['here', here], ['world', LIVE_WORLD.filter(([, id]) => !here.some(([, h]) => h === id))]];
   for (const [g, list] of groups) for (let i = 0; i < list.length; i += 6) {   // six at a time, so the page stays smooth
     if (liveCheck.key !== key) return;
+    if (topic !== 'live') { liveCheck.checking = false; liveCheck.at = 0; return; }   // visitor left the Live tab: stop loading hidden live players
     const found = await probeLive(list.slice(i, i + 6));
     liveCheck[g].push(...found);
     if (topic === 'live') render();
