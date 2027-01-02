@@ -58,6 +58,8 @@ export const FIX_TAB = {
   'UCgIB_TLvtPj7j0sxrzZ6vEQ': { entertainment: null },      // WahSabiii (CA) - skit shorts
   'UCFmZpY9faecZKMgRQibR_uA': { news: null },               // Viet TV Australia - Vietnamese, not for the AU row
   'UCmUYSnWpnE55sT-E1JRQFMw': { news: null },               // Евгений Шмидт - Russian vlogger, not German news
+  'UCUoZ0VRxIqJJAdmpPqohuxA': { news: null },               // Akhbar Italia - Arabic-language channel, not for the Italy row
+  'UC8JmlGkmU3tkqg2vg5eEFuQ': { news: null },               // Миша Бур - Russian-language channel, not for the Germany row
 };
 const fixTab = (uc, t) => (FIX_TAB[uc] && t in FIX_TAB[uc]) ? FIX_TAB[uc][t] : t;
 
